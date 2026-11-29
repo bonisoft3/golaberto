@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { PGlite } from 'npm:@electric-sql/pglite@0.5.8'
+import { PGlite } from 'npm:@electric-sql/pglite@0.5.17'
 import { Statechart } from '@bonisoft3/omnishell/interpreter/statechart.js'
 import { batchMachine } from '@bonisoft3/pronto/compute/machine.ts'
 import { createSnapshotCoordinator, type BatchMachine, type Database } from '@bonisoft3/mecha/packages/compute-snapshot/src/index.ts'

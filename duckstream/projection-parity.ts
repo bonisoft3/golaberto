@@ -1,5 +1,5 @@
 import { DuckDBInstance } from "npm:@duckdb/node-api@1.5.6-r.1";
-import type { PGlite } from "npm:@electric-sql/pglite@0.5.8";
+import type { PGlite } from "npm:@electric-sql/pglite@0.5.17";
 import { assertEquals } from "jsr:@std/assert@1.0.11";
 import * as cards from "../computations/cards.js";
 import * as players from "../computations/player_stats.js";

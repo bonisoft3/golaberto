@@ -1,4 +1,4 @@
-import { PGlite } from 'npm:@electric-sql/pglite@0.5.8';
+import { PGlite } from 'npm:@electric-sql/pglite@0.5.17';
 import { assertEquals } from 'jsr:@std/assert@1.0.11';
 import { parse } from 'jsr:@std/yaml@1.0.9';
 

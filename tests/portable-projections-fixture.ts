@@ -1,4 +1,4 @@
-import { PGlite } from 'npm:@electric-sql/pglite@0.5.8';
+import { PGlite } from 'npm:@electric-sql/pglite@0.5.17';
 type Row = Record<string, any>;
 const sql = await Deno.readTextFile(new URL('../services/database/sql/050_portable_projections.sql', import.meta.url));
 export const schema = {

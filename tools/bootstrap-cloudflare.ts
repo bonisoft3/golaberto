@@ -4,7 +4,7 @@ import { statfs } from 'node:fs/promises'
 import * as path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { TextLineStream } from 'jsr:@std/streams@1.0.9/text-line-stream'
-import { PGlite } from 'npm:@electric-sql/pglite@0.5.8'
+import { PGlite } from 'npm:@electric-sql/pglite@0.5.17'
 import { icuDataDir } from 'npm:@electric-sql/pglite-icu-full@0.0.2'
 import { createSnapshotCoordinator, type BatchMachine, type Computation, type Database } from '@bonisoft3/mecha/packages/compute-snapshot/src/index.ts'
 

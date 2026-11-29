@@ -488,6 +488,7 @@
         "./.bayt/compose.sofascore.yaml",
         "./.bayt/compose.sofascore-appliance.yaml",
         "./.bayt/compose.caddy.yaml",
+        "./.bayt/compose.airlock.yaml",
         "./.bayt/compose.served.yaml",
         "./.bayt/compose.served-release.yaml",
         "./.bayt/compose.render.yaml",
@@ -497,7 +498,6 @@
         "./.bayt/compose.conduit.yaml",
         "./.bayt/compose.transform.yaml",
         "./.bayt/compose.compute.yaml",
-        "./.bayt/compose.airlock.yaml",
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.auth.yaml",
@@ -545,6 +545,7 @@
         "./.bayt/compose.sofascore.yaml",
         "./.bayt/compose.sofascore-appliance.yaml",
         "./.bayt/compose.caddy.yaml",
+        "./.bayt/compose.airlock.yaml",
         "./.bayt/compose.served.yaml",
         "./.bayt/compose.served-release.yaml",
         "./.bayt/compose.render.yaml",
@@ -554,7 +555,6 @@
         "./.bayt/compose.conduit.yaml",
         "./.bayt/compose.transform.yaml",
         "./.bayt/compose.compute.yaml",
-        "./.bayt/compose.airlock.yaml",
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.auth.yaml",
@@ -586,6 +586,7 @@
     "sofascore_srcs",
     "sofascore-appliance_srcs",
     "caddy_srcs",
+    "airlock_srcs",
     "served_srcs",
     "served-release_srcs",
     "render_srcs",
@@ -595,7 +596,6 @@
     "conduit_srcs",
     "transform_srcs",
     "compute_srcs",
-    "airlock_srcs",
     "airlock-mesh_srcs"
   ],
   "sameProjectDeps": [
@@ -604,6 +604,7 @@
     "sofascore_srcs",
     "sofascore-appliance_srcs",
     "caddy_srcs",
+    "airlock_srcs",
     "served_srcs",
     "served-release_srcs",
     "render_srcs",
@@ -613,7 +614,6 @@
     "conduit_srcs",
     "transform_srcs",
     "compute_srcs",
-    "airlock_srcs",
     "airlock-mesh_srcs"
   ],
   "transitiveDeps": [
@@ -622,6 +622,7 @@
     "sofascore_srcs",
     "sofascore-appliance_srcs",
     "caddy_srcs",
+    "airlock_srcs",
     "served_srcs",
     "served-release_srcs",
     "render_srcs",
@@ -631,7 +632,6 @@
     "conduit_srcs",
     "transform_srcs",
     "compute_srcs",
-    "airlock_srcs",
     "airlock-mesh_srcs",
     "setup_srcs"
   ],
@@ -642,6 +642,7 @@
     "./.bayt/compose.sofascore.yaml",
     "./.bayt/compose.sofascore-appliance.yaml",
     "./.bayt/compose.caddy.yaml",
+    "./.bayt/compose.airlock.yaml",
     "./.bayt/compose.served.yaml",
     "./.bayt/compose.served-release.yaml",
     "./.bayt/compose.render.yaml",
@@ -651,7 +652,6 @@
     "./.bayt/compose.conduit.yaml",
     "./.bayt/compose.transform.yaml",
     "./.bayt/compose.compute.yaml",
-    "./.bayt/compose.airlock.yaml",
     "./.bayt/compose.airlock-mesh.yaml",
     "./.bayt/compose.airlock-upgrade.yaml",
     "./.bayt/compose.auth.yaml",
@@ -741,6 +741,18 @@
       "outs": {
         "globs": [
           "docker/Caddyfile"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "airlock_srcs",
+      "project": "golaberto",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "services/airlock/effects.json",
+          "effects/acquire.js"
         ],
         "exclude": []
       }
@@ -1663,18 +1675,6 @@
           "duckstream/bounded-chances.ts.bundle.js",
           "duckstream/bounded-cards.ts.bundle.js",
           "duckstream/bounded-player-stats.ts.bundle.js"
-        ],
-        "exclude": []
-      }
-    },
-    {
-      "name": "airlock_srcs",
-      "project": "golaberto",
-      "dir": ".",
-      "outs": {
-        "globs": [
-          "services/airlock/effects.json",
-          "effects/acquire.js"
         ],
         "exclude": []
       }

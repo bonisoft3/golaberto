@@ -84,6 +84,13 @@ services:
     profiles:
     - ci
     scale: 1
+  airlock:
+    extends:
+      file: ./compose.airlock.yaml
+      service: golaberto-airlock
+    profiles:
+    - airlock
+    scale: 1
   database:
     extends:
       file: ./compose.database.yaml
@@ -153,13 +160,6 @@ services:
       service: golaberto-clock
     profiles:
     - clock
-    scale: 1
-  airlock:
-    extends:
-      file: ./compose.airlock.yaml
-      service: golaberto-airlock
-    profiles:
-    - airlock
     scale: 1
   airlock-mesh:
     extends:

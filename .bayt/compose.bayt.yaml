@@ -24,6 +24,8 @@ include:
   required: false
 - path: ./compose.ci.yaml
   required: false
+- path: ./compose.airlock.yaml
+  required: false
 - path: ./compose.database.yaml
   required: false
 - path: ./compose.migrate.yaml
@@ -43,8 +45,6 @@ include:
 - path: ./compose.ticker.yaml
   required: false
 - path: ./compose.clock.yaml
-  required: false
-- path: ./compose.airlock.yaml
   required: false
 - path: ./compose.airlock-mesh.yaml
   required: false

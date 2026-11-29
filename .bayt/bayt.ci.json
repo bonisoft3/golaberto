@@ -620,6 +620,7 @@
         "sofascore_srcs",
         "sofascore-appliance_srcs",
         "caddy_srcs",
+        "airlock_srcs",
         "served_srcs",
         "served-release_srcs",
         "render_srcs",
@@ -629,7 +630,6 @@
         "conduit_srcs",
         "transform_srcs",
         "compute_srcs",
-        "airlock_srcs",
         "airlock-mesh_srcs",
         "setup_srcs",
         "check-acceptance_srcs",
@@ -782,6 +782,18 @@
           "outs": {
             "globs": [
               "docker/Caddyfile"
+            ],
+            "exclude": []
+          }
+        },
+        {
+          "project": "golaberto",
+          "name": "airlock_srcs",
+          "dir": ".",
+          "outs": {
+            "globs": [
+              "services/airlock/effects.json",
+              "effects/acquire.js"
             ],
             "exclude": []
           }
@@ -1710,18 +1722,6 @@
         },
         {
           "project": "golaberto",
-          "name": "airlock_srcs",
-          "dir": ".",
-          "outs": {
-            "globs": [
-              "services/airlock/effects.json",
-              "effects/acquire.js"
-            ],
-            "exclude": []
-          }
-        },
-        {
-          "project": "golaberto",
           "name": "airlock-mesh_srcs",
           "dir": ".",
           "outs": {
@@ -1898,6 +1898,7 @@
     "sofascore_srcs",
     "sofascore-appliance_srcs",
     "caddy_srcs",
+    "airlock_srcs",
     "served_srcs",
     "served-release_srcs",
     "render_srcs",
@@ -1907,7 +1908,6 @@
     "conduit_srcs",
     "transform_srcs",
     "compute_srcs",
-    "airlock_srcs",
     "airlock-mesh_srcs",
     "setup_srcs",
     "check-acceptance_srcs",
@@ -2223,6 +2223,18 @@
       "outs": {
         "globs": [
           "docker/Caddyfile"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "airlock_srcs",
+      "project": "golaberto",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "services/airlock/effects.json",
+          "effects/acquire.js"
         ],
         "exclude": []
       }
@@ -3145,18 +3157,6 @@
           "duckstream/bounded-chances.ts.bundle.js",
           "duckstream/bounded-cards.ts.bundle.js",
           "duckstream/bounded-player-stats.ts.bundle.js"
-        ],
-        "exclude": []
-      }
-    },
-    {
-      "name": "airlock_srcs",
-      "project": "golaberto",
-      "dir": ".",
-      "outs": {
-        "globs": [
-          "services/airlock/effects.json",
-          "effects/acquire.js"
         ],
         "exclude": []
       }

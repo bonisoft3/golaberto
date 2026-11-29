@@ -14,6 +14,9 @@
   "endpoints": {
     "k8s": {
       "acquire": "http://sofascore:8080"
+    },
+    "docker": {
+      "acquire": "http://sofascore:8080"
     }
   },
   "prunesTokenRoles": true,

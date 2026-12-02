@@ -387,7 +387,7 @@
     {"path":"shell/shared/team.css","token":"--hex-dim"}
   ],
   "artifact": [
-    {"path":"program.cue","sha256":"4d43aebcb8218ac6a3e76c8f6a7fcbb51c5ff370787ddd5f9d87dbee0e7bec6d","derived":false},
+    {"path":"program.cue","sha256":"119ce2abe665d306b4a388d4b637dba528e5ed60dea1b9f8ef1c16790ae3e908","derived":false},
     {"path":"DESIGN.md","sha256":"a22520345b96d451041013f16acc5a06c4647a6c5cfe7cb6c410f3bfef7de417","derived":false},
     {"path":"ir.html","sha256":"465852bc76d401917efc69612af7348778816fe5c43ab03cab81cc31ba6f3e8f","derived":false},
     {"path":"acceptance.md","sha256":"550feda4ed07263a8414c4fa47e5b5b58c9f7849b939be8798d01a34a5d2da69","derived":false},

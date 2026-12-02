@@ -172,6 +172,7 @@
     "services/database/pgroll/20261126_user_directory_read.json",
     "services/database/pgroll/20261126_z_engine_ses.json",
     "services/database/pgroll/20261130_ses_engines.json",
+    "services/database/pgroll/20261202_anon_public_select.json",
     "shell/boot.js",
     "shell/design.css",
     "shell/index.html",

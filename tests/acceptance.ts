@@ -1551,7 +1551,7 @@ test("test-game-importance: a game still to play shows how much its result matte
   assert(sides.every((v) => v >= 0), `importance ${sides} has a negative side`);
 });
 
-test("test-sign-in: the device makes the account where it holds none, keeping the guest, and makes it again once the server forgets its passkey", async () => {
+test("test-sign-in: the device makes the account where it holds none, and makes it again once the server forgets its passkey", async () => {
   const door = localhostDoor(internalBase);
   const c = await context();
   const page = await c.newPage();
@@ -1585,9 +1585,7 @@ test("test-sign-in: the device makes the account where it holds none, keeping th
     await page.locator("body > nav .shell-person").click();
     await page.locator("body > nav .shell-signout").click();
     await page.waitForSelector("body > nav .shell-signin", { state: "visible" });
-    const guest = await session();
-    assertEquals(guest.user.guest, true);
-    return guest;
+    await page.waitForFunction(() => localStorage.getItem("pronto-token") === null);
   };
   page.on("request", (request: { url(): string }) => {
     const path = new URL(request.url()).pathname;
@@ -1602,15 +1600,13 @@ test("test-sign-in: the device makes the account where it holds none, keeping th
     await page.goto(`${door.origin}${await fixturePath(`/jogo/${WIN}`)}`);
     await page.waitForSelector("body > nav .shell-signin", { state: "visible" });
     assertEquals(await said(page, "body > nav .shell-signin"), ["Entrar"]);
-    const initialGuest = await session();
-    assertEquals(initialGuest.user.guest, true);
-    // Nothing saved: the device's answer is the account made there, the
-    // guest's, under the name given and the guest's suffix.
+    assertEquals(await page.evaluate(() => localStorage.getItem("pronto-token")), null);
+    // Nothing saved: the device's answer lazily mints a guest and promotes it
+    // under the name given and the guest's suffix.
     await myDevice();
     await named("Ana");
     const firstAccount = await signedIn();
-    assertEquals(firstAccount.user.id, initialGuest.user.id);
-    assertEquals(firstAccount.user.handle, `Ana-${initialGuest.user.handle.slice(-4)}`);
+    assert(/^Ana-[a-z0-9]{4}$/i.test(firstAccount.user.handle), `unexpected handle ${firstAccount.user.handle}`);
     assertEquals(firstAccount.user.guest, undefined);
     // The step keeps a challenge in hand ahead of the reader, so how many it
     // starts is its own; what it verifies is the register alone.
@@ -1622,19 +1618,18 @@ test("test-sign-in: the device makes the account where it holds none, keeping th
     assertEquals(credentials[0].isResidentCredential, true);
 
     // The server forgets the passkey: the device still offers it, the server
-    // refuses it as unknown, and holding nothing of this app's, the device
-    // makes the account again — the guest's — rather than signing in as
-    // anyone.
+    // refuses it as unknown, and sign-out keeps visitor mode until recovery
+    // makes a fresh account.
     await query(`DELETE FROM webauthn_credential WHERE user_id = '${firstAccount.user.id}'`);
-    const recoveryGuest = await signOut();
+    await signOut();
     ceremonies.length = 0;
     const refused = page.waitForResponse((response: { url(): string }) => new URL(response.url()).pathname === "/auth/login/verify");
     await myDevice();
     assertEquals((await refused).status(), 401);
     await named("Bia");
     const recovered = await signedIn();
-    assertEquals(recovered.user.id, recoveryGuest.user.id);
-    assertEquals(recovered.user.handle, `Bia-${recoveryGuest.user.handle.slice(-4)}`);
+    assert(recovered.user.id !== firstAccount.user.id, "recovery after sign-out made a fresh account");
+    assert(/^Bia-[a-z0-9]{4}$/i.test(recovered.user.handle), `unexpected handle ${recovered.user.handle}`);
     assertEquals(ceremonies.filter((c) => c !== "/auth/login/start"), ["/auth/login/verify", "/auth/register/start", "/auth/register/verify"]);
     assertEquals(await query(`SELECT count(*) FROM webauthn_credential WHERE user_id = '${recovered.user.id}'`), "1");
     const { credentials: afterRecovery } = await cdp.send("WebAuthn.getCredentials", { authenticatorId });

@@ -27,12 +27,20 @@ async function waitFor<T>(description: string, read: () => Promise<T>, ready: (v
 async function request(page: Page, path: string, patch?: Row) {
   return await page.evaluate(async ({ path, patch }) => {
     const stored = localStorage.getItem('pronto-token');
-    if (!stored) throw new Error('preview has no guest session');
-    const session = JSON.parse(stored);
-    if (!session.user.guest) throw new Error('preview test requires a guest session');
+    let token: string | null = stored ? JSON.parse(stored).token : null;
+    if (patch && !token) {
+      const minted = await fetch('/auth/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      if (!minted.ok) throw new Error(`POST /auth/guest answered ${minted.status}`);
+      token = (await minted.json()).token;
+    }
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Prefer: patch ? 'return=representation' : 'count=exact',
+    };
+    if (token) headers.Authorization = `Bearer ${token}`;
     const response = await fetch(`/crud/${path}`, {
       method: patch ? 'PATCH' : 'GET',
-      headers: { Authorization: `Bearer ${session.token}`, 'Content-Type': 'application/json', Prefer: patch ? 'return=representation' : 'count=exact' },
+      headers,
       ...(patch ? { body: JSON.stringify(patch) } : {}),
     });
     return { status: response.status, range: response.headers.get('content-range'), body: await response.text() };
@@ -50,7 +58,7 @@ async function read(page: Page, path: string): Promise<{ rows: Row[]; total: num
 async function visit(page: Page, path: string) {
   const response = await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded', timeout });
   assertEquals(response?.status(), 200, `navigation to ${path} failed`);
-  await waitFor('guest session', () => page.evaluate(() => localStorage.getItem('pronto-token') !== null), Boolean);
+  await waitFor('populated screen', () => page.evaluate(() => Boolean(document.querySelector('.shell-screen:not([hidden]):not([data-served]) .screen[data-state="populated"]'))), Boolean);
 }
 async function photograph(page: Page, filename: string, fullPage = true) {
   await waitFor('finished UI transitions', () => page.evaluate(() =>

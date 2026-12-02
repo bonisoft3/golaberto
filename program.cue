@@ -15,6 +15,8 @@ _matchesStartSql:     string @embed(file="services/database/sql/048_matches_star
 // What the edge ran as the request's own migration, and the machine since
 // ([[../../plugins/pronto/docs/schema-change-admission#A new entity on a live database]]).
 _sofaRequestApplied:    _ @embed(file="migrations/20261108_sofa_request.json")
+_sofaTickApplied:       _ @embed(file="migrations/20261108_sofa_tick.json")
+_substitutionApplied:   _ @embed(file="migrations/20261108_substitution.json")
 _sofaRequestJobKeysSql: string @embed(file="migrations/20261113_sofa_request_job_keys.sql", type=text)
 _sofaRequestOnceSql:    string @embed(file="migrations/20261113_sofa_request_once.sql", type=text)
 _ruleArgumentEngines:   string @embed(file="migrations/20261114_rule_argument_engines.sql", type=text)
@@ -107,6 +109,49 @@ _homeFeedRelationshipNamesUpgrade: strings.Replace(strings.Replace(_homeFeedRela
 
 _routePerformanceSql:     string @embed(file="services/database/sql/018_route_performance.sql", type=text)
 _routePerformanceUpgrade: strings.Replace(strings.Replace(_routePerformanceSql, "\nBEGIN;\n", "\n", -1), "\nCOMMIT;\n", "\n", -1)
+
+_anonPublicSelectSql: """
+	DO $$ DECLARE target text; rel char; BEGIN
+	  FOREACH target IN ARRAY ARRAY[
+	    'app_user','category','championship','championship_attendance','comment','community_access',
+	    'game','game_archive','game_card','game_change','game_importance','geography_country',
+	    'geography_region','goal','home_championship','home_feed','home_game_card',
+	    'match_head_to_head','match_lineup','match_location','match_probability','match_recent_result',
+	    'matches_game_card','matches_start','phase','phase_directory','phase_round','player',
+	    'player_appearance','player_directory','player_directory_entry','player_game','player_rating',
+	    'player_stat','position_chance','rating_eval','referee','stadium','stage_group','standing',
+	    'team','team_campaign_point','team_championship','team_chance','team_comment','team_directory',
+	    'team_game','team_group','team_latest_rating','team_odds_chart','team_odds_history',
+	    'team_odds_progress','team_player','team_player_history','team_rating','team_rating_chart',
+	    'team_roster','team_roster_total','user_activity','user_avatar','user_biography',
+	    'user_directory','user_directory_entry','zone','zone_chance'
+	  ] LOOP
+	    SELECT c.relkind INTO rel FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+	      WHERE n.nspname = 'public' AND c.relname = target;
+	    IF rel IN ('r', 'p') THEN
+	      EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', target || '_anon_select', target);
+	      EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT TO anon USING (true)', target || '_anon_select', target);
+	    END IF;
+	    IF rel IN ('r', 'p', 'v', 'm') THEN
+	      EXECUTE format('GRANT SELECT ON public.%I TO anon', target);
+	    END IF;
+	  END LOOP;
+	END $$;
+	DO $$ BEGIN
+	  IF to_regprocedure('public.game(public.team_campaign_point)') IS NOT NULL THEN
+	    GRANT EXECUTE ON FUNCTION public.game(public.team_campaign_point) TO anon;
+	  END IF;
+	  IF to_regprocedure('public.team(public.team_campaign_point)') IS NOT NULL THEN
+	    GRANT EXECUTE ON FUNCTION public.team(public.team_campaign_point) TO anon;
+	  END IF;
+	  IF to_regprocedure('public.compute_team_campaign_rows(uuid)') IS NOT NULL THEN
+	    REVOKE EXECUTE ON FUNCTION public.compute_team_campaign_rows(uuid) FROM PUBLIC, anon;
+	  END IF;
+	END $$;
+	REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public FROM anon;
+	REVOKE INSERT, UPDATE, DELETE ON public.sofa_request, public.sofa_tick, public.substitution FROM anon;
+	NOTIFY pgrst, 'reload schema';
+	"""
 
 // "2026" or "2026/2027", in immutable SQL: to_char is only STABLE.
 _season: "extract(year from begins)::int::text || CASE WHEN extract(year from begins) = extract(year from ends) THEN '' ELSE '/' || extract(year from ends)::int::text END"
@@ -1286,12 +1331,19 @@ code: pronto.#App & {
 		after: "20261108"
 		// 20261113_sofa_request_job_keys, 20261113_sofa_request_once and
 		// 20261121_sofa_request_seeds carry the request since its release.
-		carried: "20261108_sofa_request": "51b5b78750ae411f1c9aaeb7f3a484eb9207b11aa8788d529bc9a19f05f15966"
+		carried: {
+			"20261108_sofa_request": "72d500c867ae12834b36470486e90bab9ffadc7670dc49fc05a4202fb04c15a9"
+			"20261108_sofa_tick":    "4c126e37a2637a0eac325414cb6fa7c91c3b3f9fd9baaaaa467df688e5fd9f52"
+			"20261108_substitution": "93b53737747ce368d5286fc4c2aa22b9b8ded7fa430a3cdd2f27785b8f46bba5"
+		}
 	}
 	state: rawMigrations: [
 		{name: "003_rls.sql", src: "services/database/sql/003_rls.txt"},
+		{name: "004_types.sql", src: "migrations/baseline/004_types.sql"},
 		// As deployed before atomic RLS DDL (#2444); live directories check its digest.
 		{name: "005_create_tables.sql", src: "migrations/baseline/005_create_tables.sql"},
+		{name: "006_policies.sql", src: "migrations/baseline/006_policies.sql"},
+		{name: "008_publication.sql", src: "migrations/baseline/008_publication.sql"},
 		{name: "009_functions.sql", src: "migrations/baseline/009_functions.sql"},
 		// The actors step a live database ran; the engines since are carried after it.
 		{name: "063_mecha_actors.sql", src: "migrations/baseline/063_mecha_actors.sql"},
@@ -1350,6 +1402,8 @@ code: pronto.#App & {
 	// columns also allow a fresh generated baseline to run the upgrade.
 	state: migrations: "013_home_games":                   {operations: [{sql: {up: _homeGamesUpgrade, onComplete: true}}]}
 	state: migrations: "20261108_sofa_request":            _sofaRequestApplied
+	state: migrations: "20261108_sofa_tick":               _sofaTickApplied
+	state: migrations: "20261108_substitution":            _substitutionApplied
 	state: migrations: "20261113_sofa_request_job_keys":   {operations: [{sql: {up: _sofaRequestJobKeysSql, onComplete: true}}]}
 	state: migrations: "20261113_sofa_request_once":       {operations: [{sql: {up: _sofaRequestOnceSql, onComplete: true}}]}
 	state: migrations: "20261114_rule_argument_engines":   {operations: [{sql: {up: _ruleArgumentEngines, onComplete: true}}]}
@@ -1386,6 +1440,7 @@ code: pronto.#App & {
 	state: migrations: "048_archive_availability":         {operations: [{sql: {up: _archiveAvailabilityUpgrade, onComplete: true}}]}
 	state: migrations: "034_idempotent_odds_capture":      {operations: [{sql: {up: _oddsCaptureSql, onComplete: true}}]}
 	state: migrations: "031_readable_addresses":           {operations: [{sql: {up: _readableAddressesUpgrade, onComplete: true}}]}
+	state: migrations: "20261202_anon_public_select":      {operations: [{sql: {up: _anonPublicSelectSql, onComplete: true}}]}
 	// The numeric stage (ir decision-chances).
 	// The chances read each game's power from team_rating, so they rerun
 	// whenever the ratings change.

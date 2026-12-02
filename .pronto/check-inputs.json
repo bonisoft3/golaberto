@@ -13977,8 +13977,20 @@
       "src": "services/database/sql/003_rls.txt"
     },
     {
+      "name": "004_types.sql",
+      "src": "migrations/baseline/004_types.sql"
+    },
+    {
       "name": "005_create_tables.sql",
       "src": "migrations/baseline/005_create_tables.sql"
+    },
+    {
+      "name": "006_policies.sql",
+      "src": "migrations/baseline/006_policies.sql"
+    },
+    {
+      "name": "008_publication.sql",
+      "src": "migrations/baseline/008_publication.sql"
     },
     {
       "name": "009_functions.sql",

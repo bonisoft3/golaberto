@@ -27,16 +27,7 @@ services:
         path: ../services/database/migrations/002_grants.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/004_types.sql
-        target: /docker-entrypoint-initdb.d
-      - action: rebuild
-        path: ../services/database/migrations/006_policies.sql
-        target: /docker-entrypoint-initdb.d
-      - action: rebuild
         path: ../services/database/migrations/007_txid.sql
-        target: /docker-entrypoint-initdb.d
-      - action: rebuild
-        path: ../services/database/migrations/008_publication.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
         path: ../services/database/migrations/805_type_aggregates.sql
@@ -45,7 +36,16 @@ services:
         path: ../services/database/migrations/003_rls.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
+        path: ../services/database/migrations/004_types.sql
+        target: /docker-entrypoint-initdb.d
+      - action: rebuild
         path: ../services/database/migrations/005_create_tables.sql
+        target: /docker-entrypoint-initdb.d
+      - action: rebuild
+        path: ../services/database/migrations/006_policies.sql
+        target: /docker-entrypoint-initdb.d
+      - action: rebuild
+        path: ../services/database/migrations/008_publication.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
         path: ../services/database/migrations/009_functions.sql

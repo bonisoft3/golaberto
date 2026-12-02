@@ -16,12 +16,12 @@
       {
         "platforms": {
           "amd64": {
-            "url": "https://github.com/F1bonacc1/process-compose/releases/download/v1.122.0/process-compose_linux_amd64.tar.gz",
-            "checksum": "sha256:9b6dbc38324c0b0481f1cd1dd828ffdc78117129ec797678f4bf8c4023311281"
+            "url": "https://github.com/F1bonacc1/process-compose/releases/download/v1.124.0/process-compose_linux_amd64.tar.gz",
+            "checksum": "sha256:487ce011d5324b4578d3ec1860aaa1dd3a95bd4b2b433e03791f73a23d215fd3"
           },
           "arm64": {
-            "url": "https://github.com/F1bonacc1/process-compose/releases/download/v1.122.0/process-compose_linux_arm64.tar.gz",
-            "checksum": "sha256:52fa7d5a2d5e0db470faec5976204fc215ed7e3d13689e930cf522becfb63778"
+            "url": "https://github.com/F1bonacc1/process-compose/releases/download/v1.124.0/process-compose_linux_arm64.tar.gz",
+            "checksum": "sha256:98e02400a05d1da74a6506a4ffb2682b1205b18f02ecfbfdea1005f9389fc52d"
           }
         },
         "dest": "/usr/local/bin/process-compose",
@@ -193,13 +193,13 @@
           "services/database/migrations/000_extensions.sql",
           "services/database/migrations/001_roles.sql",
           "services/database/migrations/002_grants.sql",
-          "services/database/migrations/004_types.sql",
-          "services/database/migrations/006_policies.sql",
           "services/database/migrations/007_txid.sql",
-          "services/database/migrations/008_publication.sql",
           "services/database/migrations/805_type_aggregates.sql",
           "services/database/migrations/003_rls.sql",
+          "services/database/migrations/004_types.sql",
           "services/database/migrations/005_create_tables.sql",
+          "services/database/migrations/006_policies.sql",
+          "services/database/migrations/008_publication.sql",
           "services/database/migrations/009_functions.sql",
           "services/database/migrations/063_mecha_actors.sql",
           "services/database/migrations/010_game_days.sql",
@@ -267,6 +267,8 @@
           "services/database/pgroll/20261118_team_sink_projection_turn.json",
           "services/database/pgroll/013_home_games.json",
           "services/database/pgroll/20261108_sofa_request.json",
+          "services/database/pgroll/20261108_sofa_tick.json",
+          "services/database/pgroll/20261108_substitution.json",
           "services/database/pgroll/20261113_sofa_request_job_keys.json",
           "services/database/pgroll/20261113_sofa_request_once.json",
           "services/database/pgroll/20261114_rule_argument_engines.json",
@@ -303,6 +305,7 @@
           "services/database/pgroll/048_archive_availability.json",
           "services/database/pgroll/034_idempotent_odds_capture.json",
           "services/database/pgroll/031_readable_addresses.json",
+          "services/database/pgroll/20261202_anon_public_select.json",
           "services/database/pgroll/052_chance_team_names.json",
           "services/database/pgroll/040_community.json",
           "services/database/pgroll/037_competition_admin.json",
@@ -327,9 +330,7 @@
           "services/database/pgroll/20261109_7_sofascore_event_day.json",
           "services/database/pgroll/20261109_9_sofascore_requests.json",
           "services/database/pgroll/20261111_sofascore_lock_order.json",
-          "services/database/pgroll/20261112_sofascore_event_schedule.json",
-          "services/database/pgroll/20261108_substitution.json",
-          "services/database/pgroll/20261108_sofa_tick.json"
+          "services/database/pgroll/20261112_sofascore_event_schedule.json"
         ],
         "exclude": []
       },
@@ -351,13 +352,13 @@
               "services/database/migrations/000_extensions.sql",
               "services/database/migrations/001_roles.sql",
               "services/database/migrations/002_grants.sql",
-              "services/database/migrations/004_types.sql",
-              "services/database/migrations/006_policies.sql",
               "services/database/migrations/007_txid.sql",
-              "services/database/migrations/008_publication.sql",
               "services/database/migrations/805_type_aggregates.sql",
               "services/database/migrations/003_rls.sql",
+              "services/database/migrations/004_types.sql",
               "services/database/migrations/005_create_tables.sql",
+              "services/database/migrations/006_policies.sql",
+              "services/database/migrations/008_publication.sql",
               "services/database/migrations/009_functions.sql",
               "services/database/migrations/063_mecha_actors.sql",
               "services/database/migrations/010_game_days.sql",
@@ -445,6 +446,8 @@
               "services/database/pgroll/20261118_team_sink_projection_turn.json",
               "services/database/pgroll/013_home_games.json",
               "services/database/pgroll/20261108_sofa_request.json",
+              "services/database/pgroll/20261108_sofa_tick.json",
+              "services/database/pgroll/20261108_substitution.json",
               "services/database/pgroll/20261113_sofa_request_job_keys.json",
               "services/database/pgroll/20261113_sofa_request_once.json",
               "services/database/pgroll/20261114_rule_argument_engines.json",
@@ -481,6 +484,7 @@
               "services/database/pgroll/048_archive_availability.json",
               "services/database/pgroll/034_idempotent_odds_capture.json",
               "services/database/pgroll/031_readable_addresses.json",
+              "services/database/pgroll/20261202_anon_public_select.json",
               "services/database/pgroll/052_chance_team_names.json",
               "services/database/pgroll/040_community.json",
               "services/database/pgroll/037_competition_admin.json",
@@ -505,9 +509,7 @@
               "services/database/pgroll/20261109_7_sofascore_event_day.json",
               "services/database/pgroll/20261109_9_sofascore_requests.json",
               "services/database/pgroll/20261111_sofascore_lock_order.json",
-              "services/database/pgroll/20261112_sofascore_event_schedule.json",
-              "services/database/pgroll/20261108_substitution.json",
-              "services/database/pgroll/20261108_sofa_tick.json"
+              "services/database/pgroll/20261112_sofascore_event_schedule.json"
             ],
             "exclude": []
           }

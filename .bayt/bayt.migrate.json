@@ -160,6 +160,26 @@
       {
         "from": null,
         "srcs": [
+          "services/database/pgroll/20261108_sofa_tick.json"
+        ],
+        "dst": "/pgroll/20261108_sofa_tick.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "services/database/pgroll/20261108_substitution.json"
+        ],
+        "dst": "/pgroll/20261108_substitution.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
           "services/database/pgroll/20261113_sofa_request_job_keys.json"
         ],
         "dst": "/pgroll/20261113_sofa_request_job_keys.json",
@@ -520,6 +540,16 @@
       {
         "from": null,
         "srcs": [
+          "services/database/pgroll/20261202_anon_public_select.json"
+        ],
+        "dst": "/pgroll/20261202_anon_public_select.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
           "services/database/pgroll/052_chance_team_names.json"
         ],
         "dst": "/pgroll/052_chance_team_names.json",
@@ -766,26 +796,6 @@
         "link": true,
         "parents": false,
         "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          "services/database/pgroll/20261108_substitution.json"
-        ],
-        "dst": "/pgroll/20261108_substitution.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          "services/database/pgroll/20261108_sofa_tick.json"
-        ],
-        "dst": "/pgroll/20261108_sofa_tick.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
       }
     ],
     "entrypoint": [
@@ -842,6 +852,8 @@
       "services/database/pgroll/20261118_team_sink_projection_turn.json",
       "services/database/pgroll/013_home_games.json",
       "services/database/pgroll/20261108_sofa_request.json",
+      "services/database/pgroll/20261108_sofa_tick.json",
+      "services/database/pgroll/20261108_substitution.json",
       "services/database/pgroll/20261113_sofa_request_job_keys.json",
       "services/database/pgroll/20261113_sofa_request_once.json",
       "services/database/pgroll/20261114_rule_argument_engines.json",
@@ -878,6 +890,7 @@
       "services/database/pgroll/048_archive_availability.json",
       "services/database/pgroll/034_idempotent_odds_capture.json",
       "services/database/pgroll/031_readable_addresses.json",
+      "services/database/pgroll/20261202_anon_public_select.json",
       "services/database/pgroll/052_chance_team_names.json",
       "services/database/pgroll/040_community.json",
       "services/database/pgroll/037_competition_admin.json",
@@ -902,9 +915,7 @@
       "services/database/pgroll/20261109_7_sofascore_event_day.json",
       "services/database/pgroll/20261109_9_sofascore_requests.json",
       "services/database/pgroll/20261111_sofascore_lock_order.json",
-      "services/database/pgroll/20261112_sofascore_event_schedule.json",
-      "services/database/pgroll/20261108_substitution.json",
-      "services/database/pgroll/20261108_sofa_tick.json"
+      "services/database/pgroll/20261112_sofascore_event_schedule.json"
     ],
     "exclude": []
   },
@@ -1006,6 +1017,8 @@
           "services/database/pgroll/20261118_team_sink_projection_turn.json",
           "services/database/pgroll/013_home_games.json",
           "services/database/pgroll/20261108_sofa_request.json",
+          "services/database/pgroll/20261108_sofa_tick.json",
+          "services/database/pgroll/20261108_substitution.json",
           "services/database/pgroll/20261113_sofa_request_job_keys.json",
           "services/database/pgroll/20261113_sofa_request_once.json",
           "services/database/pgroll/20261114_rule_argument_engines.json",
@@ -1042,6 +1055,7 @@
           "services/database/pgroll/048_archive_availability.json",
           "services/database/pgroll/034_idempotent_odds_capture.json",
           "services/database/pgroll/031_readable_addresses.json",
+          "services/database/pgroll/20261202_anon_public_select.json",
           "services/database/pgroll/052_chance_team_names.json",
           "services/database/pgroll/040_community.json",
           "services/database/pgroll/037_competition_admin.json",
@@ -1066,9 +1080,7 @@
           "services/database/pgroll/20261109_7_sofascore_event_day.json",
           "services/database/pgroll/20261109_9_sofascore_requests.json",
           "services/database/pgroll/20261111_sofascore_lock_order.json",
-          "services/database/pgroll/20261112_sofascore_event_schedule.json",
-          "services/database/pgroll/20261108_substitution.json",
-          "services/database/pgroll/20261108_sofa_tick.json"
+          "services/database/pgroll/20261112_sofascore_event_schedule.json"
         ],
         "exclude": []
       },

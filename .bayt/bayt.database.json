@@ -74,22 +74,7 @@
         },
         {
           "action": "rebuild",
-          "path": "../services/database/migrations/004_types.sql",
-          "target": "/docker-entrypoint-initdb.d"
-        },
-        {
-          "action": "rebuild",
-          "path": "../services/database/migrations/006_policies.sql",
-          "target": "/docker-entrypoint-initdb.d"
-        },
-        {
-          "action": "rebuild",
           "path": "../services/database/migrations/007_txid.sql",
-          "target": "/docker-entrypoint-initdb.d"
-        },
-        {
-          "action": "rebuild",
-          "path": "../services/database/migrations/008_publication.sql",
           "target": "/docker-entrypoint-initdb.d"
         },
         {
@@ -104,7 +89,22 @@
         },
         {
           "action": "rebuild",
+          "path": "../services/database/migrations/004_types.sql",
+          "target": "/docker-entrypoint-initdb.d"
+        },
+        {
+          "action": "rebuild",
           "path": "../services/database/migrations/005_create_tables.sql",
+          "target": "/docker-entrypoint-initdb.d"
+        },
+        {
+          "action": "rebuild",
+          "path": "../services/database/migrations/006_policies.sql",
+          "target": "/docker-entrypoint-initdb.d"
+        },
+        {
+          "action": "rebuild",
+          "path": "../services/database/migrations/008_publication.sql",
           "target": "/docker-entrypoint-initdb.d"
         },
         {
@@ -383,13 +383,13 @@
           "services/database/migrations/000_extensions.sql",
           "services/database/migrations/001_roles.sql",
           "services/database/migrations/002_grants.sql",
-          "services/database/migrations/004_types.sql",
-          "services/database/migrations/006_policies.sql",
           "services/database/migrations/007_txid.sql",
-          "services/database/migrations/008_publication.sql",
           "services/database/migrations/805_type_aggregates.sql",
           "services/database/migrations/003_rls.sql",
+          "services/database/migrations/004_types.sql",
           "services/database/migrations/005_create_tables.sql",
+          "services/database/migrations/006_policies.sql",
+          "services/database/migrations/008_publication.sql",
           "services/database/migrations/009_functions.sql",
           "services/database/migrations/063_mecha_actors.sql",
           "services/database/migrations/010_game_days.sql",
@@ -584,13 +584,13 @@
       "services/database/migrations/000_extensions.sql",
       "services/database/migrations/001_roles.sql",
       "services/database/migrations/002_grants.sql",
-      "services/database/migrations/004_types.sql",
-      "services/database/migrations/006_policies.sql",
       "services/database/migrations/007_txid.sql",
-      "services/database/migrations/008_publication.sql",
       "services/database/migrations/805_type_aggregates.sql",
       "services/database/migrations/003_rls.sql",
+      "services/database/migrations/004_types.sql",
       "services/database/migrations/005_create_tables.sql",
+      "services/database/migrations/006_policies.sql",
+      "services/database/migrations/008_publication.sql",
       "services/database/migrations/009_functions.sql",
       "services/database/migrations/063_mecha_actors.sql",
       "services/database/migrations/010_game_days.sql",
@@ -731,13 +731,13 @@
           "services/database/migrations/000_extensions.sql",
           "services/database/migrations/001_roles.sql",
           "services/database/migrations/002_grants.sql",
-          "services/database/migrations/004_types.sql",
-          "services/database/migrations/006_policies.sql",
           "services/database/migrations/007_txid.sql",
-          "services/database/migrations/008_publication.sql",
           "services/database/migrations/805_type_aggregates.sql",
           "services/database/migrations/003_rls.sql",
+          "services/database/migrations/004_types.sql",
           "services/database/migrations/005_create_tables.sql",
+          "services/database/migrations/006_policies.sql",
+          "services/database/migrations/008_publication.sql",
           "services/database/migrations/009_functions.sql",
           "services/database/migrations/063_mecha_actors.sql",
           "services/database/migrations/010_game_days.sql",

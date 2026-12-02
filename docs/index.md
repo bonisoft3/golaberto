@@ -1,6 +1,11 @@
 # GolAberto
 
 - [[journal]] — delivered changes and observed live behavior.
+- [[../journal/2026-11-25-startup-budget/README]] — measured renderer startup work and separate backend limits.
+
+- [[../journal/2026-11-26-route-audit/README]] — main navigation, detail-page correctness and repeated remote Lighthouse measurements.
+
+- [[../journal/2026-11-26-page-budget/README]] — community recovery and ongoing page-budget validation.
 
 - [[statistics]] — RisingWave relations, pure computations and durable publication.
 - [[sofascore-sync]] — operate low-traffic SofaScore updates.

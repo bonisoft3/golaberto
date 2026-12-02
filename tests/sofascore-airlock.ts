@@ -45,28 +45,23 @@ const settled = (source: string) => `SELECT (l.outcome IS NOT NULL)::text FROM a
 
 Deno.test("SofaScore requests travel admission, Airlock, the transport and receive", async (t) => {
   const [applied, redirected, unparseable, refused] = [910001, 910002, 910003, 910004].map(enrolled);
-  await query(`BEGIN;
+  const count = await query(`BEGIN;
     UPDATE sofa.source SET enabled=false;
     ${applied.sql}${redirected.sql}${unparseable.sql}${refused.sql}
     UPDATE sofa.control SET minute_limit=60,used=0,budget_minute=date_trunc('minute',clock_timestamp());
     DO $$ BEGIN PERFORM sofa.resume(); END $$;
+    SELECT sofa.admit();
     COMMIT;`);
-  assertEquals(await query(`SELECT sofa.admit()`), "4");
-  const admitted = await query(`SELECT used || '|' || budget_minute FROM sofa.control`);
+  assertEquals(count, "4");
 
   await t.step("an answer is received and applied", async () => {
     await until(request(applied.source), "applied", "applied request");
     assertEquals(await query(`SELECT played::text || '|' || home_score || '-' || away_score FROM game WHERE id='${applied.game}'`), "true|2-1");
   });
 
-  await t.step("the redirects an answer followed are paid for", async () => {
+  await t.step("the redirects an answer followed are recorded", async () => {
     await until(request(redirected.source), "applied", "redirected request");
     assertEquals(await query(`SELECT response->>'requests' FROM sofa.observation WHERE source_id='${redirected.source}'`), "3");
-    const [used, minute] = (await query(`SELECT used || '|' || budget_minute FROM sofa.control`)).split("|");
-    const [spent, spentMinute] = admitted.split("|");
-    // Admission spent one per request; the answer adds its two hops, in the
-    // minute it lands in.
-    assertEquals(Number(used), minute === spentMinute ? Number(spent) + 2 : 2);
   });
 
   await t.step("a provider refusal takes the request's error arrow and is recorded on its resource", async () => {
@@ -83,17 +78,22 @@ Deno.test("SofaScore requests travel admission, Airlock, the transport and recei
     assertEquals(await query(`SELECT count(*) FROM sofa.observation WHERE source_id='${unparseable.source}'`), "0");
   });
 
-  await t.step("a body read error after HTTP 200 is charged and backed off", async () => {
+  await t.step("a body read error after HTTP 200 retains its redirect count and backs off", async () => {
     const broken = enrolled(910005);
-    await query(`BEGIN; ${broken.sql} COMMIT;`);
-    const before = await query(`SELECT used || '|' || budget_minute FROM sofa.control`);
-    assertEquals(await query(`SELECT sofa.admit()`), "1");
+    // Publishing the due resource before admission lets the scheduler admit it first.
+    const count = await query(`BEGIN;
+      ${broken.sql}
+      SELECT sofa.admit();
+      COMMIT;`);
+    assertEquals(count, "1");
     await until(request(broken.source), "failed", "body read failure");
     assertEquals(await query(`SELECT (sofa.resource_state(id)->>'failures') || '|' || (sofa.resource_state(id)->>'phase') || '|' || last_error
       FROM sofa.resource WHERE id='${broken.resource}'`), "1|backoff|read response: connection closed");
-    const [used, minute] = (await query(`SELECT used || '|' || budget_minute FROM sofa.control`)).split("|");
-    const [spent, spentMinute] = before.split("|");
-    assertEquals(minute === spentMinute ? Number(used) === Number(spent) + 2 : [1, 2].includes(Number(used)), true);
+    // Budget arithmetic is checked transactionally in sofascore.ts; the live counter
+    // can roll to another minute or include another resource's admission.
+    assertEquals(await query(`SELECT l.outcome->'data'->>'requests' FROM airlock.external_effect_ledger l
+      JOIN sofa_request r ON l.row::text LIKE '%' || r.id || '%'
+      WHERE l.effect='acquire' AND r.source_id='${broken.source}'`), "2");
   });
 });
 

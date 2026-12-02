@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
-import { chromium, type Page } from 'npm:playwright@1.61.1';
+import { chromium, type Page } from 'npm:playwright@1.65.1';
 import { assert, assertEquals } from 'jsr:@std/assert@1.0.11';
 
 if (Deno.args.length !== 2 || Deno.args[0] !== '--url') throw new Error('usage: portable.ts --url https://preview.workers.dev');

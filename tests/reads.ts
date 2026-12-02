@@ -1,4 +1,4 @@
-import type { Page, Response } from "npm:playwright@1.61.1";
+import type { Page, Response } from "npm:playwright@1.65.1";
 
 // A server-rendered document carries the guest /crud reads its render made
 // (omnishell's pronto-reads), and a fresh guest's shell answers them from it
@@ -15,7 +15,7 @@ export async function carried(document: Response): Promise<Map<string, string>> 
  * guest, from a document it is served. */
 export function crudReads(page: Page): { settled(): Promise<URL[]> } {
 	const urls: URL[] = [];
-	const documents: Promise<void>[] = [];
+	const documents: Promise<PromiseSettledResult<void>>[] = [];
 	page.on("request", (request) => {
 		const url = new URL(request.url());
 		if (url.pathname.startsWith("/crud/")) urls.push(url);
@@ -24,11 +24,16 @@ export function crudReads(page: Page): { settled(): Promise<URL[]> } {
 		if (response.request().resourceType() !== "document" || !response.ok()) return;
 		documents.push(carried(response).then((reads) => {
 			for (const key of reads.keys()) urls.push(new URL(key, response.url()));
-		}));
+		}).then(
+			() => ({ status: "fulfilled" as const, value: undefined }),
+			reason => ({ status: "rejected" as const, reason }),
+		));
 	});
 	return {
 		async settled() {
-			await Promise.all(documents);
+			const results = await Promise.all(documents);
+			const failures = results.filter(result => result.status === "rejected");
+			if (failures.length) throw new AggregateError(failures.map(result => result.reason), "document read capture failed");
 			return urls;
 		},
 	};

@@ -4,16 +4,20 @@
 // integrate check. Each case names the test pair it realizes.
 
 import { AsyncLocalStorage } from "node:async_hooks";
+import { request as httpRequest, type IncomingMessage } from "node:http";
+import { Buffer } from "node:buffer";
 import { assert, assertEquals } from "jsr:@std/assert@1.0.11";
 import { baseUrl } from "./platform.ts";
 import { query } from "./db.ts";
 import { address, fixturePath } from "./addresses.ts";
 import { crudReads } from "./reads.ts";
-import { localhostDoor } from "./localhost-door.ts";
+import { localhostDoor } from "@bonisoft3/omnishell/test/localhost-door.ts";
 
-const { chromium } = await import("npm:playwright@1.61.1");
-const { SignJWT } = await import("npm:jose@6.0.11");
-const base = await baseUrl(Deno.args[0] ?? ".");
+const { chromium } = await import("npm:playwright@1.65.1");
+const { SignJWT } = await import("jose");
+const internalBase = await baseUrl(Deno.args[0] ?? ".");
+const browserDoor = localhostDoor(internalBase);
+const base = browserDoor.origin;
 
 // deno-lint-ignore no-explicit-any
 type Page = any;
@@ -36,6 +40,7 @@ const MUTATING = new Set([
   "test-team-match-preview",
   "test-games-timezone",
   "test-player-stats-live",
+  "test-player-goal-wave-live",
   "test-appearance-live",
   "test-edit-link",
   "test-edit-game",
@@ -123,8 +128,8 @@ const visit = async (page: Page, path: string, ready = '.shell-screen:not([hidde
           const debug = globalThis as typeof globalThis & {
             __mechaClient?: { collections: Record<string, Collection> };
             __prontoViews?: Map<string, {
-              view: Collection; refs: number; attempts: number; retrying?: unknown;
-              attached: Set<unknown>; waiters: Set<unknown>;
+              view: Collection; attempts: number; retrying?: unknown;
+              waiters: Set<unknown>;
               failure?: { table: string; refused: boolean; error: Error };
             }>;
           };
@@ -145,8 +150,8 @@ const visit = async (page: Page, path: string, ready = '.shell-screen:not([hidde
               })),
             })),
             views: [...(debug.__prontoViews ?? [])].map(([key, entry]) => ({
-              key, ...collectionState(entry.view), refs: entry.refs, attempts: entry.attempts,
-              retrying: entry.retrying !== undefined, attached: entry.attached.size, waiters: entry.waiters.size,
+              key, ...collectionState(entry.view), attempts: entry.attempts,
+              retrying: entry.retrying !== undefined, waiters: entry.waiters.size,
               failure: entry.failure && { table: entry.failure.table, refused: entry.failure.refused, message: entry.failure.error.message },
             })),
             collections: Object.fromEntries(Object.entries(debug.__mechaClient?.collections ?? {}).map(([table, collection]) => [table, collectionState(collection)])),
@@ -376,13 +381,13 @@ test("test-home-feed-api: home feed relationships resolve through PostgREST for 
     INSERT INTO game_card(id,phase_id,championship_id,day,kickoff,played,home_id,away_id,home_name,away_name,championship_name,phase_name)
       VALUES ('${game}','${phase}','${champ}',current_date,now()+interval '1 hour',false,'${home}','${away}','Feed home','Feed away','Feed season','Feed phase'); COMMIT;`);
   try {
-    const guestResponse = await fetch(`${base}/auth/guest`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const guestResponse = await fetch(`${internalBase}/auth/guest`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     assert(guestResponse.ok, `guest mint returned ${guestResponse.status}`);
     const guest = await guestResponse.json();
     const select = "*,game:game_archive(slug,championship_slug,show_country,home_country,away_country,home_logo_key,away_logo_key)";
     for (const [played, rank] of [["false", "home_upcoming_rank"], ["true", "home_recent_rank"]]) {
       const params = new URLSearchParams({ select, played: `is.${played}`, [rank]: "gt.0", order: `${rank}.asc`, limit: "20" });
-      const response = await fetch(`${base}/crud/home_feed?${params}`, { headers: { Authorization: `Bearer ${guest.token}` } });
+      const response = await fetch(`${internalBase}/crud/home_feed?${params}`, { headers: { Authorization: `Bearer ${guest.token}` } });
       const body = await response.text();
       assert(response.ok, `home_feed returned ${response.status}: ${body}`);
       const rows = JSON.parse(body);
@@ -944,7 +949,10 @@ test("test-games-timezone: kickoff dates, times and grouping follow the reader's
           FROM game_archive WHERE slug='${row.slug.replaceAll("'", "''")}'`);
         assertEquals(row.day,day);
       }
-      await visit(page, `/jogo/${fixture(6)}`);
+      await visit(page, `/jogo/${fixture(6)}`).catch(async (cause: Error) => {
+        const projection = await query(`SELECT json_build_object('game', (SELECT row_to_json(g) FROM game g WHERE id='${fixture(6)}'), 'card', (SELECT row_to_json(c) FROM game_card c WHERE id='${fixture(6)}'))`);
+        throw new Error(`Timezone fixture projection: ${projection}`, { cause });
+      });
       await page.waitForSelector(`${active} .match-context-history .game-row`);
       assertEquals(await texts(page, `${active} .match-context-history .day`), ["01/03/2000"]);
       assertEquals(await texts(page, `${active} .match-context-history .hour`), [""]);
@@ -1219,16 +1227,26 @@ test("test-teams: part of a name narrows the teams", async () => {
 
 test("test-team-page: a team's profile shows facts, championships and deduplicated players", async () => {
   const page = await (await context()).newPage();
-  const chartRequest = page.waitForRequest((request: { url(): string }) => {
+  const reads = crudReads(page);
+  const subsets: URL[] = [];
+  page.on("request", (request: { url(): string }) => {
     const url = new URL(request.url());
-    return url.searchParams.get("table") === "team_rating_chart" && url.searchParams.has("subset__where");
+    if (url.searchParams.get("table") === "team_rating_chart" && url.searchParams.has("subset__where")) subsets.push(url);
   });
   await visit(page, `/equipe/${ATHLETICO}`);
-  const chart = new URL((await chartRequest).url());
-  const predicate = chart.searchParams.get("subset__where")!;
-  assert(predicate.includes('"team_id" =') && predicate.includes('"period" ='),
-    "one chart must not download the archive's complete chart collection");
-  assert(Object.values(JSON.parse(chart.searchParams.get("subset__params")!)).includes(ATHLETICO));
+  const charts = (await reads.settled()).filter(url => url.pathname === "/crud/team_rating_chart");
+  assert(charts.length + subsets.length > 0, "the chart is acquired through SSR or a live read");
+  for (const chart of charts) {
+    assertEquals(chart.searchParams.get("team_id"), `eq.${ATHLETICO}`);
+    assertEquals(chart.searchParams.get("period"), "eq.1y");
+  }
+  for (const chart of subsets) {
+    const predicate = chart.searchParams.get("subset__where")!;
+    assert(predicate.includes('"team_id" =') && predicate.includes('"period" ='),
+      "one chart must not download the archive's complete chart collection");
+    const params = Object.values(JSON.parse(chart.searchParams.get("subset__params")!));
+    assert(params.includes(ATHLETICO) && params.includes("1y"));
+  }
   await page.waitForSelector(".team-current-championships a[data-route='equipe-campeonato']");
   assertEquals(await said(page, ".team h1.band"), ["Athletico-PR"]);
   assertEquals((await said(page, ".team .game-facts dd")).slice(0, 4), ["Club Athletico Paranaense", "Curitiba", "Brasil", "26/03/1924"]);
@@ -1270,6 +1288,34 @@ const season = (page: Page, column: string, want: string) =>
     { timeout: STREAM_MS },
   );
 const GOALS = "goals", PLAYED = "played";
+
+
+test("test-player-goal-wave-live: acquired goal regions receive inserts and deletes without reload", async () => {
+  const player = "0c000000-0000-4000-8000-000000000100";
+  const goal = crypto.randomUUID();
+  const pages = await Promise.all([open(`/jogador/${player}`), open(`/jogador/${player}`)]);
+  const documents = await Promise.all(pages.map(loadedAt));
+  // A goal without an appearance affects totals but has no nested chip region.
+  const [game, side, minute] = (await query(`SELECT g.game_id, g.side, g.minute FROM goal g
+    JOIN player_appearance a ON a.player_id = g.player_id AND a.game_id = g.game_id
+    WHERE g.player_id = '${player}' AND a.played_key = 'true'
+    ORDER BY a.day DESC NULLS LAST, g.id LIMIT 1`)).split("|");
+  assert(/^[0-9a-f-]{36}$/.test(game) && ["home", "away"].includes(side) && /^\d+$/.test(minute));
+  const selector = `.shell-screen:not([hidden]):not([data-served]) .player-games .chips > li[data-id="${goal}"]`;
+  const chips = (count: number) => Promise.all(pages.map(page =>
+    page.waitForFunction(([selector, count]: [string, number]) => document.querySelectorAll(selector).length === count,
+      [selector, count], { timeout: STREAM_MS })));
+  await chips(0);
+  try {
+    await query(`INSERT INTO goal (id, game_id, player_id, side, minute) VALUES ('${goal}', '${game}', '${player}', '${side}', ${minute})`);
+    await chips(1);
+    await Promise.all(pages.map((page, index) => stayedOpen(page, documents[index])));
+  } finally {
+    await query(`DELETE FROM goal WHERE id = '${goal}'`);
+  }
+  await chips(0);
+  await Promise.all(pages.map((page, index) => stayedOpen(page, documents[index])));
+});
 
 test("test-player-stats-live: a goal recorded after the fact moves the season with no reload", async () => {
   const pages = await Promise.all([open(`/jogador/${VIVEROS}`), open(`/jogador/${VIVEROS}`)]);
@@ -1412,7 +1458,12 @@ test("test-edit-game: an editor's correction of the score and the crowd reaches 
     assertEquals(await page.getAttribute(".edit", "data-state"), "editing");
     await page.click("#edit-save");
     await reader.waitForFunction(() =>
-      document.querySelector(".scoreboard .home + .score b")?.textContent === "3", null, { timeout: 30_000 });
+      document.querySelector(".scoreboard .home + .score b")?.textContent === "3", null, { timeout: 30_000 }).catch(async (cause: Error) => {
+        const projection = await query(`SELECT json_build_object('game', (SELECT home_score FROM game WHERE id='${WIN}'), 'card', (SELECT home_score FROM game_card WHERE id='${WIN}'))`);
+        const editor = await page.locator(".edit").evaluate((node: Element) => ({ state: node.getAttribute("data-state"), text: node.textContent }));
+        const score = await reader.locator(".scoreboard").textContent();
+        throw new Error(`Score propagation: ${JSON.stringify({ projection, editor, score })}`, { cause });
+      });
     await reader.waitForFunction(() =>
       [...document.querySelectorAll(".game-facts dd")].some((d) => d.textContent?.replace(/\D/g, "") === "38000"), null, { timeout: 30_000 });
     await page.waitForSelector('.edit[data-state="editing"]');
@@ -1501,7 +1552,7 @@ test("test-game-importance: a game still to play shows how much its result matte
 });
 
 test("test-sign-in: the device makes the account where it holds none, keeping the guest, and makes it again once the server forgets its passkey", async () => {
-  const door = localhostDoor(base);
+  const door = localhostDoor(internalBase);
   const c = await context();
   const page = await c.newPage();
   const cdp = await c.newCDPSession(page);
@@ -2005,9 +2056,19 @@ test("test-screen-range: no page scrolls sideways", async () => {
 // What the door answers before any script runs: a document for every public
 // route, rendered on request with its rows, so a reader who has not booted the
 // app yet, and a crawler that never will, is answered with the page.
-const served = async (path: string, language = "pt-BR") => {
-  const res = await fetch(`${base}${await fixturePath(path)}`, { headers: { "Accept-Language": language }, redirect: "manual" });
-  return { status: res.status, cache: res.headers.get("cache-control"), html: await res.text() };
+const renderedSchema = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url))).schema;
+const served = async (path: string, language = "pt-BR", buffered = false) => {
+  const res = await fetch(`${internalBase}${await fixturePath(path)}`, { headers: { "Accept-Language": language, ...(buffered ? { "Pronto-Render": "buffered" } : {}) }, redirect: "manual" });
+  const html = await res.text();
+  // The door protects streamed HTML from proxy transformations independently of cache admission.
+  const cache = res.headers.get("cache-control")?.split(",").map(v => v.trim()).filter(v => v !== "no-transform").join(", ") ?? null;
+  if (res.status === 200 && html.includes('data-served=""')) {
+    assert(cache === "no-store" || cache === "public, no-cache", `${path}: unexpected cache policy ${cache}`);
+    const reads = JSON.parse(/<script type="application\/json" id="pronto-reads">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "{}");
+    const serverRead = Object.keys(reads).some(key => renderedSchema[new URL(key, base).pathname.slice("/crud/".length)]?.durability === "server");
+    if (serverRead) assertEquals(cache, "no-store", `${path}: server-backed reads were admitted`);
+  }
+  return { status: res.status, cache, html };
 };
 const h1Of = (html: string) => /<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1].trim();
 // The deployment's origin, which every absolute address is spelled against.
@@ -2019,20 +2080,18 @@ const door = Deno.env.get("DOOR");
 if (door === undefined) throw new Error("DOOR is unset: the check runs beside the stack, which sets it");
 const doorUrl = new URL(door);
 const underHost = async (host: string, path: string) => {
-  const conn = await Deno.connect({ hostname: doorUrl.hostname, port: Number(doorUrl.port) });
-  await conn.write(new TextEncoder().encode(`GET ${await fixturePath(path)} HTTP/1.1\r\nHost: ${host}\r\nAccept-Language: pt-BR\r\nConnection: close\r\n\r\n`));
-  const raw = new TextDecoder().decode(await new Response(conn.readable).arrayBuffer());
-  const [head, body] = [raw.slice(0, raw.indexOf("\r\n\r\n")), raw.slice(raw.indexOf("\r\n\r\n") + 4)];
-  const status = Number(head.split(" ")[1]);
-  if (!/^transfer-encoding:\s*chunked/im.test(head)) return { status, body };
-  let text = "";
-  for (let at = 0; ;) {
-    const end = body.indexOf("\r\n", at);
-    const size = parseInt(body.slice(at, end), 16);
-    if (size === 0) return { status, body: text };
-    text += body.slice(end + 2, end + 2 + size);
-    at = end + 2 + size + 2;
-  }
+  const resolvedPath = await fixturePath(path);
+  // Chunk lengths count bytes, not decoded UTF-8 characters.
+  const response = await new Promise<IncomingMessage>((resolve, reject) => {
+    const req = httpRequest(new URL(resolvedPath, doorUrl), {
+      headers: { Host: host, "Accept-Language": "pt-BR" }, agent: false,
+    }, resolve);
+    req.on("error", reject);
+    req.end();
+  });
+  const chunks: Buffer[] = [];
+  for await (const chunk of response) chunks.push(chunk);
+  return { status: response.statusCode, body: Buffer.concat(chunks).toString("utf8") };
 };
 
 test("door: every public route is answered with its document, rows and all, in its language", async () => {
@@ -2041,7 +2100,7 @@ test("door: every public route is answered with its document, rows and all, in i
   // page, and of 0.12 on the catalogue.
   for (const [path, h1] of [["/campeonatos", "Campeonatos"], ["/es/campeonatos", "Campeonatos"], ["/en/championships", "Championships"]]) {
     const page = await served(path);
-    assertEquals([page.status, page.cache, h1Of(page.html)], [200, "public, no-cache, no-transform", h1], path);
+    assertEquals([page.status, h1Of(page.html)], [200, h1], path);
     // Under the search's seed, which is every tab's first: the whole
     // catalogue, its region chosen as none.
     assert((page.html.match(/<tr[^>]* data-id="/g) ?? []).length > 3, `${path} carries no rows`);
@@ -2052,7 +2111,7 @@ test("door: every public route is answered with its document, rows and all, in i
   }
   for (const path of ["/", "/en", "/en/", "/equipes", "/estadios", "/arbitros"]) {
     const page = await served(path);
-    assertEquals([page.status, page.cache], [200, "public, no-cache, no-transform"], path);
+    assertEquals(page.status, 200, path);
     assert(page.html.includes('<div data-served="" class="shell-screen">'), `${path} is not a document`);
     assert(/<(li|tr)[^>]* data-id="/.test(page.html), `${path} carries no rows`);
   }
@@ -2078,7 +2137,7 @@ test("door: readable detail addresses render their records and missing addresses
   ]) {
     const path = await fixturePath(fixture);
     const page = await served(path);
-    assertEquals([page.status, page.cache], [200, "public, no-cache, no-transform"], path);
+    assertEquals(page.status, 200, path);
     assert(page.html.includes('<div data-served="" class="shell-screen">'), `${path} has no served document`);
     assert(page.html.includes(words), `${path} did not render its record`);
     assert(page.html.includes(`<link href="${origin}${path}" rel="canonical">`), `${path} lost its readable canonical`);
@@ -2115,11 +2174,11 @@ test("door: team statistics and derived charts arrive before JavaScript and surv
   const team = "07000000-0000-4000-8000-000000000001";
   const path = `/en/championship/${BRASILEIRO_2026}/team/${team}`;
   const profile = await served(`/en/team/${team}`);
-  assertEquals([profile.status, profile.cache], [200, "public, no-cache, no-transform"]);
+  assertEquals(profile.status, 200);
   assert(profile.html.includes('data-served=""'), "the team profile is not server rendered");
   assert(profile.html.includes("Flamengo-RJ"), "the team profile has no team");
   const initial = await served(path);
-  assertEquals([initial.status, initial.cache], [200, "public, no-cache, no-transform"]);
+  assertEquals(initial.status, 200);
   const page = await (await context()).newPage();
   const statistics = (html: string | null) => {
     const doc = html === null ? document : new DOMParser().parseFromString(html, "text/html");
@@ -2175,18 +2234,18 @@ test("door: every file revalidates on its hash, without its body", async () => {
   // file's, so the revalidation the worker makes behind every page it paints
   // carried the whole unchanged file.
   for (const path of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/manifest.webmanifest", "/shell/screens/campeonatos.css", "/omnishell/interpreter/shell.js"]) {
-    const first = await fetch(`${base}${await fixturePath(path)}`);
+    const first = await fetch(`${internalBase}${await fixturePath(path)}`);
     await first.text();
     const etag = first.headers.get("etag") ?? "";
     assert(/^"[0-9a-f]{64}(-gzip|-zstd)?"$/.test(etag), `${path} carries the validator ${JSON.stringify(etag)}`);
-    const again = await fetch(`${base}${await fixturePath(path)}`, { headers: { "If-None-Match": etag } });
+    const again = await fetch(`${internalBase}${await fixturePath(path)}`, { headers: { "If-None-Match": etag } });
     assertEquals([again.status, await again.text()], [304, ""], path);
   }
 });
 
 test("door: a game's page is answered with its rows, for no one in particular", async () => {
   const page = await served(`/jogo/${WIN}`);
-  assertEquals([page.status, page.cache], [200, "public, no-cache, no-transform"]);
+  assertEquals(page.status, 200);
   for (const words of ["Athletico-PR", "Bahia-BA", "Brasil - Campeonato Brasileiro 2026"]) assert(page.html.includes(words), words);
   assert(/data-text="\{home_score\}">2</.test(page.html) && /data-text="\{away_score\}">1</.test(page.html), "no score");
   assert((page.html.match(/<tr[^>]* data-id=/g) ?? []).length >= 22, "no line-ups");
@@ -2249,32 +2308,35 @@ test("door: the reader's place in the served strip survives the app taking over"
   }), "the reader's link in the strip was drawn again");
 });
 
-test("door: a page the worker kept stays the page in a tab opened offline", async () => {
-  // A new tab holds no session, and the guest mint offline threw into the
-  // boot's banner, which replaced the document the worker had painted.
+test("door: server-backed rows remain visible offline without admitting their document", async () => {
   const c = await context();
   const page = await c.newPage();
   await visit(page, "/jogos");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 30_000 });
-  await visit(page, "/jogos");
+  const buffered = await served("/jogos", "pt-BR", true);
+  assertEquals([buffered.status, buffered.cache], [200, "no-store"]);
+  await page.waitForFunction(async () => {
+    const keys = await (await caches.open("pronto-entries-v2")).keys();
+    return !keys.some(request => request.url === location.href);
+  });
+  const rows = await page.locator("#app .games li[data-id]").count();
+  assert(rows > 0);
   await c.setOffline(true);
-  const offline = await c.newPage();
-  await offline.goto(`${base}/jogos`);
-  await offline.waitForSelector("#app .shell-screen .screen", { timeout: 30_000 });
-  await offline.waitForTimeout(3_000);
-  assertEquals(await offline.$$eval("#app pre", (els: Element[]) => els.map((e) => e.textContent)), []);
-  assert((await offline.$$eval("#app .games li[data-id]", (els: Element[]) => els.length)) > 0, "the kept rows are gone");
+  assertEquals(await page.locator("#app .games li[data-id]").count(), rows);
+  assertEquals(await page.$$eval("#app pre", (els: Element[]) => els.map(e => e.textContent)), []);
   await c.setOffline(false);
 });
 
 // Two native programs can each spend ten minutes compiling before publication.
 // Keep cold startup outside the browser's steady-state latency assertions.
 await statisticsReady(2 * 600_000 + STREAM_MS);
+// Ratings can settle before match cards and the remaining browser fixtures exist.
+await import("./visual-ready.ts");
 const browser = await chromium.launch({ args: ["--ignore-certificate-errors"] });
 
 Deno.test("readonly acceptance", async () => {
-  const guest = await fetch(`${base}/auth/guest`, {
+  const guest = await fetch(`${internalBase}/auth/guest`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: "{}",
@@ -2294,7 +2356,7 @@ Deno.test("readonly acceptance", async () => {
     ...readonlyCases.filter((c) => HEAVY.has(c.name.split(":")[0])),
     ...readonlyCases.filter((c) => !HEAVY.has(c.name.split(":")[0])),
   ];
-  const LANES = 4;
+  const LANES = 1;
   let next = 0;
   const failures: Error[] = [];
   await Promise.all(
@@ -2319,6 +2381,7 @@ Deno.test("readonly acceptance", async () => {
             await scope.run({ opened: localOpened, warm }, () => c.fn());
           } catch (err) {
             failures.push(err instanceof Error ? new Error(`${c.name}: ${err.message}`, { cause: err }) : new Error(`${c.name}: ${String(err)}`));
+            console.error(failures.at(-1));
           } finally {
             await Promise.all(localOpened.splice(0).map((h) => h.close().catch(() => {})));
           }
@@ -2344,4 +2407,7 @@ for (const c of mutatingCases) {
   });
 }
 
-globalThis.addEventListener("unload", () => browser.close());
+globalThis.addEventListener("unload", async () => {
+  await browser.close();
+  await browserDoor.close();
+});

@@ -1,3 +1,4 @@
+import { parseHTML } from "npm:linkedom@0.18.4";
 import { assert, assertEquals, assertStringIncludes, assertThrows } from "jsr:@std/assert@1";
 import render from "../shell/renderers/position-odds.js";
 import { buildNodes, evaluateRole } from "./platform.ts";
@@ -211,41 +212,20 @@ Deno.test("renderer evaluates in the sandbox and keeps untrusted source text ine
     const value = input(chart(), { mode });
     assertEquals(caged(value), render(value));
   }
-  const priorDocument = (globalThis as any).document;
-  const make = (tag: string, namespaceURI: string) => {
-    const attributes = new Map();
-    return {
-      localName: tag, namespaceURI, children: [] as any[],
-      setAttribute(key: string, value: string) { attributes.set(key, value); },
-      getAttribute(key: string) { return attributes.get(key) ?? null; },
-      hasAttribute(key: string) { return attributes.has(key); },
-      append(child: any) { this.children.push(child); },
-      get textContent(): string { return this.children.map(child => child.textContent).join(""); },
-    };
-  };
-  (globalThis as any).document = {
-    createElement: (tag: string) => make(tag, "html"),
-    createElementNS: (ns: string, tag: string) => make(tag, ns),
-    createTextNode: (value: string) => ({ textContent: value }),
-  };
-  try {
-    const hostile = '<script>alert(1)</script>';
-    const value = chart();
-    value.zones[0].name = hostile;
-    const target: any = { children: [], replaceChildren(...children: any[]) { this.children = children; } };
-    for (const mode of ["graph", "inspector", "table"]) {
-      buildNodes(render(input(value, { mode, title: hostile, position: 1 })), target);
-      const nodes = walk(target.children[0]);
-      assertEquals(nodes.some(node => node.localName === "script"), false);
-      if (mode !== "table") assertStringIncludes(target.children[0].textContent, hostile);
-      assert(nodes.filter(node => ["rect", "polygon", "text"].includes(node.localName)).every(node => node.namespaceURI === "http://www.w3.org/2000/svg"));
-      if (mode === "graph") {
-        // Source-defined zone colours reach the built SVG as their own paint.
-        assertEquals(nodes.filter(node => node.localName === "rect" && node.getAttribute("fill") !== null).map(node => node.getAttribute("fill")), ["#aabbcc", "#112233", "#aabbcc"]);
-      }
+  const { document } = parseHTML("<html><body></body></html>");
+  const hostile = '<script>alert(1)</script>';
+  const value = chart();
+  value.zones[0].name = hostile;
+  const target = document.createElement("div");
+  for (const mode of ["graph", "inspector", "table"]) {
+    buildNodes(render(input(value, { mode, title: hostile, position: 1 })), target);
+    const nodes = walk(target.children[0]);
+    assertEquals(nodes.some(node => node.localName === "script"), false);
+    if (mode !== "table") assertStringIncludes(target.children[0].textContent, hostile);
+    assert(nodes.filter(node => ["rect", "polygon", "text"].includes(node.localName)).every(node => node.namespaceURI === "http://www.w3.org/2000/svg"));
+    if (mode === "graph") {
+      // Source-defined zone colours reach the built SVG as their own paint.
+      assertEquals(nodes.filter(node => node.localName === "rect" && node.getAttribute("fill") !== null).map(node => node.getAttribute("fill")), ["#aabbcc", "#112233", "#aabbcc"]);
     }
-  } finally {
-    if (priorDocument === undefined) delete (globalThis as any).document;
-    else (globalThis as any).document = priorDocument;
   }
 });

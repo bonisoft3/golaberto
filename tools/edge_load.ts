@@ -14,7 +14,7 @@ const [mode, origin, file, ...rest] = Deno.args
 if (!mode || !origin || !file) throw new Error('usage: edge_load.ts capture <origin> <reads.json> <path>… | run <origin> <reads.json> --guests N --seconds S')
 
 if (mode === 'capture') {
-  const { chromium } = await import('npm:playwright@1.61.1')
+  const { chromium } = await import('npm:playwright@1.65.1')
   const browser = await chromium.launch()
   const screens: Record<string, string[]> = {}
   for (const p of rest) {

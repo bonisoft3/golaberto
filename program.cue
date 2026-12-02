@@ -23,6 +23,10 @@ _transitionEngines:     string @embed(file="migrations/20261120_transition_engin
 // The sofa machines timed by XState's after; 063 and the engine carries keep
 // the bytes a database ran.
 _afterTimers: string @embed(file="migrations/20261121_after_timers.sql", type=text)
+_engineSes: string @embed(file="migrations/20261126_z_engine_ses.sql", type=text)
+// The sofa engines over SES 2.3.0; 20261126_z_engine_ses keeps the bytes a
+// database ran.
+_sesEngines:  string @embed(file="migrations/20261130_ses_engines.sql", type=text)
 _sofaRequestSeeds: string @embed(file="migrations/20261121_sofa_request_seeds.sql", type=text)
 _matchesStartUpgrade: strings.Replace(strings.Replace(_matchesStartSql, "\nBEGIN;\n", "\n", -1), "\nCOMMIT;\n", "\n", -1)
 
@@ -1288,6 +1292,7 @@ code: pronto.#App & {
 		{name: "003_rls.sql", src: "services/database/sql/003_rls.txt"},
 		// As deployed before atomic RLS DDL (#2444); live directories check its digest.
 		{name: "005_create_tables.sql", src: "migrations/baseline/005_create_tables.sql"},
+		{name: "009_functions.sql", src: "migrations/baseline/009_functions.sql"},
 		// The actors step a live database ran; the engines since are carried after it.
 		{name: "063_mecha_actors.sql", src: "migrations/baseline/063_mecha_actors.sql"},
 		{name: "010_game_days.sql", src: "services/database/sql/010_game_days.sql"},
@@ -1336,6 +1341,7 @@ code: pronto.#App & {
 		{name: "054_fixture_availability.sql", src: "services/database/sql/054_fixture_availability.sql"},
 		{name: "055_sofa_seats.sql", src: "services/database/sql/055_sofa_seats.sql"},
 		{name: "062_player_directory_read.sql", src: "services/database/sql/062_player_directory_read.sql"},
+		{name: "066_user_directory_read.sql", src: "services/database/sql/066_user_directory_read.sql"},
 		// Large archive fixtures are copied at build, never expanded through CUE.
 		{name: "900_seed.sql", src: "services/database/sql/900_seed.sql"},
 	]
@@ -1349,7 +1355,9 @@ code: pronto.#App & {
 	state: migrations: "20261114_rule_argument_engines":   {operations: [{sql: {up: _ruleArgumentEngines, onComplete: true}}]}
 	state: migrations: "20261116_signed_in_by_acr":        {operations: [{sql: {up: _signedInByAcr, onComplete: true}}]}
 	state: migrations: "20261120_transition_engines":      {operations: [{sql: {up: _transitionEngines, onComplete: true}}]}
+	state: migrations: "20261126_z_engine_ses": {operations: [{sql: {up: _engineSes, onComplete: true}}]}
 	state: migrations: "20261121_after_timers":            {operations: [{sql: {up: _afterTimers, onComplete: true}}]}
+	state: migrations: "20261130_ses_engines":             {operations: [{sql: {up: _sesEngines, onComplete: true}}]}
 	state: migrations: "20261121_sofa_request_seeds":      {operations: [{sql: {up: _sofaRequestSeeds, onComplete: true}}]}
 	state: migrations: "014_home_championships":           {operations: [{sql: {up: _homeChampionshipsUpgrade, onComplete: true}}]}
 	state: migrations: "015_home_performance":             {operations: [{sql: {up: _homePerformanceUpgrade, onComplete: true}}]}
@@ -1704,6 +1712,7 @@ code: pronto.#App & {
 			files: shared:    ["shell/shared/chrome.css", "shell/shared/games.css"]
 		}
 		equipe: {
+			streamMutationPrefix: true
 			title: "Equipe"
 
 			strip:  false
@@ -1738,6 +1747,7 @@ code: pronto.#App & {
 			files: shared:    ["shell/shared/chrome.css", "shell/shared/games.css", "shell/shared/team.css"]
 		}
 		jogador: {
+			streamMutationPrefix: true
 			title: "Jogador"
 
 			strip:  false
@@ -2469,7 +2479,7 @@ build: checks: "constraints": {
 
 // The screens' invariants, walked in a browser against the running archive.
 build: checks: "acceptance": {
-	srcs:     ["bayt.json"]
+	srcs:     ["bayt.json", "shell/shell.json"]
 	priority: 1
 	browser:  true
 	database: true
@@ -2498,6 +2508,7 @@ loop: surface: checks: "image-renderers": {
 }
 
 loop: surface: checks: "team-chart-renderer": {verb: "test", cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) --allow-read --allow-env tests/team-chart-renderer.ts"], note: "pure chart geometry, accessible links and safe SVG node output"}
+loop: surface: checks: "read-capture": {verb: "test", cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) tests/read-capture.ts"], note: "SSR read capture owns asynchronous failures and includes both carried and network reads"}
 loop: surface: checks: "directory-pagination": {verb: "test", cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) -A tests/directory-pagination.ts"], note: "one bounded directory read displays forty rows and derives the next page from its extra row"}
 
 loop: surface: checks: "team-enrichment-import": {verb: "test", cmds: ["python3 -m unittest discover -s tools -p team_enrichment_import_test.py"], note: "legacy snapshot parsing, stable identity and validation are deterministic"}

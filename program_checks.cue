@@ -9,7 +9,7 @@ loop: surface: checks: "hosted-verification-dom": {
 }
 
 build: checks: "statistics-live": {
-	srcs: ["bayt.json"]
+	srcs: ["bayt.json", "shell/shell.json"]
 	priority: 1
 	browser:  true
 	database: true
@@ -49,6 +49,12 @@ loop: surface: checks: "match-score": {
 
 	cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) --allow-read --allow-env tests/match-score.ts"]
 	note: "final scores include extra-time goals and retain separate shootout results"
+}
+
+loop: surface: checks: "geography-label": {
+	verb: "test"
+	cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) --allow-read --allow-env tests/geography-label.ts"]
+	note: "geography translations preserve aliases, suffixes and explicit empty labels"
 }
 
 loop: surface: checks: "player-csv": {

@@ -19,3 +19,9 @@ loop: surface: checks: "community-standalone": {
  cmds: ["\(_dependencyTest) --no-config --unstable-sloppy-imports --no-lock --allow-read tests/community-standalone.ts"]
  note: "standalone migrations retain biography ownership and immutable game history"
 }
+
+loop: surface: checks: "community-directory": {
+ verb: "test"
+ cmds: ["\(_dependencyTest) --config tests/deno.json --frozen --allow-read --allow-env --allow-net --allow-sys tests/user-directory-read.ts"]
+ note: "indexed directory maintenance preserves biography changes and scope isolation"
+}

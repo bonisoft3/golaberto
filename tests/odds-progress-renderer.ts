@@ -1,3 +1,4 @@
+import { parseHTML } from "npm:linkedom@0.18.4";
 import { assert, assertEquals, assertStringIncludes, assertThrows } from "jsr:@std/assert@1";
 import render from "../shell/renderers/odds-progress.js";
 import { buildNodes, evaluateRole } from "./platform.ts";
@@ -245,38 +246,14 @@ Deno.test("renderer output obeys the interpreter schema and keeps reader text in
   const nodes = render(input(chart(), { title: "<script>caption</script>" }));
   const svgNS = "http://www.w3.org/2000/svg";
   const htmlNS = "http://www.w3.org/1999/xhtml";
-  const makeElement = (tag: string, namespaceURI: string) => {
-    const attrs = new Map<string, string>();
-    const children: any[] = [];
-    return {
-      localName: tag,
-      namespaceURI,
-      children,
-      setAttribute(name: string, value: string) { attrs.set(name, value); },
-      getAttribute(name: string) { return attrs.get(name) ?? null; },
-      hasAttribute(name: string) { return attrs.has(name); },
-      append(child: any) { children.push(child); },
-      get textContent() { return children.map((child) => child.textContent).join(""); },
-    };
-  };
-  const priorDocument = (globalThis as any).document;
-  (globalThis as any).document = {
-    createTextNode(text: string) { return { textContent: text, nodeType: 3 }; },
-    createElement(tag: string) { return makeElement(tag, htmlNS); },
-    createElementNS(namespace: string, tag: string) { return makeElement(tag, namespace); },
-  };
-  try {
-    const target: any = { children: [], replaceChildren(...children: any[]) { this.children = children; } };
-    buildNodes(nodes, target);
-    const tree = walk(target.children[0]);
-    assertEquals(target.children[0].namespaceURI, htmlNS);
-    assert(tree.filter((node) => node.namespaceURI !== undefined).filter((node) => node.localName === "svg" || node.namespaceURI === svgNS).every((node) => node.namespaceURI === svgNS));
-    assertEquals(tree.some((node) => node.localName === "script"), false);
-    assertStringIncludes(target.children[0].textContent, "<script>caption</script>");
-    // A source-defined zone colour reaches the built SVG as its own paint.
-    assertEquals(tree.filter((node) => node.localName === "path" && node.getAttribute("fill") === "#8a2be2").length, 1);
-  } finally {
-    if (priorDocument === undefined) delete (globalThis as any).document;
-    else (globalThis as any).document = priorDocument;
-  }
+  const { document } = parseHTML("<html><body></body></html>");
+  const target = document.createElement("div");
+  buildNodes(nodes, target);
+  const tree = walk(target.children[0]);
+  assertEquals(target.children[0].namespaceURI, htmlNS);
+  assert(tree.filter((node) => node.namespaceURI !== undefined).filter((node) => node.localName === "svg" || node.namespaceURI === svgNS).every((node) => node.namespaceURI === svgNS));
+  assertEquals(tree.some((node) => node.localName === "script"), false);
+  assertStringIncludes(target.children[0].textContent, "<script>caption</script>");
+  // A source-defined zone colour reaches the built SVG as its own paint.
+  assertEquals(tree.filter((node) => node.localName === "path" && node.getAttribute("fill") === "#8a2be2").length, 1);
 });

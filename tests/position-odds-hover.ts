@@ -57,12 +57,17 @@ Deno.test("odds inspection stays local while source changes still refresh the ch
     });
     await store.write("position_chance", positions.map(row => ({ key: row.id, row })));
     const row = async () => (await store.query("team_odds_progress_state"))[0];
-    // Browsers rely on subscriptions; settle() also wakes auxiliary reads.
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const view = await row();
-      if (view && JSON.parse(view.current_json).positions?.length === 2) break;
-      await new Promise(resolve => setTimeout(resolve, 10));
-    }
+    // settle() also wakes auxiliary reads; require subscriptions alone to
+    // propagate each source change before using it to drain the remaining work.
+    const arrives = async (ready: (view: any) => boolean) => {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const view = await row();
+        if (view && ready(view)) return;
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+      assert(false, "declared dependencies did not propagate the source change");
+    };
+    await arrives(view => JSON.parse(view.current_json).positions?.length === 2);
     assert(await row(), "source arrival must initialize inspection without explicit settlement");
     assertEquals(JSON.parse((await row()).current_json).positions.length, 2);
     await handle.settle();
@@ -80,6 +85,7 @@ Deno.test("odds inspection stays local while source changes still refresh the ch
     assertEquals((await row()).position_number, 2);
     assertEquals(requests, loaded, "hover must not reread server data, including rejected same-bar moves");
     await store.patch("position_chance", [{ key: positions[1].id, changes: { percent: 30 } }]);
+    await arrives(view => JSON.parse(view.current_json).positions[1]?.percent === 30);
     await handle.settle();
     assertEquals(JSON.parse((await row()).current_json).positions[1].percent, 30);
     assertEquals((await row()).position_number, 2);
@@ -93,6 +99,7 @@ Deno.test("odds inspection stays local while source changes still refresh the ch
       })),
     };
     await store.write("team_odds_progress", [{ key: id, row: { group_id: group, team_id: team, series_json: JSON.stringify(history) } }]);
+    await arrives(view => view.snapshot_index === 1);
     await handle.settle();
     assertEquals((await row()).snapshot_index, 1);
     const historyLoaded = requests;
@@ -100,6 +107,7 @@ Deno.test("odds inspection stays local while source changes still refresh the ch
     assertEquals((await row()).snapshot_index, 0);
     assertEquals(requests, historyLoaded, "history inspection must also stay local");
     await store.patch("zone", [{ key: zones[0].id, changes: { color: "#123456" } }]);
+    await arrives(view => JSON.parse(view.current_json).zones[0]?.color === "#123456");
     await handle.settle();
     assertEquals(JSON.parse((await row()).current_json).zones[0].color, "#123456");
     assertEquals((await row()).snapshot_index, 0, "source updates preserve an inspected historical day");

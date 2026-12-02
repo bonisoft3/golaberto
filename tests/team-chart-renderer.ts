@@ -1,3 +1,4 @@
+import { parseHTML } from "npm:linkedom@0.18.4";
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1.0.11";
 import renderNodes from "../shell/renderers/team-chart.js";
 import positionOdds from "../shell/renderers/position-odds.js";
@@ -181,119 +182,71 @@ Deno.test("team chart folds game slugs into localized game links", async () => {
 Deno.test("team chart nodes build recursively in the SVG namespace", () => {
   const svgNS = "http://www.w3.org/2000/svg";
   const htmlNS = "http://www.w3.org/1999/xhtml";
-  const makeElement = (tag: string, namespaceURI: string) => {
-    const attrs = new Map<string, string>();
-    const children: any[] = [];
-    return {
-      localName: tag,
-      namespaceURI,
-      children,
-      setAttribute(name: string, value: string) {
-        attrs.set(name, value);
-      },
-      getAttribute(name: string) {
-        return attrs.get(name) ?? null;
-      },
-      hasAttribute(name: string) {
-        return attrs.has(name);
-      },
-      append(child: any) {
-        children.push(child);
-      },
-      get textContent() {
-        return children.map((child) => child.textContent).join("");
-      },
-    };
-  };
-  const priorDocument = (globalThis as any).document;
-  (globalThis as any).document = {
-    createTextNode(text: string) {
-      return { textContent: text, nodeType: 3 };
-    },
-    createElement(tag: string) {
-      return makeElement(tag, htmlNS);
-    },
-    createElementNS(namespace: string, tag: string) {
-      return makeElement(tag, namespace);
-    },
-  };
-  try {
-    const malicious = "<script>alert(1)</script>";
-    const nodes = render(input({
-      kind: "line",
-      series: [{ label: malicious, points: [{ x: 1, y: 2, href: "/jogo/1" }] }],
-    }, malicious));
-    const target: any = {
-      children: [],
-      replaceChildren(...children: any[]) {
-        this.children = children;
-      },
-    };
-    buildNodes(nodes, target);
-    const svg = target.children[0].children[1];
-    const walk = (
-      node: any,
-    ): any[] => [node, ...(node.children ?? []).flatMap(walk)];
-    const tree = walk(svg);
-    assertEquals(
-      tree.filter((node) => node.namespaceURI !== undefined).every((node) =>
-        node.namespaceURI === svgNS
-      ),
-      true,
-    );
-    assertEquals(target.children[0].namespaceURI, htmlNS);
-    assertEquals(tree.some((node) => node.localName === "script"), false);
-    assertStringIncludes(svg.textContent, malicious);
-    buildNodes(render(combinedInput({
-      kind: "line", groupSize: 8,
-      series: [{ label: malicious, points: [{ x: 1, y: 42, position: 2, href: "/jogo/1" }] }],
-    })), target);
-    assertEquals(walk(target.children[0].children[1])
-      .filter((node) => node.namespaceURI !== undefined)
-      .every((node) => node.namespaceURI === svgNS), true);
+  const { document } = parseHTML("<html><body></body></html>");
+  const malicious = "<script>alert(1)</script>";
+  const nodes = render(input({
+    kind: "line",
+    series: [{ label: malicious, points: [{ x: 1, y: 2, href: "/jogo/1" }] }],
+  }, malicious));
+  const target = document.createElement("div");
+  buildNodes(nodes, target);
+  const svg = target.children[0].children[1];
+  const walk = (
+    node: any,
+  ): any[] => [node, ...(node.children ?? []).flatMap(walk)];
+  const tree = walk(svg);
+  assertEquals(
+    tree.filter((node) => node.namespaceURI !== undefined).every((node) =>
+      node.namespaceURI === svgNS
+    ),
+    true,
+  );
+  assertEquals(target.children[0].namespaceURI, htmlNS);
+  assertEquals(tree.some((node) => node.localName === "script"), false);
+  assertStringIncludes(svg.textContent, malicious);
+  buildNodes(render(combinedInput({
+    kind: "line", groupSize: 8,
+    series: [{ label: malicious, points: [{ x: 1, y: 42, position: 2, href: "/jogo/1" }] }],
+  })), target);
+  assertEquals(walk(target.children[0].children[1])
+    .filter((node) => node.namespaceURI !== undefined)
+    .every((node) => node.namespaceURI === svgNS), true);
 
-    const refuses = (node: any) => {
-      const badTarget: any = { replaceChildren() {} };
-      try {
-        buildNodes([node], badTarget);
-        return false;
-      } catch {
-        return true;
-      }
-    };
-    for (const tag of ["script", "foreignObject", "image", "use", "animate"]) {
-      assertEquals(
-        refuses({ tag: "svg", children: [{ tag }] }),
-        true,
-        `${tag} is excluded`,
-      );
+  const refuses = (node: any) => {
+    const badTarget = document.createElement("div");
+    try {
+      buildNodes([node], badTarget);
+      return false;
+    } catch {
+      return true;
     }
-    for (const name of ["onclick", "style", "fill", "data-live"]) {
-      assertEquals(
-        refuses({ tag: "svg", attrs: { [name]: "forged" } }),
-        true,
-        `${name} is excluded`,
-      );
-    }
-    const hostile: any = {
-      replaceChildren(...children: any[]) {
-        this.children = children;
-      },
-    };
-    buildNodes([{
-      tag: "svg",
-      children: [{
-        tag: "a",
-        attrs: { href: "javascript:alert(1)" },
-        children: ["point"],
-      }],
-    }], hostile);
-    assertEquals(hostile.children[0].children[0].getAttribute("href"), null);
-    assertEquals(hostile.children[0].children[0].textContent, "point");
-  } finally {
-    if (priorDocument === undefined) delete (globalThis as any).document;
-    else (globalThis as any).document = priorDocument;
+  };
+  assertEquals(refuses({ tag: "svg", children: [] }), false);
+  for (const tag of ["script", "foreignObject", "image", "use", "animate"]) {
+    assertEquals(
+      refuses({ tag: "svg", children: [{ tag }] }),
+      true,
+      `${tag} is excluded`,
+    );
   }
+  for (const name of ["onclick", "style", "fill", "data-live"]) {
+    assertEquals(
+      refuses({ tag: "svg", attrs: { [name]: "forged" } }),
+      true,
+      `${name} is excluded`,
+    );
+  }
+  const hostile = document.createElement("div");
+  buildNodes([{
+    tag: "svg",
+    children: [{
+      tag: "a",
+      attrs: { href: "javascript:alert(1)" },
+      children: ["point"],
+    }],
+  }], hostile);
+  assertEquals(hostile.children[0].children[0].getAttribute("href"), null);
+  assertEquals(hostile.children[0].children[0].textContent, "point");
 });
 
 Deno.test("campaign metric changes project the same observations without a source mutation", () => {

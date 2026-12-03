@@ -17,6 +17,10 @@ completed relations into staged publication. Native deployments use the same
 RisingWave relations. Their retired Conduit pipelines and portable recount drains
 are not registered, so each projection has one computation owner.
 
+A match suspended and resumed another day gives a returning player a second
+interval (`additional_on`, `additional_off` on the appearance); minutes, the
+appearance view and player ratings count both.
+
 GameCard and TeamGame publish in one transaction. PlayerStat publishes only its
 declared names and counters; existing ratings, search and per-90 projections
 retain their columns. Replacement removes absent keys while preserving

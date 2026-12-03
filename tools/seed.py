@@ -57,7 +57,9 @@ teams += [dict(id=uid(KIND["team"], 101+i), name=n, full_name=f, country=n, team
 T = {t["name"]: t["id"] for t in teams}
 
 # (name, region, region_name, begins, ends, point_win, category)
-champs = [("Campeonato Brasileiro","national","Brasil","2026-01-28","2026-12-02",3,None),
+# The featured season runs to the end of its year, so it stays current for
+# checks run in 2026 and keeps its one-year name.
+champs = [("Campeonato Brasileiro","national","Brasil","2026-01-28","2026-12-31",3,None),
  ("Campeonato Brasileiro - Série B","national","Brasil","2026-03-21","2026-11-28",3,None),
  ("Copa do Brasil","national","Brasil","2026-02-18","2026-11-15",3,None),
  ("Campeonato Brasileiro","national","Brasil","1971-08-07","1971-12-19",2,None),

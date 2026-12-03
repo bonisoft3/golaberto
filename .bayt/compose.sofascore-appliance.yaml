@@ -2,7 +2,7 @@
 services:
   golaberto-sofascore-appliance:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.sofascore-appliance
       target: sofascore-appliance
       tags:
@@ -16,7 +16,7 @@ services:
     scale: 0
   golaberto-sofascore-appliance_bayt:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.sofascore-appliance
       target: sofascore-appliance_bayt
       args:
@@ -27,7 +27,7 @@ services:
     scale: 0
   golaberto-sofascore-appliance_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.sofascore-appliance
       target: sofascore-appliance_srcs
       args:

@@ -9,7 +9,7 @@ CREATE TABLE source_team(id VARCHAR);
 CREATE TABLE source_team_rating(team_id VARCHAR, measure_date VARCHAR, offense DOUBLE, defense DOUBLE);
 CREATE TABLE source_player(id VARCHAR, position VARCHAR);
 CREATE TABLE source_player_game(id VARCHAR, game_id VARCHAR, player_id VARCHAR, side VARCHAR,
- on_minute INTEGER, off_minute INTEGER, red BOOLEAN);
+ on_minute INTEGER, off_minute INTEGER, red BOOLEAN, additional_on INTEGER, additional_off INTEGER);
 CREATE TABLE source_goal(id VARCHAR, game_id VARCHAR, player_id VARCHAR, side VARCHAR,
  minute INTEGER, penalty BOOLEAN, own_goal BOOLEAN);
 CREATE LOCAL VIEW archive AS
@@ -47,7 +47,8 @@ CREATE MATERIALIZED VIEW result_team_ratings AS
  WHERE r.measure_date > b.cutoff;
 CREATE MATERIALIZED VIEW result_appearances AS
  SELECT pg.id,pg.game_id,pg.player_id,CASE WHEN pg.side='home' THEN x.home_id ELSE x.away_id END AS team_id,
- pg.on_minute AS "on",pg.off_minute AS "off",pg.red,COALESCE(p.position,'') AS position
+ pg.on_minute AS "on",pg.off_minute AS "off",pg.red,COALESCE(p.position,'') AS position,
+ pg.additional_on,pg.additional_off
  FROM source_player_game pg JOIN source_player p ON p.id=pg.player_id JOIN recent x ON x.id=pg.game_id
  WHERE pg.off_minute>0;
 CREATE MATERIALIZED VIEW result_goals AS

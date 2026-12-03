@@ -1286,6 +1286,16 @@
         "name": "updated_by",
         "type": "uuid",
         "retired": false
+      },
+      "16": {
+        "name": "additional_on",
+        "type": "int32",
+        "retired": false
+      },
+      "17": {
+        "name": "additional_off",
+        "type": "int32",
+        "retired": false
       }
     }
   },
@@ -1481,6 +1491,11 @@
         "name": "reach",
         "type": "string",
         "retired": false
+      },
+      "11": {
+        "name": "outside_percent",
+        "type": "double",
+        "retired": false
       }
     }
   },
@@ -1620,7 +1635,7 @@
       "2": {
         "name": "rps",
         "type": "double",
-        "retired": false
+        "retired": true
       }
     }
   },
@@ -2836,6 +2851,11 @@
         "name": "source",
         "type": "string",
         "retired": false
+      },
+      "9": {
+        "name": "impossible",
+        "type": "bool",
+        "retired": false
       }
     }
   },
@@ -3041,6 +3061,11 @@
         "name": "range_to",
         "type": "string",
         "retired": true
+      },
+      "10": {
+        "name": "context_json",
+        "type": "string",
+        "retired": false
       }
     }
   },
@@ -3896,6 +3921,16 @@
         "name": "contribution",
         "type": "double",
         "retired": false
+      },
+      "16": {
+        "name": "additional_on",
+        "type": "int32",
+        "retired": false
+      },
+      "17": {
+        "name": "additional_off",
+        "type": "int32",
+        "retired": false
       }
     }
   },
@@ -4274,6 +4309,86 @@
       }
     }
   },
+  "0x93286ce3da43cca3": {
+    "name": "odds_history_input",
+    "fields": {
+      "1": {
+        "name": "id",
+        "type": "string",
+        "retired": false
+      },
+      "2": {
+        "name": "group_id",
+        "type": "uuid",
+        "retired": false
+      },
+      "3": {
+        "name": "day",
+        "type": "date",
+        "retired": false
+      },
+      "4": {
+        "name": "revision",
+        "type": "int64",
+        "retired": false
+      },
+      "5": {
+        "name": "captured_at",
+        "type": "timestamp",
+        "retired": false
+      },
+      "6": {
+        "name": "payload",
+        "type": "string",
+        "retired": false
+      }
+    }
+  },
+  "0x9894172708eb710a": {
+    "name": "odds_history_result",
+    "fields": {
+      "1": {
+        "name": "id",
+        "type": "string",
+        "retired": false
+      },
+      "2": {
+        "name": "group_id",
+        "type": "uuid",
+        "retired": false
+      },
+      "3": {
+        "name": "team_id",
+        "type": "uuid",
+        "retired": false
+      },
+      "4": {
+        "name": "recorded_on",
+        "type": "date",
+        "retired": false
+      },
+      "5": {
+        "name": "captured_at",
+        "type": "timestamp",
+        "retired": false
+      },
+      "6": {
+        "name": "position",
+        "type": "int32",
+        "retired": false
+      },
+      "7": {
+        "name": "percent",
+        "type": "double",
+        "retired": false
+      },
+      "8": {
+        "name": "impossible",
+        "type": "bool",
+        "retired": false
+      }
+    }
+  },
   "0x9cd5d0c3f466c354": {
     "name": "phase_clone",
     "fields": {
@@ -4626,6 +4741,16 @@
         "name": "away_logo_key",
         "type": "string",
         "retired": false
+      },
+      "55": {
+        "name": "additional_on",
+        "type": "int32",
+        "retired": false
+      },
+      "56": {
+        "name": "additional_off",
+        "type": "int32",
+        "retired": false
       }
     }
   },
@@ -4765,6 +4890,36 @@
       "5": {
         "name": "created_at",
         "type": "timestamp",
+        "retired": false
+      }
+    }
+  },
+  "0xa55276ace7bf47c8": {
+    "name": "rating_publication",
+    "fields": {
+      "1": {
+        "name": "id",
+        "type": "uuid",
+        "retired": false
+      },
+      "2": {
+        "name": "revision",
+        "type": "string",
+        "retired": false
+      }
+    }
+  },
+  "0xe8d917a5ab59495b": {
+    "name": "rating_request",
+    "fields": {
+      "1": {
+        "name": "id",
+        "type": "uuid",
+        "retired": false
+      },
+      "2": {
+        "name": "revision",
+        "type": "string",
         "retired": false
       }
     }

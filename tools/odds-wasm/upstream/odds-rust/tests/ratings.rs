@@ -1,6 +1,8 @@
-use golaberto_odds::ratings::{self, Game, Request, TeamRating};
-#[cfg(feature = "service")]
-use golaberto_odds::{http, logging::RequestLog};
+use golaberto_odds::{
+    http,
+    logging::RequestLog,
+    ratings::{self, Game, Request, TeamRating},
+};
 use serde_json::{json, Value};
 
 fn fixture() -> Request {
@@ -108,7 +110,6 @@ fn invalid_rating_requests_are_rejected_before_computation() {
     assert!(ratings::evaluate(&request).is_err());
 }
 
-#[cfg(feature = "service")]
 #[test]
 fn empty_historical_request_needs_no_database_and_unknown_route_is_absent() {
     let log = RequestLog::new();

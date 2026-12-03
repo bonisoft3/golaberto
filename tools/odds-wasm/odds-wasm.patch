@@ -1,30 +1,44 @@
 diff --git a/odds-rust/Cargo.toml b/odds-rust/Cargo.toml
-index ff6b718..b78c98b 100644
+index 2cd1df2..839c7e3 100644
 --- a/odds-rust/Cargo.toml
 +++ b/odds-rust/Cargo.toml
-@@ -9,11 +9,16 @@ publish = false
+@@ -5,22 +5,21 @@ edition = "2021"
+ rust-version = "1.88"
+ publish = false
+
+-[workspace]
+-members = [".", "core", "proposals", "player-ratings"]
+-default-members = [".", "core", "proposals", "player-ratings"]
+-resolver = "2"
+-
+ [dependencies]
  serde = { version = "1", features = ["derive"] }
  serde_json = { version = "1", features = ["float_roundtrip"] }
  chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
--mysql = { version = "26", default-features = false, features = ["minimal-rust"] }
+-mysql = { version = "26", default-features = false, features = ["minimal-rust", "chrono", "buffer-pool"] }
 -tiny_http = "0.12"
-+mysql = { version = "26", default-features = false, features = ["minimal-rust"], optional = true }
++mysql = { version = "26", default-features = false, features = ["minimal-rust", "chrono", "buffer-pool"], optional = true }
 +tiny_http = { version = "0.12", optional = true }
  smallvec = "1.10.0"
- player-ratings = { package = "golaberto-player-ratings", path = "../stats/core" }
- 
+ player-ratings = { package = "golaberto-player-ratings", path = "player-ratings" }
+ golaberto-odds-core = { path = "core" }
+ golaberto-odds-proposals = { path = "proposals" }
+
 +[features]
 +default = ["service"]
-+# The HTTP server and its MySQL persistence; without them the library builds for wasm32-wasip1.
 +service = ["dep:mysql", "dep:tiny_http"]
 +
- [profile.release]
- lto = "thin"
- codegen-units = 1
-@@ -26,3 +31,20 @@ path = "src/lib.rs"
+ [dev-dependencies]
+ sha2 = "0.10"
+ golaberto-odds-core = { path = "core", features = ["test-support"] }
+@@ -38,3 +37,24 @@ path = "src/lib.rs"
  [[bin]]
  name = "golaberto-odds"
  path = "src/main.rs"
++required-features = ["service"]
++
++[[example]]
++name = "player_ratings_benchmark"
 +required-features = ["service"]
 +
 +[[example]]
@@ -42,36 +56,18 @@ index ff6b718..b78c98b 100644
 +[[test]]
 +name = "player_ratings"
 +required-features = ["service"]
-diff --git a/odds-rust/src/lib.rs b/odds-rust/src/lib.rs
-index 04031aa..673fbdc 100644
---- a/odds-rust/src/lib.rs
-+++ b/odds-rust/src/lib.rs
-@@ -1,15 +1,18 @@
- pub mod api;
- pub mod conditioned;
-+#[cfg(feature = "service")]
- pub mod database;
- pub mod domains;
- pub mod goal_completion;
- pub mod goal_tilt;
-+#[cfg(feature = "service")]
- pub mod http;
- pub mod joint_caps;
- pub mod logging;
- pub mod lookahead;
- pub mod model;
- pub mod neighbors;
-+#[cfg(feature = "service")]
- pub mod player_ratings;
- pub mod pool;
- pub mod proof;
-diff --git a/odds-rust/src/pool.rs b/odds-rust/src/pool.rs
-index 558824f..e74e738 100644
---- a/odds-rust/src/pool.rs
-+++ b/odds-rust/src/pool.rs
-@@ -134,29 +134,30 @@ pub fn batched_scout(
+diff --git a/odds-rust/core/src/pool.rs b/odds-rust/core/src/pool.rs
+index abbf38a..159cdce 100644
+--- a/odds-rust/core/src/pool.rs
++++ b/odds-rust/core/src/pool.rs
+@@ -138,30 +138,37 @@ pub fn batched_scout(
+ ) -> (Scout, Vec<Scout>) {
      let mut rng = Rng::new(seed);
      let seeds: Vec<_> = (0..10).map(|_| rng.int63()).collect();
++    let simulate = |batch: usize| {
++        let count = (batch + 1) * samples / 10 - batch * samples / 10;
++        (batch, scout(model, count, seeds[batch]))
++    };
      let next = AtomicUsize::new(0);
 -    let mut results = std::thread::scope(|scope| {
 -        let mut handles = Vec::new();
@@ -84,35 +80,37 @@ index 558824f..e74e738 100644
 -                    let batch = next.fetch_add(1, Ordering::Relaxed);
 -                    if batch >= 10 {
 -                        break;
--                    }
++    let mut results = if workers <= 1 {
++        (0..10).map(simulate).collect()
++    } else {
++        std::thread::scope(|scope| {
++            let mut handles = Vec::new();
++            for _ in 0..workers.min(4) {
++                let next = &next;
++                let simulate = &simulate;
++                handles.push(scope.spawn(move || {
++                    let mut local = Vec::new();
++                    loop {
++                        let batch = next.fetch_add(1, Ordering::Relaxed);
++                        if batch >= 10 {
++                            break;
++                        }
++                        local.push(simulate(batch));
+                     }
 -                    let count = (batch + 1) * samples / 10 - batch * samples / 10;
 -                    local.push((batch, scout(model, count, seeds[batch])));
 -                }
 -                local
 -            }));
-+    let work = || {
-+        let mut local = Vec::new();
-+        loop {
-+            let batch = next.fetch_add(1, Ordering::Relaxed);
-+            if batch >= 10 {
-+                break;
-+            }
-+            let count = (batch + 1) * samples / 10 - batch * samples / 10;
-+            local.push((batch, scout(model, count, seeds[batch])));
-         }
+-        }
 -        handles
 -            .into_iter()
 -            .flat_map(|h| h.join().unwrap())
 -            .collect::<Vec<_>>()
 -    });
-+        local
-+    };
-+    // One worker runs inline: targets without threads (wasm32-wasip1) cannot spawn.
-+    let mut results = if workers <= 1 {
-+        work()
-+    } else {
-+        std::thread::scope(|scope| {
-+            let handles: Vec<_> = (0..workers.min(4)).map(|_| scope.spawn(&work)).collect();
++                    local
++                }));
++            }
 +            handles
 +                .into_iter()
 +                .flat_map(|h| h.join().unwrap())
@@ -122,84 +120,124 @@ index 558824f..e74e738 100644
      results.sort_by_key(|(i, _)| *i);
      let parts: Vec<_> = results.into_iter().map(|(_, r)| r).collect();
      let mut total = Scout::new(model, samples);
-diff --git a/odds-rust/src/search.rs b/odds-rust/src/search.rs
-index 097e5dd..c9806db 100644
---- a/odds-rust/src/search.rs
-+++ b/odds-rust/src/search.rs
-@@ -23,28 +23,31 @@ pub fn enabled(name: &str) -> bool {
- }
- pub fn parallel<T: Send, F: Fn(usize) -> T + Sync>(count: usize, workers: usize, f: F) -> Vec<T> {
-     let next = AtomicUsize::new(0);
--    let mut results = std::thread::scope(|scope| {
--        let f = &f;
--        let next = &next;
+@@ -841,37 +848,17 @@ fn jackknife_matrices(
+     mask: &[bool],
+     workers: usize,
+ ) -> (Vec<Vec<f64>>, bool) {
+-    let workers = workers.clamp(1, 4);
+-    let next = AtomicUsize::new(0);
+-    let results = std::thread::scope(|scope| {
 -        let mut handles = Vec::new();
--        for _ in 0..workers.clamp(1, 4).min(count) {
+-        for _ in 0..workers {
+-            let next = &next;
 -            handles.push(scope.spawn(move || {
--                let mut result = Vec::new();
+-                let mut local = Vec::new();
 -                loop {
--                    let i = next.fetch_add(1, Ordering::Relaxed);
--                    if i >= count {
+-                    let batch = next.fetch_add(1, Ordering::Relaxed);
+-                    if batch >= parts.len() {
 -                        break;
 -                    }
--                    result.push((i, f(i)));
+-                    let leaveout = scout.subtract(&parts[batch]);
+-                    let mut matrix = matched(model, &leaveout, pmfs, bounds);
+-                    apply_pool_mask(&mut matrix, mask);
+-                    for i in 0..matrix.len() {
+-                        if mask[i] && matrix[i] <= 0. && leaveout.ranks[i] > 0 {
+-                            matrix[i] = leaveout.ranks[i] as f64 / leaveout.samples as f64;
+-                        }
+-                    }
+-                    let balanced = balance(&mut matrix, model.n);
+-                    local.push((batch, matrix, balanced));
 -                }
--                result
+-                local
 -            }));
-+    let work = || {
-+        let mut result = Vec::new();
-+        loop {
-+            let i = next.fetch_add(1, Ordering::Relaxed);
-+            if i >= count {
-+                break;
++    let results = crate::search_support::parallel(parts.len(), workers.clamp(1, 4), |batch| {
++        let leaveout = scout.subtract(&parts[batch]);
++        let mut matrix = matched(model, &leaveout, pmfs, bounds);
++        apply_pool_mask(&mut matrix, mask);
++        for i in 0..matrix.len() {
++            if mask[i] && matrix[i] <= 0. && leaveout.ranks[i] > 0 {
++                matrix[i] = leaveout.ranks[i] as f64 / leaveout.samples as f64;
 +            }
-+            result.push((i, f(i)));
          }
 -        handles
 -            .into_iter()
 -            .flat_map(|h| h.join().unwrap())
 -            .collect::<Vec<_>>()
--    });
-+        result
-+    };
-+    // One worker runs inline: targets without threads (wasm32-wasip1) cannot spawn.
-+    let mut results = if workers <= 1 || count <= 1 {
-+        work()
-+    } else {
-+        std::thread::scope(|scope| {
-+            let handles: Vec<_> = (0..workers.min(4).min(count))
-+                .map(|_| scope.spawn(&work))
-+                .collect();
-+            handles
-+                .into_iter()
-+                .flat_map(|h| h.join().unwrap())
-+                .collect::<Vec<_>>()
-+        })
-+    };
-     results.sort_by_key(|(i, _)| *i);
-     results.into_iter().map(|(_, r)| r).collect()
++        let balanced = balance(&mut matrix, model.n);
++        (batch, matrix, balanced)
+     });
+     ordered_jackknife_prefix(results)
  }
-diff --git a/odds-rust/tests/ratings.rs b/odds-rust/tests/ratings.rs
-index e0e52bd..c944565 100644
---- a/odds-rust/tests/ratings.rs
-+++ b/odds-rust/tests/ratings.rs
-@@ -1,8 +1,6 @@
--use golaberto_odds::{
--    http,
--    logging::RequestLog,
--    ratings::{self, Game, Request, TeamRating},
--};
-+use golaberto_odds::ratings::{self, Game, Request, TeamRating};
-+#[cfg(feature = "service")]
-+use golaberto_odds::{http, logging::RequestLog};
- use serde_json::{json, Value};
- 
- fn fixture() -> Request {
-@@ -110,6 +108,7 @@ fn invalid_rating_requests_are_rejected_before_computation() {
-     assert!(ratings::evaluate(&request).is_err());
+diff --git a/odds-rust/core/src/search_support.rs b/odds-rust/core/src/search_support.rs
+index f91d67c..f75709c 100644
+--- a/odds-rust/core/src/search_support.rs
++++ b/odds-rust/core/src/search_support.rs
+@@ -18,6 +18,9 @@ pub fn enabled(name: &str) -> bool {
  }
- 
+
+ pub fn parallel<T: Send, F: Fn(usize) -> T + Sync>(count: usize, workers: usize, f: F) -> Vec<T> {
++    if workers <= 1 {
++        return (0..count).map(f).collect();
++    }
+     let next = AtomicUsize::new(0);
+     let mut results = std::thread::scope(|scope| {
+         let f = &f;
+diff --git a/odds-rust/proposals/src/joint_caps/propagated/lazy.rs b/odds-rust/proposals/src/joint_caps/propagated/lazy.rs
+index 40dbe93..ed62bf9 100644
+--- a/odds-rust/proposals/src/joint_caps/propagated/lazy.rs
++++ b/odds-rust/proposals/src/joint_caps/propagated/lazy.rs
+@@ -289,7 +289,7 @@ impl LazyJoint {
+             || m.ids.len() != m.n
+             || m.n > 64
+             || m.fixtures.len() > 256
+-            || m.fixtures.iter().any(|g| g.home == g.away)
++            || m.fixtures.iter().any(|g| g.home == g.away || g.home >= m.n || g.away >= m.n)
+         {
+             return None;
+         }
+diff --git a/odds-rust/proposals/src/joint_caps/propagated/lazy/order_cohorts.rs b/odds-rust/proposals/src/joint_caps/propagated/lazy/order_cohorts.rs
+index 03ddfab..74526d9 100644
+--- a/odds-rust/proposals/src/joint_caps/propagated/lazy/order_cohorts.rs
++++ b/odds-rust/proposals/src/joint_caps/propagated/lazy/order_cohorts.rs
+@@ -81,7 +81,7 @@ impl LazyJoint {
+             && m.ids.len() == m.n
+             && m.n <= 64
+             && m.fixtures.len() <= 256
+-            && m.fixtures.iter().all(|g| g.home != g.away)
++            && m.fixtures.iter().all(|g| g.home != g.away && g.home < m.n && g.away < m.n)
+             && cell.team < m.n
+             && cell.rank < m.n;
+         if !valid_model {
+@@ -453,8 +453,11 @@ impl LazyJoint {
+         let wins = m.keys.get(1) == Some(&Key::W);
+         let mut d = vec![0usize; n];
+         for game in &m.fixtures {
+-            d[game.home] = d[game.home].saturating_add(1);
+-            d[game.away] = d[game.away].saturating_add(1);
++            for team in [game.home, game.away] {
++                if let Some(count) = d.get_mut(team) {
++                    *count = count.saturating_add(1);
++                }
++            }
+         }
+         let stride = if wins {
+             m.base
+diff --git a/odds-rust/src/lib.rs b/odds-rust/src/lib.rs
+index 54a779c..8bd57e7 100644
+--- a/odds-rust/src/lib.rs
++++ b/odds-rust/src/lib.rs
+@@ -1,11 +1,14 @@
+ pub mod api;
+ pub use golaberto_odds_core::{conditioned, domains, goal_completion, goal_tilt, logging, lookahead};
 +#[cfg(feature = "service")]
- #[test]
- fn empty_historical_request_needs_no_database_and_unknown_route_is_absent() {
-     let log = RequestLog::new();
+ pub mod database;
+ pub(crate) use golaberto_odds_core::{head_buckets, native_complement, score_integral};
+ pub(crate) use golaberto_odds_proposals::shortlist_guidance;
++#[cfg(feature = "service")]
+ pub mod http;
+ pub use golaberto_odds_proposals::joint_caps;
+ pub use golaberto_odds_core::{model, neighbors, outcome_stratification, pool, proof, rank_proof};
++#[cfg(feature = "service")]
+ pub mod player_ratings;
+ pub mod rare_tail;
+ pub mod ratings;

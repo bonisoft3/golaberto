@@ -15,5 +15,13 @@
         "note": "The empty generated placeholder becomes an invoker view with the same reader columns. Source rows, public reads and denied writes are checked by the fixture."
       }
     }
+  },
+  {
+    "name": "historical-odds-upgrade",
+    "omitInitdb": [],
+    "through": "20261202_anon_public_select",
+    "seed": "tests/replay/historical-odds-before.sql",
+    "verify": "tests/replay/historical-odds-after.sql",
+    "replacements": {}
   }
 ]

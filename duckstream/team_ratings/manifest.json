@@ -6,14 +6,16 @@
   },
   "views": [
     "result_games",
-    "result_teams"
+    "result_teams",
+    "result_publication"
   ],
   "hashes": {
     "translator": "c893fb322115e9a380639f4bc3f5c69821512e6a03fdc38a9e04ed89155622ce",
     "driver": "3754b87c34c901bfdff520065fda56337ad2c2a8543b529b2719914fd4f0c692",
-    "source": "26ee8fd01ef89d0ad2cc3cbb0d151a9636e209d14579a26ddb262e8d290837ca",
-    "schema": "7b4f1b74db4f91938fc7a7e3b1736c8eb28618472faa64bfe3e9695d365ba59c",
+    "source": "7435d224a33f18a9c9ef51b2050ebedee865f5f6f0eaed51b5f90cf287c28cfb",
+    "schema": "8cbabd18af57a1bf5768ad20552233e918e4d94f8fb19f9c19349ef74dc91bbe",
     "result_games.sql": "ae16877b2b5e7033e830688d6fe3869ce1fb6313560da22a08ac347e7148993b",
-    "result_teams.sql": "ecfc73a89ec7894cb371c962858b51460cf4578b3b578edcf99cf12444c0115a"
+    "result_teams.sql": "ecfc73a89ec7894cb371c962858b51460cf4578b3b578edcf99cf12444c0115a",
+    "result_publication.sql": "9d00c51c6ba354f65be308dbb5688673a015a8daa8106b6076c749fa4f4652a4"
   }
 }

@@ -2,7 +2,7 @@
 services:
   golaberto-risingwave:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.risingwave
       target: risingwave
       tags:
@@ -31,7 +31,7 @@ services:
     restart: on-failure
   golaberto-risingwave_bayt:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.risingwave
       target: risingwave_bayt
       args:

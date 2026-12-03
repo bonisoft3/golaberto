@@ -1,9 +1,8 @@
 // golaberto-odds.wasm under the compute service's WASI host. The oracles:
 // ratings-go-oracle.json is the Go service's spi/eval/historic output (as
-// odds-rust/tests/ratings.rs) on teamsRequest; player-*.json are the stats
-// service's frozen f32 bits (stats/core/tests/calculation.rs); the .json.gz
-// keep the native odds-rust `estimate` at seed 808 on 4 workers with
-// RUST_ODDS_RARE_TAIL=0, as the module runs it.
+// odds-rust/tests/ratings.rs) on teamsRequest. The player fixtures freeze the
+// stats service's f32 results. The compressed odds fixtures use native
+// `estimate` with the vendored source, production defaults, seed 808, and 4 workers.
 import { assert, assertEquals } from "@std/assert";
 import { runWasm } from "@mecha/compute/wasi.ts";
 
@@ -178,4 +177,59 @@ Deno.test("odds game importance is the native binary's at the same seed", async 
 			fixture.game_importance,
 		);
 	}
+});
+
+Deno.test("odds recover a rare finish in the Brazilian Série A snapshot", () => {
+	const request = JSON.parse(Deno.readTextFileSync(
+		new URL(
+			"../../tools/odds-wasm/upstream/odds-rust/tests/fixtures/group-16498-2026-10-19.json",
+			here,
+		),
+	));
+	const result = call("odds", request, { seed: 808 });
+	const estimate = result.rare_position_estimates["20"]["4"];
+	const native = 2.7582686643926636e-10;
+	assertEquals(estimate.reachability, "reachable");
+	assert(Math.abs(estimate.probability / native - 1) < 1e-9);
+	assertEquals(result.team_odds["20"].Pos[4], estimate.probability * 100);
+});
+
+Deno.test("Group A2 certifies an impossible first place and retains a rare third place", () => {
+	const request = JSON.parse(Deno.readTextFileSync(
+		new URL(
+			"../../tools/odds-wasm/upstream/odds-rust/tests/fixtures/group-17067.json",
+			here,
+		),
+	));
+	const result = call("odds", request, { seed: 808 });
+	const first = result.rare_position_estimates["1035"]["0"];
+	const third = result.rare_position_estimates["246"]["2"];
+	assertEquals(first.reachability, "impossible");
+	assertEquals(first.probability, 0);
+	assertEquals(result.team_odds["1035"].Pos[0], 0);
+	assertEquals(third.reachability, "reachable");
+	assert(third.probability > 0);
+});
+
+Deno.test("Cruzeiro can finish only third or fourth in the November 19 Série A snapshot", () => {
+	const request = JSON.parse(Deno.readTextFileSync(
+		new URL(
+			"../../tools/odds-wasm/upstream/odds-rust/tests/fixtures/group-16498-2026-11-19.json",
+			here,
+		),
+	));
+	const result = call("odds", request, { seed: 808 });
+	const positions: number[] = result.team_odds["15"].Pos;
+	assertEquals(positions.length, 20);
+	for (const [index, percent] of positions.entries()) {
+		const reachable = index === 2 || index === 3;
+		assertEquals(
+			result.rare_position_estimates["15"][index].reachability,
+			reachable ? "reachable" : "impossible",
+		);
+		if (reachable) assert(percent > 0);
+		else assertEquals(percent, 0);
+	}
+	assert(Math.abs(positions[2] - 93.67013204593333) < 1e-9);
+	assert(Math.abs(positions[3] - 6.3298679540649205) < 1e-9);
 });

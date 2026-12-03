@@ -427,17 +427,21 @@ code: state: entities: {
 		}
 	}
 	PlayerGame: {
-		invariant: check: "bench = false OR (on_minute = 0 AND (off_minute IS NOT NULL) = false)"
+		invariant: check: "(bench = false OR (on_minute = 0 AND (off_minute IS NOT NULL) = false)) AND (additional_on IS NOT NULL) = (additional_off IS NOT NULL) AND ((additional_on IS NOT NULL) = false OR (bench = false AND off_minute IS NOT NULL AND on_minute < off_minute AND off_minute < additional_on AND additional_on < additional_off))"
 		seed: [...{
 			side?: ("home" | "away")
 			on_minute?: >=0 & <=130
 			off_minute?: >=0 & <=130
+			additional_on?: >=0 & <=130
+			additional_off?: >=0 & <=130
 		}]
 		cel: {
 			checks: {
 				side: "side IN ('home', 'away')"
 				on_minute: "on_minute >= 0 AND on_minute <= 130"
 				off_minute: "off_minute >= 0 AND off_minute <= 130"
+				additional_on: "additional_on >= 0 AND additional_on <= 130"
+				additional_off: "additional_off >= 0 AND additional_off <= 130"
 			}
 			enums: {
 				side: ["home","away"]
@@ -445,6 +449,8 @@ code: state: entities: {
 			bounds: {
 				on_minute: {intMin: 0, intMax: 130}
 				off_minute: {intMin: 0, intMax: 130}
+				additional_on: {intMin: 0, intMax: 130}
+				additional_off: {intMin: 0, intMax: 130}
 			}
 		}
 	}
@@ -522,6 +528,7 @@ code: state: entities: {
 			band?: >=0 & <=4
 			last?: >=1
 			reach?: ("" | "impossible" | "reachable" | "undecided")
+			outside_percent?: >=0 & <=100
 		}]
 		cel: {
 			checks: {
@@ -531,6 +538,7 @@ code: state: entities: {
 				band: "band >= 0 AND band <= 4"
 				last: "last >= 1"
 				reach: "reach IN ('', 'impossible', 'reachable', 'undecided')"
+				outside_percent: "outside_percent >= 0 AND outside_percent <= 100"
 			}
 			enums: {
 				reach: ["","impossible","reachable","undecided"]
@@ -540,6 +548,7 @@ code: state: entities: {
 				percent: {intMin: 0}
 				band: {intMin: 0, intMax: 4}
 				last: {intMin: 1}
+				outside_percent: {intMin: 0, intMax: 100}
 			}
 		}
 	}
@@ -1238,6 +1247,22 @@ code: state: entities: {
 				id: {sizeMin: 1, sizeMax: 80}
 				sequence: {intMin: 1}
 				minute: {intMin: 0, intMax: 130}
+			}
+		}
+	}
+	OddsHistoryResult: {
+		seed: [...{
+			position?: >=1
+			percent?: >=0 & <=100
+		}]
+		cel: {
+			checks: {
+				position: "position >= 1"
+				percent: "percent >= 0 AND percent <= 100"
+			}
+			bounds: {
+				position: {intMin: 1}
+				percent: {intMin: 0, intMax: 100}
 			}
 		}
 	}

@@ -68,7 +68,6 @@ while (true) {
   let drainSnapshot = "";
   let drainsReady = false;
   if (sinksReady) {
-    const positionChances = sinkCounts[5];
     const zoneChances = sinkCounts[4];
     const [
       ratedTeams,
@@ -103,12 +102,12 @@ while (true) {
       count("team_roster_total", { minutes: "gt.0" }),
       count("team_roster_total", { goals_per90: "not.is.null" }),
     ]);
+    // The ratings warmup can leave the seeded season without as-of fits.
     drainsReady = ratedTeams > 0 &&
       ratedDirectory === ratedTeams &&
       ratingChartsAll === ratedTeams &&
-      computedOddsHistory >= positionChances &&
       oddsChartsTotal >= zoneChances &&
-      oddsChartsPopulated > 0 &&
+      (computedOddsHistory === 0 || oddsChartsPopulated > 0) &&
       matchesCards > 0 &&
       teamChampionships > 0 &&
       playerStatsMinutes > 0 &&

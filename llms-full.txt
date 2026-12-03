@@ -370,6 +370,8 @@ Fields:
   - `def_rating` (double)
   - `created_by` (uuid)
   - `updated_by` (uuid)
+  - `additional_on` (int32)
+  - `additional_off` (int32)
 
 ### Entity: Standing
 Fields:
@@ -415,6 +417,7 @@ Fields:
   - `band` (int32)
   - `last` (int32)
   - `reach` (string)
+  - `outside_percent` (double)
 
 ### Entity: PositionChance
 Fields:
@@ -641,6 +644,7 @@ Fields:
   - `position` (int32)
   - `percent` (double)
   - `source` (string)
+  - `impossible` (bool)
 
 ### Entity: TeamRatingChart
 Fields:
@@ -818,6 +822,8 @@ Fields:
   - `off_rating` (double)
   - `def_rating` (double)
   - `contribution` (double)
+  - `additional_on` (int32)
+  - `additional_off` (int32)
 
 ### Entity: MatchLocation
 Fields:
@@ -986,6 +992,8 @@ Fields:
   - `goals_per90` (double)
   - `home_logo_key` (string)
   - `away_logo_key` (string)
+  - `additional_on` (int32)
+  - `additional_off` (int32)
 
 ### Entity: ChampionshipAttendance
 Fields:

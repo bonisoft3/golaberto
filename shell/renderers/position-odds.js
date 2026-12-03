@@ -207,6 +207,13 @@ function oddsDisplay(value, locale) {
   };
 }
 
+// Keep the measured tail when binary64 cannot distinguish its complement from 100.
+function withOutsideChance(value, outside) {
+  if (value !== 100 || outside <= 0 || 100 - outside !== 100) return value;
+  const gap = decimal(outside);
+  return decimalText({ coefficient: 100n * 10n ** BigInt(gap.scale) - gap.coefficient, scale: gap.scale });
+}
+
 function percentNodes(value, locale, title = hoverPercentText(value, locale)) {
   const display = oddsDisplay(value, locale);
   if (!display.kind) return [element("span", { title }, [display.text])];
@@ -300,9 +307,13 @@ function rangeSelection(positions, from, to, locale, selectedLabel, invalidLabel
   if (invalid) {
     return element("p", { class: "position-odds__selection position-odds__selection--invalid" }, [invalidLabel]);
   }
-  const total = positions.filter(item => item.position >= low && item.position <= high)
+  const outside = positions.filter(item => item.position < low || item.position > high);
+  const inside = positions.filter(item => item.position >= low && item.position <= high)
     .reduce((sum, item) => sum + item.percent, 0);
-  return element("p", { class: "position-odds__selection" }, [`${selectedLabel}: ${exactPercentText(Math.round(total * 100) / 100, locale)}`]);
+  const gap = outside.reduce((sum, item) => sum + item.percent, 0);
+  const clinched = outside.every(item => item.percent === 0 && item.reach === "impossible");
+  const percent = clinched ? 100 : gap > 0 && inside > gap ? Math.min(inside, 100 - gap) : inside;
+  return element("p", { class: "position-odds__selection" }, [`${selectedLabel}: `, ...percentNodes(withOutsideChance(percent, gap), locale)]);
 }
 
 function table(positions, caption, labels) {
@@ -321,11 +332,13 @@ function table(positions, caption, labels) {
 
 export default function render(value) {
   const fields = String(value ?? "").split(SEP);
-  if (fields[2] === "compact-percent") {
-    const percent = Number(fields[0]);
-    const locale = fields[1] || "en-GB";
-    if (!validProbability(percent)) throw new Error(`probability out of range: ${fields[0]}`);
-    return percentNodes(percent, locale);
+  if (fields[2] === "exact-number" || fields[2] === "compact-percent") {
+    const percent = Number(fields[0]), outside = Number(fields[3] || 0);
+    if (!validProbability(percent) || !validProbability(outside)) throw new Error(`probability out of range: ${fields[0]}, ${fields[3] || 0}`);
+    const value = withOutsideChance(percent, outside), locale = fields[1] || "en-GB";
+    return fields[2] === "exact-number"
+      ? [element("span", {}, [exactPercentText(value, locale).slice(0, -1)])]
+      : percentNodes(value, locale);
   }
   const [raw, historyRaw, title = "", locale = "en-GB", missing = "", positionNumber = "", snapshotIndex = "",
     tableMode = "current", mode = "graph", position = "Position", probability = "Probability", currentPosition = "Current position",

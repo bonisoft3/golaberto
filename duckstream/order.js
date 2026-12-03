@@ -1,12 +1,14 @@
 // Relational outputs are unordered, including native RisingWave snapshots. Keep
 // the numerical program's original stable archive order for seeded jobs.
 const ordering = {
+  odds_history: { requests: ["id"] },
   standings: {groups: ["id"], members: ["group_id", "team_id"], form: [], zones: ["group_id", "id"]},
   cards: {game_card: ["id"], team_game: ["id"]},
   player_stats: {player_stat: ["id"]},
   team_ratings: {
     games: ["moment", "id"],
     teams: ["id"],
+    publication: ["id"],
   },
   player_ratings: {
     games: ["moment", "id"],

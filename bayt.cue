@@ -12,7 +12,7 @@ import (
 
 _baytJson: true
 
-// Compiled escape hatches (ir.html: rclone-s3, risingwave_sql, sofascore, sofascore-receive, team-match-preview)
+// Compiled escape hatches (ir.html: rclone-s3, risingwave_sql, sofascore, sofascore-receive, team-campaign-tooltip, team-match-preview)
 // live in program.cue's cluster unification; this redeclaration
 // is the out-of-band human override seam (add a cluster target,
 // modify one, null to drop one; extend the terminal).

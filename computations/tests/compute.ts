@@ -8,9 +8,13 @@ const here = new URL("../", import.meta.url);
 export const WASM = new URL("golaberto-odds.wasm", here).pathname;
 export const odds = await WebAssembly.compile(await Deno.readFile(WASM));
 
+const contracts = JSON.parse(await Deno.readTextFile(
+  new URL("../../.pronto/cluster.json", import.meta.url),
+)).computations as { file: string; declaredReads: string[] }[];
+
 const SINKS = {
   chances: ["team_chance", "zone_chance", "position_chance", "game_importance"],
-  team_ratings: ["team_rating"],
+  team_ratings: ["team_rating", "rating_publication"],
   player_ratings: ["player_rating"],
 };
 
@@ -22,7 +26,9 @@ export type Out = Record<string, Sink[]>;
 export async function compute(name: keyof typeof SINKS, lake: Reader, as: string = name): Promise<Out> {
   const runner = new Runner({ "golaberto-odds": odds });
   try {
-    const spec = { name: as, file: new URL(`${name}.js`, here).pathname, to: SINKS[name], wasm: [WASM], endowments: [] };
+    const contract = contracts.find((entry) => entry.file === `computations/${name}.js`);
+    if (!contract) throw new Error(`missing deployed computation contract for ${name}`);
+    const spec = { declaredReads: contract.declaredReads, name: as, file: new URL(`${name}.js`, here).pathname, to: SINKS[name], wasm: [WASM], endowments: [] };
     return await (await Computation.load(spec, runner)).run(lake) as Out;
   } finally {
     runner.close();

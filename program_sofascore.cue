@@ -16,6 +16,7 @@ _sofaDay:          string @embed(file="services/database/sql/058_sofascore_event
 _sofaRequests:      string @embed(file="services/database/sql/059_sofascore_requests.sql", type=text)
 _sofaLockOrder:     string @embed(file="services/database/sql/060_sofascore_lock_order.sql", type=text)
 _sofaEventSchedule: string @embed(file="services/database/sql/061_sofascore_event_schedule.sql", type=text)
+_sofaFixtureDedupe: string @embed(file="services/database/sql/063_sofascore_fixture_dedupe.sql", type=text)
 _sofaApplyUp: strings.Replace(strings.Replace(_sofaApply, "BEGIN;\n", "\n", -1), "COMMIT;\n", "\n", -1)
 // The SofaScore series sorts after the later entities' 20261108_<table>
 // migrations it reads; the digit keeps the files' order within the date
@@ -31,6 +32,7 @@ code: state: migrations: {
 	"20261109_9_sofascore_requests": operations: [{sql: {up: strings.Replace(strings.Replace(_sofaRequests, "BEGIN;\n", "\n", -1), "COMMIT;\n", "\n", -1), onComplete: true}}]
 	"20261111_sofascore_lock_order": operations: [{sql: {up: _sofaLockOrder, onComplete: true}}]
 	"20261112_sofascore_event_schedule": operations: [{sql: {up: _sofaEventSchedule, onComplete: true}}]
+	"20261203_z1_sofascore_fixture_dedupe": operations: [{sql: {up: _sofaFixtureDedupe, onComplete: true}}]
 }
 code: state: entities: {
 	Substitution: {

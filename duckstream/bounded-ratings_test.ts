@@ -3,13 +3,67 @@ import * as teamProgram from "../computations/team_ratings.js";
 import * as playerProgram from "../computations/player_ratings.js";
 import { inputs } from "../computations/tests/compute.ts";
 import { World } from "../computations/tests/world.ts";
-import { legacy, runBounded, sorted } from "./bounded-test.ts";
+import { legacy, runBounded, sorted, wasmJob } from "./bounded-test.ts";
 import { boundedRows, boundedWasm, JOB_BYTES } from "./bounded-ratings.ts";
+import type { HistoricalRating, SpiRating } from "./historic.ts";
 import { step as teamStep } from "./bounded-team-ratings.ts";
 import { step as playerStep } from "./bounded-player-ratings.ts";
 import { duckdb, readerOf } from "@mecha/compute/main.ts";
 
-for (const [concurrency, maxJobs] of [[1, 1], [1, 64], [2, 64], [8, 64]] as const) {
+async function dailyRatings(data: Parameters<typeof teamProgram.plan>[0]) {
+  const jobs = teamProgram.plan(data);
+  if (!jobs.length) return sorted(teamProgram.finish(data, []));
+  const request = jobs[0].input.request;
+  const games = request.games;
+  let priors = request.ratings;
+  const raw: HistoricalRating[] = [];
+  for (let i = 0; i < games.length; i++) {
+    const game = games[i];
+    if (
+      i + 1 < games.length &&
+      Math.floor(games[i + 1].timestamp / 86400) ===
+        Math.floor(game.timestamp / 86400)
+    ) continue;
+    if (
+      i + 1 < games.length &&
+      game.timestamp <= games[0].timestamp + 4 * 52 * 7 * 86400
+    ) continue;
+    const fit = await wasmJob("golaberto-odds", {
+      op: "spi",
+      request: {
+        games: games.slice(0, i + 1).filter((g: { timestamp: number }) =>
+          g.timestamp >= game.timestamp - 1460 * 86400
+        ),
+        ratings: priors,
+        phases_to_eval: [],
+      },
+    }) as Record<number, SpiRating | null>;
+    const day = new Date(game.timestamp * 1000).toISOString().slice(0, 10);
+    priors = priors.map(({ id }: { id: number }) => {
+      const rating = fit[id];
+      if (rating?.Team) {
+        raw.push({
+          team_id: id,
+          measure_date: day,
+          off_rating: rating.Offense,
+          def_rating: rating.Defense,
+          rating: rating.Team,
+        });
+      }
+      return {
+        id,
+        offense: rating?.Offense ?? 0,
+        defense: rating?.Defense ?? 0,
+        team: rating?.Team ?? 0,
+      };
+    });
+  }
+  return sorted(teamProgram.finish(data, [raw]));
+}
+
+for (
+  const [concurrency, maxJobs] of [[1, 1], [1, 64], [2, 64], [8, 64]] as const
+) {
   Deno.test({
     name:
       `bounded split ratings preserve complete archive outputs across durable checkpoints (concurrency=${concurrency}, maxJobs=${maxJobs})`,
@@ -20,11 +74,11 @@ for (const [concurrency, maxJobs] of [[1, 1], [1, 64], [2, 64], [8, 64]] as cons
       const baseLake = await world.lake();
       const teamInputs = await inputs(teamProgram.queries, baseLake);
       for (const rows of Object.values(teamInputs)) rows.reverse();
-      const expectedTeam = sorted(await legacy(teamProgram, teamInputs));
+      const expectedTeam = await dailyRatings(teamInputs);
       const actualTeam = await runBounded(
         teamStep,
         teamInputs,
-        ["team_rating"],
+        ["team_rating", "rating_publication"],
         17,
         concurrency,
         maxJobs,
@@ -60,7 +114,56 @@ for (const [concurrency, maxJobs] of [[1, 1], [1, 64], [2, 64], [8, 64]] as cons
 }
 
 Deno.test({
-  name: "bounded split ratings handle an empty professional archive without WASM",
+  name: "a resumed appearance rates both intervals in the bounded worker as in the planner",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  fn: async () => {
+    const ratedOut = async (resumed: boolean) => {
+      const world = new World();
+      if (resumed) {
+        // The latest professional game; the under-20 season is not rated.
+        const professional = new Set(
+          world.rows.game.filter((g) => g.phase_id === world.phases["2026"])
+            .map((g) => g.id),
+        );
+        Object.assign(world.rows.player_game.findLast((a) =>
+          professional.has(a.game_id as string) && a.off_minute === "90"
+        )!, {
+          off_minute: "30",
+          additional_on: "60",
+          additional_off: "90",
+          red: "true",
+        });
+      }
+      const team = await runBounded(
+        teamStep,
+        await inputs(teamProgram.queries, await world.lake()),
+        ["team_rating", "rating_publication"],
+      );
+      const rated = await world.lake({
+        team_rating: team.out.team_rating.map((r) => ({
+          ...r,
+          offense: `${r.offense}`,
+          defense: `${r.defense}`,
+          rating: `${r.rating}`,
+        })),
+      });
+      const playerInputs = await inputs(playerProgram.queries, rated);
+      const expected = sorted(await legacy(playerProgram, playerInputs));
+      const actual = await runBounded(playerStep, playerInputs, ["player_rating"]);
+      assertEquals(actual.out, expected);
+      return actual.out;
+    };
+    assert(
+      JSON.stringify(await ratedOut(true)) !== JSON.stringify(await ratedOut(false)),
+      "the second interval changes the ratings",
+    );
+  },
+});
+
+Deno.test({
+  name:
+    "bounded split ratings handle an empty professional archive without WASM",
   sanitizeOps: false,
   sanitizeResources: false,
   fn: async () => {
@@ -70,14 +173,14 @@ Deno.test({
     const teamOut = await runBounded(
       teamStep,
       await inputs(teamProgram.queries, lake),
-      ["team_rating"],
+      ["team_rating", "rating_publication"],
     );
     const playerOut = await runBounded(
       playerStep,
       await inputs(playerProgram.queries, lake),
       ["player_rating"],
     );
-    assertEquals(teamOut.out, { team_rating: [] });
+    assertEquals(teamOut.out, { team_rating: [], rating_publication: [] });
     assertEquals(playerOut.out, { player_rating: [] });
     assertEquals(teamOut.jobs + playerOut.jobs, 0);
   },
@@ -146,17 +249,31 @@ Deno.test("ratings read ordered inputs beyond host row and byte limits", async (
     lengths.length = 0;
     const narrow = await boundedRows({
       query,
-      wasm: () => { throw new Error("unexpected WASM"); },
-      wasmFromQuery: () => { throw new Error("unexpected WASM"); },
+      wasm: () => {
+        throw new Error("unexpected WASM");
+      },
+      wasmFromQuery: () => {
+        throw new Error("unexpected WASM");
+      },
     }, "SELECT i::INTEGER AS id FROM range(5000) t(i) ORDER BY i");
-    assertEquals(narrow.map((row) => row.id), Array.from({ length: 5000 }, (_, i) => i));
+    assertEquals(
+      narrow.map((row) => row.id),
+      Array.from({ length: 5000 }, (_, i) => i),
+    );
     assertEquals(lengths, [4096, 904, 0]);
     lengths.length = 0;
-    const wide = await boundedRows({
-      query,
-      wasm: () => { throw new Error("unexpected WASM"); },
-      wasmFromQuery: () => { throw new Error("unexpected WASM"); },
-    }, "SELECT i::INTEGER AS id,repeat('x',600000) AS value FROM range(2) t(i) ORDER BY i");
+    const wide = await boundedRows(
+      {
+        query,
+        wasm: () => {
+          throw new Error("unexpected WASM");
+        },
+        wasmFromQuery: () => {
+          throw new Error("unexpected WASM");
+        },
+      },
+      "SELECT i::INTEGER AS id,repeat('x',600000) AS value FROM range(2) t(i) ORDER BY i",
+    );
     assertEquals(wide.map((row) => row.id), [0, 1]);
     assertEquals(lengths, [1, 1, 0]);
   } finally {
@@ -241,5 +358,68 @@ Deno.test({
       Error,
       "unknown home team",
     );
+  },
+});
+
+Deno.test({
+  name:
+    "team ratings publish their captured revision only after the last daily fit",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  fn: async () => {
+    const day = 86400;
+    const game = {
+      home_id: "a",
+      away_id: "b",
+      home_score: 2,
+      away_score: 1,
+      home_aet: null,
+      away_aet: null,
+      home_field: 1,
+      date: "2026-01-01 00:00:00",
+    };
+    const data = {
+      teams: [{ id: "a" }, { id: "b" }],
+      publication: [{ id: "revision", revision: "42" }],
+      games: [
+        { ...game, id: "warmup", moment: 0 },
+        { ...game, id: "first", moment: 1460 * day },
+        { ...game, id: "last", moment: 1461 * day },
+      ],
+    };
+    let fitsFinished = false;
+    const driver: typeof teamStep = async (db, checkpoint) => {
+      const result = await teamStep(db, checkpoint);
+      if (result.writes.team_rating?.length) {
+        assertEquals(result.writes.rating_publication, undefined);
+      }
+      if ((result.checkpoint as { stage: string }).stage === "publish") {
+        fitsFinished = true;
+      }
+      if (result.writes.rating_publication) {
+        assert(fitsFinished);
+        assert(result.done);
+      }
+      return result;
+    };
+    const result = await runBounded(driver, data, [
+      "team_rating",
+      "rating_publication",
+    ]);
+    assertEquals(result.jobs, 2);
+    assertEquals(result.out.rating_publication, data.publication);
+    assertEquals(
+      [...new Set(result.out.team_rating.map((r) => r.measure_date))].sort(),
+      ["1973-12-31", "1974-01-01"],
+    );
+    const empty = await runBounded(teamStep, { ...data, games: [] }, [
+      "team_rating",
+      "rating_publication",
+    ]);
+    assertEquals(empty.jobs, 0);
+    assertEquals(empty.out, {
+      team_rating: [],
+      rating_publication: data.publication,
+    });
   },
 });

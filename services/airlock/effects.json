@@ -1,13 +1,6 @@
 {
   "effects": {
     "acquire": {
-      "bridge": {
-        "name": "sofascore",
-        "targets": [
-          "docker"
-        ],
-        "simulated": true
-      },
       "reentry": "repeat",
       "table": "sofa_request",
       "field": "status",

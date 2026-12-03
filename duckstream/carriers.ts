@@ -7,7 +7,7 @@ import {
 } from "@bonisoft3/pronto/duckstream/translator.ts";
 
 export const outputs = {
-  team_ratings: ["games", "teams"],
+  team_ratings: ["games", "teams", "publication"],
   player_ratings: [
     "games",
     "cutoff",
@@ -18,11 +18,13 @@ export const outputs = {
     "goals",
   ],
   chances: ["groups", "members", "games", "zones"],
+  odds_history: ["requests"],
   cards: ["game_card", "team_game"],
   standings: ["groups", "members", "form", "zones"],
   player_stats: ["player_stat"],
 };
 const order: Record<string, Record<string, string>> = {
+  odds_history: { requests: "id" },
   cards: { game_card: "id", team_game: "id" },
   standings: {
     groups: "id",
@@ -34,6 +36,7 @@ const order: Record<string, Record<string, string>> = {
   team_ratings: {
     games: "moment, id",
     teams: "id",
+    publication: "id",
   },
   player_ratings: {
     games: "moment, id",

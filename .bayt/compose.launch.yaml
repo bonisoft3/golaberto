@@ -17,7 +17,7 @@ services:
         golaberto-auth: service:golaberto-auth
         golaberto-clock: service:golaberto-clock
         golaberto-airlock: service:golaberto-airlock
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.launch
       target: launch
       tags:
@@ -98,7 +98,7 @@ services:
         golaberto-auth_bayt: service:golaberto-auth_bayt
         golaberto-clock_bayt: service:golaberto-clock_bayt
         golaberto-airlock_bayt: service:golaberto-airlock_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.launch
       target: launch_bayt
       args:

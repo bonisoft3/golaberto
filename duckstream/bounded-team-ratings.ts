@@ -1,6 +1,7 @@
 import { finish } from "./team_ratings.pure.js";
 import {
   advanceHistoric,
+  HISTORIC_WARMUP_SECONDS,
   type HistoricCheckpoint,
   initialHistoric,
   type SpiRating,
@@ -22,7 +23,13 @@ import {
 type Checkpoint =
   | { stage: "prepare"; index: number }
   | { stage: "initialize" }
-  | { stage: "historic"; historic: HistoricCheckpoint; last: number }
+  | {
+    stage: "historic";
+    historic: HistoricCheckpoint;
+    last: number;
+    warmup: number;
+  }
+  | { stage: "publish" }
   | { stage: "done" };
 
 const STEP_WRITE_BUDGET = 2 * 1024 * 1024;
@@ -53,6 +60,8 @@ const preparation = [
     FROM ratings_away_games g JOIN ratings_game_ordinals o ON g.rowid=o.source_row`,
   "DROP TABLE ratings_game_ordinals",
   "DROP TABLE ratings_away_games",
+  `CREATE TABLE ratings_historic_days AS SELECT max(ordinal) AS ordinal,max(timestamp) AS timestamp
+    FROM ratings_historic_games GROUP BY floor(timestamp::DOUBLE / 86400) ORDER BY ordinal`,
 ];
 
 const teamGames = async (db: Host, where: string) => {
@@ -111,14 +120,27 @@ export async function step(db: Host, state: unknown): Promise<Step> {
     );
   }
   if (checkpoint.stage === "done") return answer(checkpoint);
+  if (checkpoint.stage === "publish") {
+    return answer({ stage: "done" }, {
+      rating_publication: await db.query(
+        `SELECT value->>'id' AS id,value->>'revision' AS revision FROM ${
+          source("publication")
+        }`,
+      ),
+    });
+  }
   if (checkpoint.stage === "initialize") {
     const [bounds] = await db.query(
       "SELECT min(timestamp) AS first,max(ordinal)::INTEGER AS last FROM ratings_historic_games",
     );
-    if (bounds.first === null) return answer({ stage: "done" });
+    if (bounds.first === null) return answer({ stage: "publish" });
     const historic = initialHistoric(zero(await teams(db)));
-    historic.firstTimestamp = n(bounds, "first");
-    return answer({ stage: "historic", historic, last: n(bounds, "last") });
+    return answer({
+      stage: "historic",
+      historic,
+      last: n(bounds, "last"),
+      warmup: n(bounds, "first") + HISTORIC_WARMUP_SECONDS,
+    });
   }
   if (checkpoint.stage !== "historic") {
     throw new Error("unknown bounded team ratings checkpoint");
@@ -135,16 +157,14 @@ export async function step(db: Host, state: unknown): Promise<Step> {
   let approxBytes = 2;
   while (!current.complete && refits < maxRefits) {
     const [game] = await db.query(
-      `SELECT ordinal,timestamp FROM ratings_historic_games
-      WHERE ordinal>${current.lastOrdinal} AND (timestamp>${
-        current.firstTimestamp! + current.nextOffset
-      } OR ordinal=${checkpoint.last})
+      `SELECT ordinal,timestamp FROM ratings_historic_days
+      WHERE ordinal>${current.lastOrdinal} AND (timestamp>${checkpoint.warmup} OR ordinal=${checkpoint.last})
       ORDER BY ordinal LIMIT 1`,
     );
     if (!game) throw new Error("historic continuation lost its final game");
     const ordinal = n(game, "ordinal");
     const result = await advanceHistoric(
-      { ...current, lastOrdinal: ordinal - 1 },
+      current,
       {
         ordinal,
         timestamp: n(game, "timestamp"),
@@ -179,7 +199,9 @@ export async function step(db: Host, state: unknown): Promise<Step> {
     }
   }
   return answer(
-    current.complete ? { stage: "done" } : { ...checkpoint, historic: current },
+    current.complete
+      ? { stage: "publish" }
+      : { ...checkpoint, historic: current },
     { team_rating: [...byId.values()] },
   );
 }

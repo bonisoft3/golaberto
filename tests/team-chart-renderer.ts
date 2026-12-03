@@ -7,8 +7,7 @@ import { built } from "./terminal-nodes.ts";
 const render = (value: string) => built(renderNodes(value));
 import { buildNodes, evaluateRole } from "./platform.ts";
 
-// The assertions below state a leaf's world and its event side by side; the
-// leaf itself takes them as XState's one argument.
+// Omnishell gives pure leaves the same context and event envelope as XState.
 // deno-lint-ignore no-explicit-any
 const positional = (leaf: any) => (state: any, event?: any, ...rest: any[]) => leaf({ context: state, event }, ...rest);
 
@@ -143,19 +142,22 @@ Deno.test("team chart folds game slugs into localized game links", async () => {
       view: [{
         id: "chart-state",
         team_id: teamId,
-        compare_id: "33333333-3333-4333-8333-333333333333",
+        compare_id: teamId,
         metric: "rating",
         game_prefix: "/jogo/",
         series_json: "",
       }],
-      memberships: [],
+      memberships: [{}, {}, {}, {}],
+      standings: [{ points: 12 }, { points: 7 }],
+      zones: [{ name: "Qualify", first: 1, last: 2, color: "#abcdef" }],
     },
     items: [{
       team_id: teamId,
-      game: { slug: "home-x-away-2026-01-01" },
+      game: { slug: "home-x-away-2026-01-01", home: { name: "Home" }, away: { name: "Away" }, home_score: 0, away_score: 1 },
       sequence: 1,
       points: 7.25,
       position: 1,
+      result: "w",
       day: "2026-01-01",
       team: { name: "Home" },
     }],
@@ -164,19 +166,65 @@ Deno.test("team chart folds game slugs into localized game links", async () => {
   assertEquals(JSON.parse(result.updates[0].row.series_json), {
     kind: "line",
     invert: false,
-    groupSize: 0,
     series: [{
       id: teamId,
+      role: "primary",
       label: "Home",
       points: [{
         x: 1,
         y: 7.25,
         position: 1,
+        result: "w",
         label: "2026-01-01",
         href: "/jogo/home-x-away-2026-01-01",
+        game: { home: "Home", away: "Away", home_score: 0, away_score: 1 },
       }],
     }],
   });
+  const comparisonId = "33333333-3333-4333-8333-333333333333";
+  const comparison = fold({
+    rows: { view: [{ id: "chart-state", team_id: teamId, compare_id: comparisonId,
+      game_prefix: "/jogo/", series_json: "" }] },
+    items: [{ team_id: comparisonId, game: { slug: "match" }, sequence: 1,
+      points: 3, position: 1, result: "w", day: "2026-01-01", team: { name: "Away" } }],
+  });
+  assertEquals(JSON.parse(comparison.updates[0].row.series_json).series[0].role, "comparison");
+});
+
+Deno.test("campaign context updates only its own metadata", async () => {
+  const fold = positional(await evaluateRole(
+    await Deno.readTextFile(new URL("../shell/handlers/team-chart-context.js", import.meta.url)), "handler",
+  ));
+  const state = { rows: {
+    view: [{ id: "chart-state", series_json: "keep", context_json: "" }],
+    memberships: [{}, {}, {}, {}],
+    standings: [{ points: 12 }, { points: 7 }],
+    zones: [{ name: "Qualify", first: 1, last: 2, color: "#abcdef" }],
+  }, items: [] };
+  const result = fold(state);
+  assertEquals(result.updates.length, 1);
+  assertEquals(Object.keys(result.updates[0].row), ["context_json"]);
+  assertEquals(JSON.parse(result.updates[0].row.context_json), {
+    groupSize: 4, zones: [{ name: "Qualify", first: 1, last: 2, color: "#abcdef" }], pointsMax: 13,
+  });
+  state.rows.view[0].context_json = result.updates[0].row.context_json;
+  assertEquals(fold(state), { updates: [] });
+});
+
+Deno.test("campaign geometry reads separate context without replacing series", async () => {
+  const chart = { kind: "line", groupSize: 2, zones: [], pointsMax: 4, series: [{
+    label: "Team", points: [{ x: 1, y: 4, position: 2 }],
+  }] };
+  const context = { groupSize: 4, pointsMax: 8, zones: [{ first: 1, last: 2, color: "#abcdef" }], series: [] };
+  const value = combinedInput(chart) + SEP + JSON.stringify(context);
+  const figure = render(value)[0];
+  const source = await Deno.readTextFile(new URL("../shell/renderers/team-chart.js", import.meta.url));
+  assertEquals((await evaluateRole(source, "renderer"))(value), [figure]);
+  assertEquals(withClass(figure, "team-chart__zone")[0].attrs.height, 140);
+  assertEquals(withClass(figure, "team-chart__point--position")[0].attrs.cy, 115);
+  assertEquals(withClass(figure, "team-chart__bar")[0].attrs.height, 140);
+  const initial = render(combinedInput(chart) + SEP + "{}")[0];
+  assertEquals(withClass(initial, "team-chart__point--position")[0].attrs.cy, 220);
 });
 
 Deno.test("team chart nodes build recursively in the SVG namespace", () => {
@@ -205,9 +253,11 @@ Deno.test("team chart nodes build recursively in the SVG namespace", () => {
   assertEquals(tree.some((node) => node.localName === "script"), false);
   assertStringIncludes(svg.textContent, malicious);
   buildNodes(render(combinedInput({
-    kind: "line", groupSize: 8,
+    kind: "line", groupSize: 8, zones: [{ first: 1, last: 2, color: "#abcdef", name: malicious }],
     series: [{ label: malicious, points: [{ x: 1, y: 42, position: 2, href: "/jogo/1" }] }],
   })), target);
+  assertEquals(target.children[0].children[2].namespaceURI, htmlNS);
+  assertEquals(target.children[0].children[2].children[0].namespaceURI, htmlNS);
   assertEquals(walk(target.children[0].children[1])
     .filter((node) => node.namespaceURI !== undefined)
     .every((node) => node.namespaceURI === svgNS), true);
@@ -279,99 +329,136 @@ Deno.test("custom rating dates filter the bounded series and report inverted dat
   assertEquals(inverted.children.at(-1).children, ["Invalid range"]);
 });
 
-Deno.test("combined campaign uses independent points and inverted integer rank axes for both teams", async () => {
+Deno.test("campaign paints outcome bars, rank zones, and better ranks higher", async () => {
   const chart = {
-    kind: "line", groupSize: 20,
-    series: [
-      { label: "A", points: [
-        { x: 1, y: 0, position: 20, label: "2026-01-01", href: "/jogo/1" },
-        { x: 2, y: 30, position: 10, label: "2026-02-01", href: "/jogo/2" },
-        { x: 3, y: 60, position: 1, label: "2026-03-01", href: "/jogo/3" },
-      ] },
-      { label: "B", points: [
-        { x: 1, y: 15, position: 2, label: "2026-01-01" },
-        { x: 3, y: 45, position: 15, label: "2026-03-01" },
-      ] },
+    kind: "line", groupSize: 4, pointsMax: 10,
+    zones: [
+      { first: 1, last: 1, color: "champion", name: "Champion" },
+      { first: 1, last: 2, color: "#abcdef", name: "Qualify" },
+      { first: 4, last: 4, color: "#ff0000" },
+      { first: 1, last: 4, color: "url(https://evil)" },
     ],
+    series: [{ label: "A", points: [
+      { x: 1, y: 3, position: 4, result: "w", href: "/jogo/1" },
+      { x: 2, y: 4, position: 2, result: "d" },
+      { x: 3, y: 4, position: 1, result: "l" },
+    ] }],
   };
   const value = combinedInput(chart);
   const figure = render(value)[0];
-  assertEquals(withClass(figure, "team-chart__svg").length, 1);
-  assertEquals(withClass(figure, "team-chart__line--points").length, 2);
-  assertEquals(withClass(figure, "team-chart__line--position").length, 2);
-  const teams = withClass(figure, "team-chart__series");
-  assertEquals(teams.map((team) => team.attrs["aria-label"]), ["A", "B"]);
-  assertStringIncludes(teams[1].attrs.class, "team-chart__series--2");
-  const points = withClass(teams[0], "team-chart__point--points");
-  const ranks = withClass(teams[0], "team-chart__point--position");
-  assertEquals(points.map((point) => point.attrs.cx), ranks.map((point) => point.attrs.cx));
-  assertEquals(points.map((point) => point.attrs.cy), [282, 158, 34]);
-  assertEquals(ranks[0].attrs.cy, 282);
-  assertEquals(ranks[2].attrs.cy, 34);
-  assertEquals(ranks[1].attrs.cy, 34 + 9 / 19 * 248);
-  assert(points[1].attrs.cy !== ranks[1].attrs.cy, "each metric uses its own scale");
-  const rankTicks = withClass(figure, "team-chart__axis-value--position");
-  assertEquals(rankTicks.map((tick) => tick.children[0]), ["1", "6", "11", "15", "20"]);
-  assertEquals(rankTicks[0].attrs.y, ranks[2].attrs.cy + 4);
-  assertEquals(rankTicks[4].attrs.y, ranks[0].attrs.cy + 4);
-  assertEquals(withClass(figure, "team-chart__axis-label--points")[0].children, ["Pontos"]);
-  assertEquals(withClass(figure, "team-chart__axis-label--position")[0].children, ["Posição"]);
-  assertEquals(withClass(figure, "team-chart__metric--points")[0].children, ["Pontos"]);
-  assertEquals(withClass(figure, "team-chart__metric--position")[0].children, ["Posição"]);
-  const firstLink = withClass(teams[0], "team-chart__link")[0];
-  assertEquals(firstLink.attrs.href, "/jogo/1");
-  assertEquals(firstLink.attrs.tabindex, 0);
-  assertEquals(firstLink.attrs["aria-label"], "A: 2026-01-01, Pontos: 0, Posição: 20");
+  const svg = withClass(figure, "team-chart__svg")[0];
+  assertEquals(svg.attrs.viewBox, "0 0 550 300");
+  const zones = withClass(figure, "team-chart__zone");
+  assertEquals(zones.map((zone) => [zone.attrs.y, zone.attrs.height, zone.attrs.fill]), [
+    [220, 70, "#ff0000"], [10, 140, "#abcdef"], [10, 70, undefined],
+  ]);
+  assertEquals(zones[2].attrs.class, "team-chart__zone zone-paint--champion");
+  assertEquals(withClass(figure, "zone-paint--hex").length, 2);
+  const bars = withClass(figure, "team-chart__bar");
+  assertEquals(bars.map((bar) => bar.attrs.class), ["team-chart__bar team-chart__bar--w", "team-chart__bar team-chart__bar--d", "team-chart__bar team-chart__bar--l"]);
+  assertEquals(bars.map((bar) => bar.attrs.height), [84, 112, 112]);
+  const ranks = withClass(figure, "team-chart__point--position");
+  assertEquals(ranks.map((rank) => rank.attrs.cy), [255, 115, 45]);
+  assertEquals(ranks.map((rank) => rank.attrs.r), [3, 3, 3]);
+  assertEquals(withClass(figure, "team-chart__line--position").length, 1);
+  assertEquals(withClass(figure, "team-chart__grid").length, 7);
+  assertEquals(withClass(figure, "team-chart__axis-value").length, 0);
+  assertEquals(withClass(figure, "team-chart__link")[0].attrs["aria-label"], "A: 1, — — × — —, Pontos: 3, Posição: 4");
   const source = await Deno.readTextFile(new URL("../shell/renderers/team-chart.js", import.meta.url));
-  const caged = await evaluateRole(source, "renderer");
-  assertEquals(caged(value), [figure]);
+  assertEquals((await evaluateRole(source, "renderer"))(value), [figure]);
 });
 
-Deno.test("combined campaign leaves missing ranks and points as gaps and rejects invalid ranks and unsafe links", () => {
-  const figure = render(combinedInput({
-    kind: "line", groupSize: 4,
-    series: [{ label: "Team", points: [
-      { x: 1, y: 3.5, position: 4, href: "/jogo/1" },
-      { x: 2, y: 6, position: null, href: "//outside.example" },
-      { x: 3, y: null, position: 1, href: "javascript:alert(1)" },
-      { x: 4, y: 9, position: 0, href: "/\\outside.example" },
-      { x: 5, y: 12, position: 5, href: "/bad\nlink" },
-      { x: 6, y: 15, position: 1.5 },
-    ] }],
-  }))[0];
-  assertEquals(withClass(figure, "team-chart__point--points").length, 5);
-  assertEquals(withClass(figure, "team-chart__point--position").length, 2);
-  assertEquals(withClass(figure, "team-chart__line--position").length, 0,
-    "rank observations separated by a missing rank do not imply a continuous line");
-  assertEquals(withClass(figure, "team-chart__line--points").length, 2);
-  assertEquals(withClass(figure, "team-chart__link").length, 2,
-    "only the two metric markers for the first match have safe links");
-  assertEquals(withClass(figure, "team-chart__point--points")[0].attrs.title,
-    "Team: 1, Pontos: 3,5, Posição: 4");
-  assertEquals(withClass(figure, "team-chart__point--points")[1].attrs.title, "Team: 2, Pontos: 6");
-  assertEquals(withClass(figure, "team-chart__point--position")[1].attrs.title, "Team: 3, Posição: 1");
-  assertEquals(withClass(figure, "team-chart__axis-value--position").map((tick) => tick.children[0]), ["1", "2", "3", "4"]);
+Deno.test("campaign points deductions remain visible below zero", () => {
+  const chart = render(combinedInput({ kind: "line", series: [{
+    label: "Team", points: [{ x: 1, y: 3, position: 1 }, { x: 2, y: -2, position: 2 }],
+  }] }))[0];
+  const [positive, negative] = withClass(chart, "team-chart__bar");
+  assertEquals(negative.attrs.y, positive.attrs.y + positive.attrs.height);
+  assert(negative.attrs.height > 0);
 });
 
-Deno.test("combined campaign keeps one observation visible without inventing history or ranks", () => {
+Deno.test("campaign comparison aligns paired bars around each shared match", () => {
+  const figure = render(combinedInput({ kind: "line", groupSize: 2, series: [
+    { label: "A", points: [{ x: 1, y: 3, position: 2, result: "w" }] },
+    { label: "B", points: [{ x: 1, y: 1, position: 1, result: "d" }] },
+  ] }))[0];
+  const bars = withClass(figure, "team-chart__bar");
+  const ranks = withClass(figure, "team-chart__point--position");
+  assertEquals(bars.map((bar) => bar.attrs.width), [530 * .38, 530 * .38]);
+  assert(Math.abs((bars[1].attrs.x - bars[0].attrs.x - bars[0].attrs.width) - 530 * .04) < 1e-9);
+  assertEquals(ranks.map((rank) => rank.attrs.cx), [275, 275]);
+  assertEquals(ranks.map((rank) => rank.attrs.cy), [220, 80]);
+  const groups = withClass(figure, "team-chart__svg")[0].children.filter((node: any) => node.tag === "g");
+  assertEquals(groups.map((group: any) => group.attrs.class), [
+    "team-chart__series team-chart__series--1", "team-chart__series team-chart__series--2",
+    "team-chart__positions team-chart__series--1", "team-chart__positions team-chart__series--2",
+  ]);
+  assertEquals(groups.map((group: any) => group.attrs["aria-label"]), ["A", "B", "A", "B"]);
+});
+
+Deno.test("a comparison without primary history retains its identity", () => {
+  const figure = render(combinedInput({ kind: "line", groupSize: 2, series: [{
+    role: "comparison", label: "B", points: [
+      { x: 1, y: 3, position: 2, href: "/jogo/1" },
+      { x: 2, y: 4, position: 1 },
+    ],
+  }] }))[0];
+  const positions = withClass(figure, "team-chart__positions")[0];
+  assertStringIncludes(positions.attrs.class, "team-chart__series--2");
+  assertEquals(positions.attrs["aria-label"], "B");
+  assertEquals(withClass(positions, "team-chart__line--position").length, 1);
+  assertEquals(withClass(positions, "team-chart__link")[0].attrs["aria-label"], "B: 1, — — × — —, Pontos: 3, Posição: 2");
+  assertEquals(withClass(figure, "team-chart__legend--2")[0].children, ["B"]);
+});
+
+Deno.test("campaign preserves missing dimensions, safe links, and single observations", () => {
   const chart = { kind: "line", groupSize: 1, series: [{ label: "Team", points: [
-    { x: 1, y: 3, position: 1, label: "2026-01-01" },
+    { x: 1, y: 3, position: 1, href: "/jogo/1" },
+    { x: 2, y: 6, position: null, href: "//outside.example" },
+    { x: 3, y: null, position: 1, href: "javascript:alert(1)" },
+    { x: 4, y: 9, position: 2, href: "/bad\nlink" },
   ] }] };
   const figure = render(combinedInput(chart))[0];
-  assertEquals(withClass(figure, "team-chart__line").length, 0);
-  assertEquals(withClass(figure, "team-chart__axis-value").slice(0, 5).map(tick => tick.children[0]), ["4", "3", "2", "1", "0"], "short campaigns use readable whole-point ticks");
-  assertEquals(withClass(figure, "team-chart__point").length, 2);
-  assertEquals(withClass(figure, "team-chart__point--position")[0].attrs.cy, 34);
-  assertEquals(withClass(figure, "team-chart__axis-value--position").map((tick) => tick.children[0]), ["1"]);
-  assertEquals(withClass(figure, "team-chart__axis-value")
-    .filter((tick) => tick.attrs.y === 310).map((tick) => tick.children[0]), ["2026-01-01", "2026-01-01"]);
+  assertEquals(withClass(figure, "team-chart__bar").length, 3);
+  assertEquals(withClass(figure, "team-chart__point--position").length, 2);
+  assertEquals(withClass(figure, "team-chart__line--position").length, 0);
+  assertEquals(withClass(figure, "team-chart__link").map((link) => link.attrs.tabindex), [-1, 0]);
+  const single = render(combinedInput({ ...chart, series: [{ label: "Team", points: [chart.series[0].points[0]] }] }))[0];
+  assertEquals(withClass(single, "team-chart__bar").length, 1);
+  assertEquals(withClass(single, "team-chart__point--position")[0].attrs.cy, 150);
+  assertEquals(withClass(single, "team-chart__line--position").length, 0);
   for (const points of [[], [{ x: 1, y: null, position: 0 }], [{ x: null, y: 3, position: 1 }]]) {
     const empty = render(combinedInput({ ...chart, series: [{ label: "Team", points }] }));
     assertEquals((empty[0] as any).attrs.class, "team-chart team-chart--empty");
-    assertEquals(empty[0].children[1].children, ["Sem histórico"]);
   }
-  const missingRank = render(combinedInput({ ...chart, series: [{ label: "Team", points: [{ x: 1, y: 3 }] }] }))[0];
-  assertEquals(withClass(missingRank, "team-chart__point--position").length, 0);
+});
+
+
+Deno.test("campaign samples share a localized tooltip for each observation", async () => {
+  const chart = { id: "group:team", kind: "line", groupSize: 4, series: [
+    { label: "Home <team>", points: [{ x: 1, y: 3.5, position: 2, label: "2026-01-01", href: "/jogo/1", game: { home: "Home <team>", away: "Away", home_score: 0, away_score: 1 } }] },
+    { label: "Away", role: "comparison", points: [{ x: 1, y: null, position: 1, href: "//unsafe", game: { home: "Home", away: "Away", home_score: 0, away_score: 1 } }, { x: 2, y: 0, position: null, game: { home: null, away: "Away", home_score: -1, away_score: 1.5 } }] },
+  ] };
+  const value = combinedInput(chart);
+  const figure = render(value)[0];
+  const samples = withClass(figure, "team-chart__sample");
+  const tips = withClass(figure, "team-chart__tooltip");
+  assertEquals(tips.length, 3);
+  assertEquals(withClass(figure, "team-chart__sample--0").length, 2);
+  assertEquals(withClass(figure, "team-chart__tooltip--0").length, 1);
+  assertEquals(tips[0].children.map((p: any) => p.children[0]), ["Home <team>", "Home <team> 0 × 1 Away", "Pontos: 3,5, Posição: 2"]);
+  assertEquals(tips[1].children.map((p: any) => p.children[0]), ["Away", "Home 0 × 1 Away", "Pontos: —, Posição: 1"]);
+  assertEquals(tips[2].children.map((p: any) => p.children[0]), ["Away", "— — × — Away", "Pontos: 0, Posição: —"]);
+  assertEquals(withClass(figure, "team-chart__sample--1")[0].tag, "g");
+  assertEquals(withClass(withClass(figure, "team-chart__sample--1")[0], "team-chart__hit")[0].attrs.tabindex, 0);
+  assertEquals(withClass(withClass(figure, "team-chart__sample--2")[0], "team-chart__hit")[0].attrs.tabindex, 0);
+  assertEquals(withClass(figure, "team-chart__sample--0")[0].attrs["aria-label"], "Home <team>: 2026-01-01, Home <team> 0 × 1 Away, Pontos: 3,5, Posição: 2");
+  assert(samples.every((s) => !s.attrs.title && !walk(s).some((n) => n.tag === "title")));
+  assertEquals(withClass(figure, "team-chart__svg")[0].children.some((n: any) => n.tag === "title"), false);
+  const other = render(combinedInput({ ...chart, id: "other:team" }))[0];
+  assertEquals(withClass(other, "team-chart__tooltip--0").length, 1);
+  const source = await Deno.readTextFile(new URL("../shell/renderers/team-chart.js", import.meta.url));
+  assertEquals((await evaluateRole(source, "renderer"))(value), [figure]);
 });
 
 Deno.test("legacy position mode tick labels follow the inverted geometry", () => {

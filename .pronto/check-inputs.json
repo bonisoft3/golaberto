@@ -1114,6 +1114,13 @@
       "server": true,
       "writers": [
         {
+          "by": "equipe-campeonato",
+          "kind": "screen",
+          "ops": [
+            "reduce"
+          ]
+        },
+        {
           "by": "editar-competicao",
           "kind": "screen",
           "ops": [
@@ -1758,6 +1765,13 @@
       "level": "replicated",
       "server": true,
       "writers": [
+        {
+          "by": "equipe-campeonato",
+          "kind": "screen",
+          "ops": [
+            "reduce"
+          ]
+        },
         {
           "by": "editar-competicao",
           "kind": "screen",
@@ -3646,6 +3660,24 @@
           "pk": false,
           "required": false,
           "ref": "app_user"
+        },
+        {
+          "name": "additional_on",
+          "ordinal": 16,
+          "retired": false,
+          "type": "int32",
+          "pk": false,
+          "required": false,
+          "cel": "this >= 0 && this <= 130"
+        },
+        {
+          "name": "additional_off",
+          "ordinal": 17,
+          "retired": false,
+          "type": "int32",
+          "pk": false,
+          "required": false,
+          "cel": "this >= 0 && this <= 130"
         }
       ],
       "durability": "server",
@@ -3660,8 +3692,8 @@
         }
       ],
       "invariant": {
-        "cel": "this.bench == false || (this.on_minute == 0 && has(this.off_minute) == false)",
-        "check": "bench = false OR (on_minute = 0 AND (off_minute IS NOT NULL) = false)"
+        "cel": "(this.bench == false || (this.on_minute == 0 && has(this.off_minute) == false)) && has(this.additional_on) == has(this.additional_off) && (has(this.additional_on) == false || (this.bench == false && has(this.off_minute) && this.on_minute < this.off_minute && this.off_minute < this.additional_on && this.additional_on < this.additional_off))",
+        "check": "(bench = false OR (on_minute = 0 AND (off_minute IS NOT NULL) = false)) AND (additional_on IS NOT NULL) = (additional_off IS NOT NULL) AND ((additional_on IS NOT NULL) = false OR (bench = false AND off_minute IS NOT NULL AND on_minute < off_minute AND off_minute < additional_on AND additional_on < additional_off))"
       },
       "level": "replicated",
       "seed": [],
@@ -3681,7 +3713,9 @@
         "checks": {
           "side": "side IN ('home', 'away')",
           "on_minute": "on_minute >= 0 AND on_minute <= 130",
-          "off_minute": "off_minute >= 0 AND off_minute <= 130"
+          "off_minute": "off_minute >= 0 AND off_minute <= 130",
+          "additional_on": "additional_on >= 0 AND additional_on <= 130",
+          "additional_off": "additional_off >= 0 AND additional_off <= 130"
         },
         "enums": {
           "side": [
@@ -3695,6 +3729,14 @@
             "intMax": 130
           },
           "off_minute": {
+            "intMin": 0,
+            "intMax": 130
+          },
+          "additional_on": {
+            "intMin": 0,
+            "intMax": 130
+          },
+          "additional_off": {
             "intMin": 0,
             "intMax": 130
           }
@@ -3894,6 +3936,13 @@
       "level": "compensable",
       "server": true,
       "writers": [
+        {
+          "by": "equipe-campeonato",
+          "kind": "screen",
+          "ops": [
+            "reduce"
+          ]
+        },
         {
           "by": "standings",
           "kind": "computation",
@@ -4189,6 +4238,16 @@
           "pk": false,
           "required": true,
           "cel": "this in ['', 'impossible', 'reachable', 'undecided']"
+        },
+        {
+          "name": "outside_percent",
+          "ordinal": 11,
+          "retired": false,
+          "type": "double",
+          "pk": false,
+          "required": true,
+          "default": "0",
+          "cel": "this >= 0 && this <= 100"
         }
       ],
       "seed": [],
@@ -4217,7 +4276,8 @@
           "color": "color IN ('champion', 'promotion', 'qualify', 'playoff', 'relegation') OR color ~ '^#[0-9a-fA-F]{6}$'",
           "band": "band >= 0 AND band <= 4",
           "last": "last >= 1",
-          "reach": "reach IN ('', 'impossible', 'reachable', 'undecided')"
+          "reach": "reach IN ('', 'impossible', 'reachable', 'undecided')",
+          "outside_percent": "outside_percent >= 0 AND outside_percent <= 100"
         },
         "enums": {
           "reach": [
@@ -4240,6 +4300,10 @@
           },
           "last": {
             "intMin": 1
+          },
+          "outside_percent": {
+            "intMin": 0,
+            "intMax": 100
           }
         }
       },
@@ -7652,6 +7716,15 @@
           "pk": false,
           "required": true,
           "cel": "this in ['imported', 'computed']"
+        },
+        {
+          "name": "impossible",
+          "ordinal": 9,
+          "retired": false,
+          "type": "bool",
+          "pk": false,
+          "required": true,
+          "default": "false"
         }
       ],
       "seed": [],
@@ -8173,6 +8246,15 @@
           "pk": false,
           "required": false,
           "default": "''"
+        },
+        {
+          "name": "context_json",
+          "ordinal": 10,
+          "retired": false,
+          "type": "string",
+          "pk": false,
+          "required": true,
+          "default": "'{}'"
         }
       ],
       "seed": [],
@@ -9917,6 +9999,22 @@
           "type": "double",
           "pk": false,
           "required": true
+        },
+        {
+          "name": "additional_on",
+          "ordinal": 16,
+          "retired": false,
+          "type": "int32",
+          "pk": false,
+          "required": false
+        },
+        {
+          "name": "additional_off",
+          "ordinal": 17,
+          "retired": false,
+          "type": "int32",
+          "pk": false,
+          "required": false
         }
       ],
       "seed": [],
@@ -10756,6 +10854,188 @@
       "uniques": [],
       "validations": {}
     },
+    "OddsHistoryInput": {
+      "name": "OddsHistoryInput",
+      "ir": "OddsHistoryInput",
+      "id": "0x93286ce3da43cca3",
+      "table": "odds_history_input",
+      "access": {
+        "scope": "internal"
+      },
+      "durability": "server",
+      "fields": [
+        {
+          "name": "id",
+          "ordinal": 1,
+          "retired": false,
+          "type": "string",
+          "pk": true,
+          "required": true
+        },
+        {
+          "name": "group_id",
+          "ordinal": 2,
+          "retired": false,
+          "type": "uuid",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "day",
+          "ordinal": 3,
+          "retired": false,
+          "type": "date",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "revision",
+          "ordinal": 4,
+          "retired": false,
+          "type": "int64",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "captured_at",
+          "ordinal": 5,
+          "retired": false,
+          "type": "timestamp",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "payload",
+          "ordinal": 6,
+          "retired": false,
+          "type": "string",
+          "pk": false,
+          "required": true
+        }
+      ],
+      "seed": [],
+      "level": "replicated",
+      "read": "eager",
+      "server": true,
+      "writers": [],
+      "cel": {
+        "checks": {},
+        "enums": {},
+        "bounds": {}
+      },
+      "uniques": [],
+      "validations": {}
+    },
+    "OddsHistoryResult": {
+      "name": "OddsHistoryResult",
+      "ir": "OddsHistoryResult",
+      "id": "0x9894172708eb710a",
+      "table": "odds_history_result",
+      "access": {
+        "scope": "internal"
+      },
+      "durability": "live",
+      "fields": [
+        {
+          "name": "id",
+          "ordinal": 1,
+          "retired": false,
+          "type": "string",
+          "pk": true,
+          "required": true
+        },
+        {
+          "name": "group_id",
+          "ordinal": 2,
+          "retired": false,
+          "type": "uuid",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "team_id",
+          "ordinal": 3,
+          "retired": false,
+          "type": "uuid",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "recorded_on",
+          "ordinal": 4,
+          "retired": false,
+          "type": "date",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "captured_at",
+          "ordinal": 5,
+          "retired": false,
+          "type": "timestamp",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "position",
+          "ordinal": 6,
+          "retired": false,
+          "type": "int32",
+          "pk": false,
+          "required": true,
+          "cel": "this >= 1"
+        },
+        {
+          "name": "percent",
+          "ordinal": 7,
+          "retired": false,
+          "type": "double",
+          "pk": false,
+          "required": true,
+          "cel": "this >= 0 && this <= 100"
+        },
+        {
+          "name": "impossible",
+          "ordinal": 8,
+          "retired": false,
+          "type": "bool",
+          "pk": false,
+          "required": true,
+          "default": "false"
+        }
+      ],
+      "seed": [],
+      "level": "compensable",
+      "read": "eager",
+      "server": true,
+      "writers": [
+        {
+          "by": "odds-history",
+          "kind": "computation",
+          "ops": [
+            "upsert"
+          ]
+        }
+      ],
+      "cel": {
+        "checks": {
+          "position": "position >= 1",
+          "percent": "percent >= 0 AND percent <= 100"
+        },
+        "enums": {},
+        "bounds": {
+          "position": {
+            "intMin": 1
+          },
+          "percent": {
+            "intMin": 0,
+            "intMax": 100
+          }
+        }
+      },
+      "uniques": [],
+      "validations": {}
+    },
     "PhaseClone": {
       "name": "PhaseClone",
       "ir": "PhaseClone",
@@ -11384,6 +11664,22 @@
           "type": "string",
           "pk": false,
           "required": false
+        },
+        {
+          "name": "additional_on",
+          "ordinal": 55,
+          "retired": false,
+          "type": "int32",
+          "pk": false,
+          "required": false
+        },
+        {
+          "name": "additional_off",
+          "ordinal": 56,
+          "retired": false,
+          "type": "int32",
+          "pk": false,
+          "required": false
         }
       ],
       "seed": [],
@@ -11664,6 +11960,94 @@
         "cel": "this.target_player_id != this.source_player_id",
         "check": "target_player_id <> source_player_id"
       },
+      "cel": {
+        "checks": {},
+        "enums": {},
+        "bounds": {}
+      },
+      "uniques": [],
+      "validations": {}
+    },
+    "RatingPublication": {
+      "name": "RatingPublication",
+      "ir": "RatingPublication",
+      "id": "0xa55276ace7bf47c8",
+      "table": "rating_publication",
+      "access": {
+        "scope": "internal"
+      },
+      "durability": "live",
+      "fields": [
+        {
+          "name": "id",
+          "ordinal": 1,
+          "retired": false,
+          "type": "uuid",
+          "pk": true,
+          "required": true
+        },
+        {
+          "name": "revision",
+          "ordinal": 2,
+          "retired": false,
+          "type": "string",
+          "pk": false,
+          "required": true
+        }
+      ],
+      "seed": [],
+      "level": "compensable",
+      "read": "eager",
+      "server": true,
+      "writers": [
+        {
+          "by": "team-ratings",
+          "kind": "computation",
+          "ops": [
+            "upsert"
+          ]
+        }
+      ],
+      "cel": {
+        "checks": {},
+        "enums": {},
+        "bounds": {}
+      },
+      "uniques": [],
+      "validations": {}
+    },
+    "RatingRequest": {
+      "name": "RatingRequest",
+      "ir": "RatingRequest",
+      "id": "0xe8d917a5ab59495b",
+      "table": "rating_request",
+      "access": {
+        "scope": "internal"
+      },
+      "durability": "server",
+      "fields": [
+        {
+          "name": "id",
+          "ordinal": 1,
+          "retired": false,
+          "type": "uuid",
+          "pk": true,
+          "required": true
+        },
+        {
+          "name": "revision",
+          "ordinal": 2,
+          "retired": false,
+          "type": "string",
+          "pk": false,
+          "required": true
+        }
+      ],
+      "seed": [],
+      "level": "replicated",
+      "read": "eager",
+      "server": true,
+      "writers": [],
       "cel": {
         "checks": {},
         "enums": {},
@@ -13919,6 +14303,9 @@
       "files": [
         "duckstream/team_ratings.sql",
         "duckstream/player_ratings.sql",
+        "duckstream/odds_history.sql",
+        "duckstream/odds_history/result_requests.sql",
+        "duckstream/team_ratings/result_publication.sql",
         "duckstream/chances.sql",
         "duckstream/cards.sql",
         "duckstream/player_stats.sql",
@@ -13960,6 +14347,15 @@
         "services/database/sql/059_sofascore_requests.sql"
       ],
       "note": "The request machine's commit stores, parses and applies an answer, or records a failure, through SQL the machine calls"
+    },
+    "team-campaign-tooltip": {
+      "ir": "team-campaign-tooltip",
+      "kind": "host-dom",
+      "files": [
+        "shell/hatches/team-campaign-tooltip.js"
+      ],
+      "note": "Pointer-following tooltip placement and dismissal use DOM geometry; match data and tooltip content stay in the declared read and pure renderer.",
+      "src": "shell/hatches/team-campaign-tooltip.js"
     },
     "team-match-preview": {
       "ir": "team-match-preview",
@@ -14189,6 +14585,10 @@
       "src": "services/database/sql/066_user_directory_read.sql"
     },
     {
+      "name": "067_zone_chance_outside.sql",
+      "src": "services/database/sql/067_zone_chance_outside.sql"
+    },
+    {
       "name": "900_seed.sql",
       "src": "services/database/sql/900_seed.sql"
     }
@@ -14204,7 +14604,6 @@
       "endowments": [
         "TextEncoder"
       ],
-      "onComplete": "capture_team_odds_history",
       "sinks": {
         "teams": {
           "entity": "TeamChance",
@@ -14289,6 +14688,37 @@
         }
       },
       "wasm": []
+    },
+    "odds-history": {
+      "name": "odds-history",
+      "ir": "odds-history",
+      "backend": "compute",
+      "risingwave": "duckstream/odds_history.risingwave.json",
+      "src": "computations/odds_history.js",
+      "steps": "duckstream/bounded-odds-history.ts",
+      "endowments": [
+        "TextEncoder"
+      ],
+      "onComplete": "complete_odds_history",
+      "sinks": {
+        "results": {
+          "entity": "OddsHistoryResult",
+          "write": "upsert",
+          "version": "latest",
+          "transaction": "odds-history"
+        }
+      },
+      "sources": {
+        "football": {
+          "entities": [
+            "OddsHistoryInput"
+          ],
+          "read": "snapshot"
+        }
+      },
+      "wasm": [
+        "computations/golaberto-odds.wasm"
+      ]
     },
     "player-ratings": {
       "name": "player-ratings",
@@ -14442,6 +14872,12 @@
         "TextEncoder"
       ],
       "sinks": {
+        "publication": {
+          "entity": "RatingPublication",
+          "write": "upsert",
+          "version": "latest",
+          "transaction": "team-ratings"
+        },
         "teams": {
           "entity": "TeamRating",
           "write": "replace",
@@ -14455,7 +14891,8 @@
             "Championship",
             "Phase",
             "Game",
-            "Team"
+            "Team",
+            "RatingRequest"
           ],
           "read": "snapshot"
         }
@@ -14463,6 +14900,7 @@
       "wasm": [
         "computations/golaberto-odds.wasm"
       ],
+      "onComplete": "refresh_odds_history",
       "queryTypes": {
         "teams": [
           {

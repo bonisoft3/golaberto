@@ -197,8 +197,9 @@ Deno.test("an inclusive final-position range totals its odds; a partial, reverse
   const selection = (from: string, to: string, locale = "en-GB") =>
     byClass(all(input(chart(), { from, to, locale })), "position-odds__selection");
   assertEquals(selection("", "").length, 0);
-  assertEquals(selection("2", "3", "pt-BR").map(text), ["Selected probability: 32,5%"]);
-  assertEquals(selection("1", "4").map(text), ["Selected probability: 100%"]);
+  assertEquals(selection("2", "3", "pt-BR").map(text), ["Selected probability: 32,50%"]);
+  assertEquals(selection("2", "2", "pt-BR")[0].children[1].attrs.title, "0,[03]1%");
+  assertEquals(selection("1", "4").map(text), ["Selected probability: 100.0%"]);
   for (const [from, to] of [["2", ""], ["3", "2"], ["1", "5"], ["0", "2"], ["1e2", "3"]]) {
     const invalid = selection(from, to);
     assertEquals(invalid.map(node => node.attrs.class), ["position-odds__selection position-odds__selection--invalid"]);
@@ -228,4 +229,11 @@ Deno.test("renderer evaluates in the sandbox and keeps untrusted source text ine
       assertEquals(nodes.filter(node => node.localName === "rect" && node.getAttribute("fill") !== null).map(node => node.getAttribute("fill")), ["#aabbcc", "#112233", "#aabbcc"]);
     }
   }
+});
+
+Deno.test("current zone cells distinguish a sub-ULP outside chance from a clinch", () => {
+  const cell = (mode: string, outside: string) => render(["100", "en-US", mode, outside].join("\u001f"))[0] as any;
+  assertEquals(cell("compact-percent", "1e-40").attrs.title, "99.[39]9%");
+  assertEquals(text(cell("exact-number", "1e-40")), "99." + "9".repeat(40));
+  assertEquals(text(cell("compact-percent", "0")), "100.0%");
 });

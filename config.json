@@ -1,0 +1,44 @@
+{
+  "deployments": {
+    "dev": {
+      "effects": {
+        "acquire": {
+          "bridge": "sofascore",
+          "url": "${BRIDGE_SOFASCORE_URL:-http://sofascore:8080}"
+        }
+      },
+      "tier": "dev",
+      "target": "compose"
+    },
+    "docker": {
+      "effects": {
+        "acquire": {
+          "bridge": "sofascore",
+          "url": "${BRIDGE_SOFASCORE_URL:-http://sofascore:8080}"
+        }
+      },
+      "tier": "production",
+      "target": "docker"
+    },
+    "k8s": {
+      "effects": {
+        "acquire": {
+          "bridge": "sofascore",
+          "deployed": false
+        }
+      },
+      "tier": "production",
+      "target": "k8s"
+    },
+    "gcp": {
+      "effects": {
+        "acquire": {
+          "bridge": "sofascore",
+          "deployed": false
+        }
+      },
+      "tier": "production",
+      "target": "gcp"
+    }
+  }
+}

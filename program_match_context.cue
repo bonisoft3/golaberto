@@ -107,6 +107,8 @@ code: state: entities: {
 			{ordinal: 13, name: "off_rating", type: "double", required: false},
 			{ordinal: 14, name: "def_rating", type: "double", required: false},
 			{ordinal: 15, name: "contribution", type: "double"},
+			{ordinal: 16, name: "additional_on", type: "int32", required: false},
+			{ordinal: 17, name: "additional_off", type: "int32", required: false},
 		]
 	}
 	MatchLocation: {

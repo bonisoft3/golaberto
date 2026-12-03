@@ -32,6 +32,10 @@ _matchContextTopMarkup: """
 	  \((#MatchContextForm & {teamID: "{home_id}", team: "home_name"}).out)
 	  \((#MatchContextForm & {teamID: "{away_id}", team: "away_name"}).out)
 	 </div>
+	</section>
+	"""
+
+_matchContextLocationMarkup: """
 	 <section class="match-context-location" aria-labelledby="match-context-location-{id}">
 	  <h2 id="match-context-location-{id}" data-text="{msg.match_context_location}"></h2>
 	  <div data-live="match_location" data-filter="id=eq.{id}&limit=1" data-empty="{msg.match_context_location_none}">
@@ -39,7 +43,6 @@ _matchContextTopMarkup: """
 	   <template data-item data-when="map_embed_url=is.null"><div data-text="{home_latitude}\u001f{home_longitude}\u001f{away_latitude}\u001f{away_longitude}\u001f{home_name}\u001f{away_name}\u001f{distance_km}\u001f{msg.match_context_distance}\u001f{msg.match_context_map_open}\u001f{msg.match_context_location_none}" data-text-format="match-context-map"></div></template>
 	  </div>
 	 </section>
-	</section>
 	"""
 
 _matchContextHistoryMarkup: """
@@ -59,7 +62,7 @@ _matchContextHistoryMarkup: """
 		 <caption data-text="{\(L.side)_name}"></caption>
 		 <thead><tr><th scope="col" data-text="{msg.col_player}"></th><th scope="col" class="num"><abbr title="{msg.col_position_long}" data-text="{msg.col_pos}"></abbr></th><th scope="col" class="num" data-text="{msg.col_on}"></th><th scope="col" class="num" data-text="{msg.col_off}"></th><th scope="col" class="num"><abbr title="{msg.col_contribution_long}" data-text="{msg.col_contribution}"></abbr></th><th scope="col"><span class="visually-hidden" data-text="{msg.col_cards}"></span></th></tr></thead>
 		 <tbody data-live="match_lineup" data-filter="game_id=eq.{id}&side=eq.\(L.side)&limit=100" data-order="bench.asc,on_minute.asc,id.asc" data-empty="{msg.game_no_lineup}">
-		  <template data-item><tr data-yellow="{yellow}" data-red="{red}" data-bench="{bench}"><td><a data-route="jogador" data-param-slug="{player_slug}" data-text="{player_name}"></a></td><td class="num" data-text="{position}"></td><td class="num" data-text="{on_minute}"></td><td class="num" data-text="{off_minute}"></td><td class="num" data-text="{contribution}" data-text-format="number"></td><td class="cards"><i class="yellow" title="{msg.card_yellow}"></i><i class="red" title="{msg.card_red}"></i></td></tr></template>
+		  <template data-item><tr data-yellow="{yellow}" data-red="{red}" data-bench="{bench}"><td><a data-route="jogador" data-param-slug="{player_slug}" data-text="{player_name}"></a></td><td class="num" data-text="{position}"></td><td class="num" data-text="{on_minute}"></td><td class="num" data-text="{off_minute}\u001f{additional_on}\u001f{additional_off}" data-text-format="appearance-off"></td><td class="num" data-text="{contribution}" data-text-format="number"></td><td class="cards"><i class="yellow" title="{msg.card_yellow}"></i><i class="red" title="{msg.card_red}"></i></td></tr></template>
 		 </tbody>
 		</table>
 		"""

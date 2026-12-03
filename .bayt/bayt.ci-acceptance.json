@@ -58,7 +58,7 @@
     "preambleCopyContexts": [
       {
         "name": "bayt",
-        "image": "bonitao/bayt-runtime:1.5.4@sha256:5bda4d9d7a43bdeca9ccaa0597eaf542f1a14d7f55c84e8cd79cbf19a40cffdd"
+        "image": "bonitao/bayt-runtime:1.5.5@sha256:62216c5abe99583fccaf1976446ba6cb59619fea047b6109a72dc7195a8e62fe"
       },
       {
         "name": "alpine/socat:1.8.0.0@sha256:a6be4c0262b339c53ddad723cdd178a1a13271e1137c65e27f90a08c16de02b8"
@@ -494,12 +494,12 @@
         "./.bayt/compose.rclone-s3.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
+        "./.bayt/compose.auth.yaml",
         "./.bayt/compose.conduit.yaml",
         "./.bayt/compose.transform.yaml",
         "./.bayt/compose.compute.yaml",
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.airlock-upgrade.yaml",
-        "./.bayt/compose.auth.yaml",
         "./.bayt/compose.browser.yaml",
         "./.bayt/compose.build.yaml",
         "./.bayt/compose.clock.yaml",
@@ -552,12 +552,12 @@
         "./.bayt/compose.rclone-s3.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
+        "./.bayt/compose.auth.yaml",
         "./.bayt/compose.conduit.yaml",
         "./.bayt/compose.transform.yaml",
         "./.bayt/compose.compute.yaml",
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.airlock-upgrade.yaml",
-        "./.bayt/compose.auth.yaml",
         "./.bayt/compose.browser.yaml",
         "./.bayt/compose.build.yaml",
         "./.bayt/compose.clock.yaml",
@@ -594,6 +594,7 @@
     "rclone-s3_srcs",
     "database_srcs",
     "migrate_srcs",
+    "auth_srcs",
     "conduit_srcs",
     "transform_srcs",
     "compute_srcs",
@@ -611,6 +612,7 @@
     "rclone-s3_srcs",
     "database_srcs",
     "migrate_srcs",
+    "auth_srcs",
     "conduit_srcs",
     "transform_srcs",
     "compute_srcs",
@@ -628,6 +630,7 @@
     "rclone-s3_srcs",
     "database_srcs",
     "migrate_srcs",
+    "auth_srcs",
     "conduit_srcs",
     "transform_srcs",
     "compute_srcs",
@@ -647,12 +650,12 @@
     "./.bayt/compose.rclone-s3.yaml",
     "./.bayt/compose.database.yaml",
     "./.bayt/compose.migrate.yaml",
+    "./.bayt/compose.auth.yaml",
     "./.bayt/compose.conduit.yaml",
     "./.bayt/compose.transform.yaml",
     "./.bayt/compose.compute.yaml",
     "./.bayt/compose.airlock-mesh.yaml",
     "./.bayt/compose.airlock-upgrade.yaml",
-    "./.bayt/compose.auth.yaml",
     "./.bayt/compose.browser.yaml",
     "./.bayt/compose.build.yaml",
     "./.bayt/compose.clock.yaml",
@@ -676,6 +679,7 @@
       "outs": {
         "globs": [
           "tests/**",
+          ".pronto/cluster.json",
           "bayt.json",
           "shell/shell.json"
         ],
@@ -748,6 +752,7 @@
       "outs": {
         "globs": [
           "services/airlock/effects.json",
+          "config.json",
           "effects/acquire.js"
         ],
         "exclude": []
@@ -879,9 +884,11 @@
           "shell/handlers/position-odds-source.js",
           "shell/handlers/row-id.js",
           "shell/handlers/search-key.js",
+          "shell/handlers/team-chart-context.js",
           "shell/handlers/team-chart-fold.js",
           "shell/handlers/team-chart-seed.js",
           "shell/handlers/team-rating-series.js",
+          "shell/renderers/appearance-off.js",
           "shell/renderers/community-history.js",
           "shell/renderers/country-flag.js",
           "shell/renderers/geography-label.js",
@@ -911,6 +918,7 @@
           "shell/shared/match-context.css",
           "shell/shared/match-probability.css",
           "shell/shared/team.css",
+          "shell/hatches/team-campaign-tooltip.js",
           "shell/hatches/team-match-preview.js",
           "messages/pt-BR.json",
           "messages/es-AR.json",
@@ -1008,6 +1016,12 @@
           "journal/2026-11-09-vm-teams.png",
           "journal/2026-11-10-bounded-verification.html",
           "journal/2026-11-10-duckdb-vm-teams.png",
+          "journal/2026-11-24-history-campaign.png",
+          "journal/2026-11-24-history-desktop.png",
+          "journal/2026-11-24-history-match.png",
+          "journal/2026-11-24-history-touch.png",
+          "journal/2026-11-24-history.html",
+          "journal/2026-12-02-campaign-touch.png",
           "robots.txt",
           "sitemap.xml",
           "shell/favicon.ico",
@@ -1143,9 +1157,11 @@
           "shell/handlers/position-odds-source.js",
           "shell/handlers/row-id.js",
           "shell/handlers/search-key.js",
+          "shell/handlers/team-chart-context.js",
           "shell/handlers/team-chart-fold.js",
           "shell/handlers/team-chart-seed.js",
           "shell/handlers/team-rating-series.js",
+          "shell/renderers/appearance-off.js",
           "shell/renderers/community-history.js",
           "shell/renderers/country-flag.js",
           "shell/renderers/geography-label.js",
@@ -1175,6 +1191,7 @@
           "shell/shared/match-context.css",
           "shell/shared/match-probability.css",
           "shell/shared/team.css",
+          "shell/hatches/team-campaign-tooltip.js",
           "shell/hatches/team-match-preview.js",
           "messages/pt-BR.json",
           "messages/es-AR.json",
@@ -1268,6 +1285,7 @@
           "services/database/migrations/055_sofa_seats.sql",
           "services/database/migrations/062_player_directory_read.sql",
           "services/database/migrations/066_user_directory_read.sql",
+          "services/database/migrations/067_zone_chance_outside.sql",
           "services/database/migrations/900_seed.sql",
           "services/database/migrations/801_schedule_seed.sql"
         ],
@@ -1341,10 +1359,12 @@
           "services/database/pgroll/039_match_probability.json",
           "services/database/pgroll/049_match_rating_history_bound.json",
           "services/database/pgroll/041_native_media.json",
+          "services/database/pgroll/20261203_z2_odds_history.json",
           "services/database/pgroll/042_team_odds_progress.json",
           "services/database/pgroll/043_queued_odds_refresh.json",
           "services/database/pgroll/050_portable_projections.json",
           "services/database/pgroll/051_rating_indexes.json",
+          "services/database/pgroll/20261206_resumed_stints.json",
           "services/database/pgroll/20261109_1_sofascore_sync.json",
           "services/database/pgroll/20261109_2_sofascore_apply.json",
           "services/database/pgroll/20261109_3_fixture_availability.json",
@@ -1354,7 +1374,25 @@
           "services/database/pgroll/20261109_7_sofascore_event_day.json",
           "services/database/pgroll/20261109_9_sofascore_requests.json",
           "services/database/pgroll/20261111_sofascore_lock_order.json",
-          "services/database/pgroll/20261112_sofascore_event_schedule.json"
+          "services/database/pgroll/20261112_sofascore_event_schedule.json",
+          "services/database/pgroll/20261203_z1_sofascore_fixture_dedupe.json",
+          "services/database/pgroll/20261204_zone_chance_outside.json",
+          "services/database/pgroll/20261205_clinched_zone_history.json",
+          "services/database/pgroll/20261203_odds_history_result.json",
+          "services/database/pgroll/20261203_odds_history_input.json",
+          "services/database/pgroll/20261203_rating_request.json",
+          "services/database/pgroll/20261203_rating_publication.json"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "auth_srcs",
+      "project": "golaberto",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "config.json"
         ],
         "exclude": []
       }
@@ -1382,6 +1420,7 @@
           "docker/golaberto-team-directory.yaml",
           "docker/golaberto-matches-games.yaml",
           "docker/golaberto-recent-championships.yaml",
+          "docker/golaberto-odds-history-day.yaml",
           "docker/golaberto-sofascore-admission.yaml"
         ],
         "exclude": []
@@ -1399,6 +1438,7 @@
           "computations/chances.js",
           "computations/cards.js",
           "computations/player_stats.js",
+          "computations/odds_history.js",
           "computations/golaberto-odds.wasm",
           "duckstream/standings.risingwave.json",
           "duckstream/team_ratings.risingwave.json",
@@ -1406,12 +1446,14 @@
           "duckstream/chances.risingwave.json",
           "duckstream/cards.risingwave.json",
           "duckstream/player_stats.risingwave.json",
+          "duckstream/odds_history.risingwave.json",
           "duckstream/bounded-standings.ts.bundle.js",
           "duckstream/bounded-team-ratings.ts.bundle.js",
           "duckstream/bounded-player-ratings.ts.bundle.js",
           "duckstream/bounded-chances.ts.bundle.js",
           "duckstream/bounded-cards.ts.bundle.js",
-          "duckstream/bounded-player-stats.ts.bundle.js"
+          "duckstream/bounded-player-stats.ts.bundle.js",
+          "duckstream/bounded-odds-history.ts.bundle.js"
         ],
         "exclude": []
       }
@@ -1422,7 +1464,7 @@
       "dir": ".",
       "outs": {
         "globs": [
-          "services/airlock/dapr/acquire.yaml"
+          "config.json"
         ],
         "exclude": []
       }

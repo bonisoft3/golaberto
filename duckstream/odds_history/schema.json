@@ -1,0 +1,102 @@
+{
+  "inputs": [
+    {
+      "name": "source_odds_history_input",
+      "case_sensitive": false,
+      "fields": [
+        {
+          "name": "id",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "precision": -1,
+            "type": "VARCHAR"
+          },
+          "unused": false
+        },
+        {
+          "name": "day",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "precision": -1,
+            "type": "VARCHAR"
+          },
+          "unused": false
+        },
+        {
+          "name": "captured_at",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "precision": -1,
+            "type": "VARCHAR"
+          },
+          "unused": false
+        },
+        {
+          "name": "payload",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "precision": -1,
+            "type": "VARCHAR"
+          },
+          "unused": false
+        }
+      ],
+      "materialized": false,
+      "foreign_keys": []
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result_requests",
+      "case_sensitive": false,
+      "fields": [
+        {
+          "name": "id",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "precision": -1,
+            "type": "VARCHAR"
+          },
+          "unused": false
+        },
+        {
+          "name": "day",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "precision": -1,
+            "type": "VARCHAR"
+          },
+          "unused": false
+        },
+        {
+          "name": "captured_at",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "precision": -1,
+            "type": "VARCHAR"
+          },
+          "unused": false
+        },
+        {
+          "name": "payload",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "precision": -1,
+            "type": "VARCHAR"
+          },
+          "unused": false
+        }
+      ],
+      "materialized": true,
+      "foreign_keys": []
+    }
+  ]
+}

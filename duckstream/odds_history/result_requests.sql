@@ -1,0 +1,1 @@
+SELECT CAST(result."id" AS VARCHAR) AS "id", CAST(result."day" AS VARCHAR) AS "day", CAST(result."captured_at" AS VARCHAR) AS "captured_at", CAST(result."payload" AS VARCHAR) AS "payload" FROM (SELECT id,day,captured_at,payload FROM source_odds_history_input) result;

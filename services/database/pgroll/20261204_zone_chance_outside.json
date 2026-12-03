@@ -1,0 +1,10 @@
+{
+  "operations": [
+    {
+      "sql": {
+        "up": "SET LOCAL lock_timeout = '5s';\nSET LOCAL statement_timeout = '60s';\n\nALTER TABLE public.zone_chance ADD COLUMN IF NOT EXISTS outside_percent double precision NOT NULL DEFAULT 0;\n\nDO $$ BEGIN\n  IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='public.zone_chance'::regclass AND conname='zone_chance_outside_percent_check') THEN\n    ALTER TABLE public.zone_chance ADD CONSTRAINT zone_chance_outside_percent_check\n      CHECK (outside_percent BETWEEN 0 AND 100) NOT VALID;\n  END IF;\n  ALTER TABLE public.zone_chance VALIDATE CONSTRAINT zone_chance_outside_percent_check;\nEND $$;\n\nNOTIFY pgrst,'reload schema';\n",
+        "onComplete": true
+      }
+    }
+  ]
+}

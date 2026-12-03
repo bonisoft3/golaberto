@@ -167,6 +167,8 @@ code: state: entities: {
 			{ordinal: 52, name: "goals_per90", type: "double", required: false},
 			{ordinal: 53, name: "home_logo_key", type: "string", required: false},
 			{ordinal: 54, name: "away_logo_key", type: "string", required: false},
+			{ordinal: 55, name: "additional_on", type: "int32", required: false},
+			{ordinal: 56, name: "additional_off", type: "int32", required: false},
 		]
 	}
 	ChampionshipAttendance: {

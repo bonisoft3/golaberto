@@ -440,6 +440,7 @@ export default function render(value) {
   if (payload.rating_status !== "available") {
     throw new Error("Unknown match rating status");
   }
+  const played = payload.played === true;
   const powers = { home: payload.home_power, away: payload.away_power };
   means(powers);
   const labels = {
@@ -479,8 +480,12 @@ export default function render(value) {
     );
     return [element("div", { class: "match-probability" }, children)];
   }
-  const minute = integer(minuteRaw, 0, 130);
-  const addedTime = integer(addedRaw, 0, 40);
+  const recordedGoals = events(payload.goals, "goal", 100);
+  const recordedCards = events(payload.red_cards, "red card", 100);
+  const minute = played ? 0 : integer(minuteRaw, 0, 130);
+  const addedTime = played
+    ? Math.max(5, ...[...recordedGoals, ...recordedCards].map((event) => event.minute - 90))
+    : integer(addedRaw, 0, 40);
   if (
     [minute, addedTime].some((item) => item === null) ||
     minute > 90 + addedTime
@@ -492,7 +497,7 @@ export default function render(value) {
     );
     return [element("div", { class: "match-probability" }, children)];
   }
-  const additions = hypothetical(hypotheticalRaw);
+  const additions = played ? [] : hypothetical(hypotheticalRaw);
   // An event after the final whistle would never count; the reader is told
   // rather than shown a timeline that silently ignores it.
   if (additions.some((event) => event.minute > 90 + addedTime)) {
@@ -503,10 +508,10 @@ export default function render(value) {
     );
     return [element("div", { class: "match-probability" }, children)];
   }
-  const goals = events(payload.goals, "goal", 100).concat(
+  const goals = recordedGoals.concat(
     additions.filter((event) => event.kind === "goal"),
   );
-  const redCards = events(payload.red_cards, "red card", 100).concat(
+  const redCards = recordedCards.concat(
     additions.filter((event) => event.kind === "red_card"),
   );
   const options = { minute, addedTime, goals, redCards };

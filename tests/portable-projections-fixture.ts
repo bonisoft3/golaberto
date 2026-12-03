@@ -10,7 +10,7 @@ export const schema = {
   game: 'id text primary key, phase_id text, round int, day date, kickoff timestamptz, played boolean, home_id text, away_id text, home_score int, away_score int, home_aet int, away_aet int, home_pen int, away_pen int, stadium_id text, referee_id text, attendance int, sync_status text',
   stadium: 'id text primary key, name text', referee: 'id text primary key, name text',
   player: 'id text primary key, name text, position text',
-  player_game: 'id text primary key, game_id text, player_id text, side text, on_minute int, off_minute int, yellow bool, red bool, bench bool',
+  player_game: 'id text primary key, game_id text, player_id text, side text, on_minute int, off_minute int, yellow bool, red bool, bench bool, additional_on int, additional_off int',
   goal: 'id text primary key, game_id text, player_id text, side text, penalty bool, own_goal bool',
   standing: 'id text primary key, group_id text, team_id text, team_name text, position int, points int, played int, wins int, draws int, losses int, goals_for int, goals_against int, goal_diff int, form1 text, form2 text, form3 text, form4 text, form5 text, zone text',
   game_card: 'id text primary key, phase_id text, championship_id text, round int, day date, kickoff timestamptz, played bool, home_id text, away_id text, home_name text, away_name text, home_score int, away_score int, home_aet int, away_aet int, home_pen int, away_pen int, championship_name text, phase_name text, stadium_id text, stadium_name text, referee_id text, referee_name text, attendance int',

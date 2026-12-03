@@ -2,6 +2,7 @@ package golaberto
 
 build: project: targets: integrate: {
 	srcs: defaultGlobs: {
+		"visual-fixture-cluster": glob: ".pronto/cluster.json"
 		"visual-fixture-ready": glob: "tests/visual-ready.ts"
 		"visual-fixture-db": glob:    "tests/db.ts"
 		"visual-fixture-config": glob: "tests/deno.json"

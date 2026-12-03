@@ -241,7 +241,7 @@ test("the sinks hold the estimate", async () => {
     const rank = teams.find((t) => t.team_id === r.team_id)!.rank;
     assertEquals(r.current, r.position === rank);
   }
-  // Rounded to cents, a row and a column each still make the whole.
+  // Each row and column represents one full distribution.
   for (let i = 0; i < 6; i++) {
     assertAlmostEquals(p[i].reduce((s, x) => s + x, 0), 100, 0.03);
     assertAlmostEquals(p.reduce((s, row) => s + row[i], 0), 100, 0.03);
@@ -393,19 +393,48 @@ function reached(pct: number[][], statuses: (string | undefined)[][]) {
   };
   const out = chances.finish(given, [answer]) as Out;
   const byTeam = (rows: Sink[]) => teams.map((team) => rows.filter((r) => r.team_id === team).map((r) => r.reach));
-  return { positions: byTeam(out.position_chance), zones: byTeam(out.zone_chance) };
+  return { positions: byTeam(out.position_chance), zones: byTeam(out.zone_chance), out };
 }
 
-test("a zero's reach is upstream's: an estimate under the cent or a witness is reachable, all proofs impossible, else undecided", async () => {
+test("small estimates keep their precision and only exact zeros carry reachability", async () => {
   const [R, I, U] = ["reachable", "impossible", "undecided"];
-  const { positions, zones } = reached(
-    [[99.999, 0.001, 0, 0], [0, 0, 60, 40], [0, 0, 40, 60], [0, 100, 0, 0]],
-    [[R, R, I, I], [U, I, R, R], [R, I, R, R], [I, R, I, I]],
+  const { positions, zones, out } = reached(
+    [[99.999, 0, 0.001, 0], [0, 0, 60, 40], [0, 0, 40, 60], [0, 100, 0, 0]],
+    [[R, I, R, I], [U, I, R, R], [R, I, R, R], [I, R, I, I]],
   );
-  assertEquals(positions, [["", R, I, I], [U, I, "", ""], [R, I, "", ""], [I, "", I, I]]);
+  assertEquals(positions, [["", I, "", I], [U, I, "", ""], [R, I, "", ""], [I, "", I, I]]);
   // A zone is out of reach only when each of its positions is; one proved
   // reachable makes it so.
-  assertEquals(zones, [["", I], [U, ""], [R, ""], ["", I]]);
+  assertEquals(zones, [["", ""], [U, ""], [R, ""], ["", I]]);
+  assertEquals(out.position_chance[2].percent, 0.001);
+  assertEquals(out.zone_chance[1].percent, 0.001);
+});
+
+test("clinched zones are exactly 100 while tiny or unresolved outside chances survive", async () => {
+  const [R, I, U] = ["reachable", "impossible", "undecided"];
+  const low = [93.7078901036586, 6.292109896338362, 0, 0];
+  const high = [93.59328692673795, 6.406713073288465, 0, 0];
+  const tiny = 1e-12;
+  const { out } = reached(
+    [low, high, [94, 6, tiny, 0], low],
+    [[R, R, I, I], [R, R, I, I], [R, R, R, I], [R, R, U, I]],
+  );
+  assertEquals(out.zone_chance.map((z) => z.percent), [
+    100, 0, 100, 0, 100 - tiny, tiny, low[0] + low[1], 0,
+  ]);
+  assertEquals(out.zone_chance.map((z) => z.outside_percent), Array(8).fill(0));
+});
+
+test("a positive tail below floating-point precision at 100 survives current zone publication", async () => {
+  const [R, I] = ["reachable", "impossible"];
+  const { out } = reached(
+    [[94, 6, 1e-40, 0], [94, 6, 0, 0], [0, 1e-40, 60, 40], [0, 0, 60, 40]],
+    [[R, R, R, I], [R, R, I, I], [I, R, R, R], [I, I, R, R]],
+  );
+  assertEquals(out.zone_chance.map((z) => [z.percent, z.outside_percent]), [
+    [100, 1e-40], [1e-40, 0], [100, 0], [0, 0],
+    [1e-40, 0], [100, 1e-40], [0, 0], [100, 0],
+  ]);
 });
 
 test("an answer without a cell's reachability fails the run", async () => {

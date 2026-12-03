@@ -1,3 +1,4 @@
+CREATE TABLE source_rating_request(id VARCHAR, revision VARCHAR);
 CREATE TABLE source_championship(id VARCHAR, category_id VARCHAR);
 CREATE TABLE source_phase(id VARCHAR, championship_id VARCHAR);
 CREATE TABLE source_game(
@@ -21,3 +22,5 @@ CREATE MATERIALIZED VIEW result_games AS
  x.moment,x."date"
  FROM archive x CROSS JOIN boundary b WHERE x.utc>=b.seven_years;
 CREATE MATERIALIZED VIEW result_teams AS SELECT id FROM source_team;
+
+CREATE MATERIALIZED VIEW result_publication AS SELECT id,revision FROM source_rating_request;

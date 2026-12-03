@@ -332,6 +332,24 @@
             "type": "BOOLEAN"
           },
           "unused": false
+        },
+        {
+          "name": "additional_on",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "type": "INTEGER"
+          },
+          "unused": false
+        },
+        {
+          "name": "additional_off",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "type": "INTEGER"
+          },
+          "unused": false
         }
       ],
       "materialized": false,
@@ -977,6 +995,24 @@
             "nullable": true,
             "precision": -1,
             "type": "VARCHAR"
+          },
+          "unused": false
+        },
+        {
+          "name": "additional_on",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "type": "INTEGER"
+          },
+          "unused": false
+        },
+        {
+          "name": "additional_off",
+          "case_sensitive": false,
+          "columntype": {
+            "nullable": true,
+            "type": "INTEGER"
           },
           "unused": false
         }

@@ -69,6 +69,22 @@ fn importance(counts: &[u32], n: usize, zones: &[Vec<usize>], samples: usize) ->
 }
 pub fn initial_scout(model: &Model, samples: usize, seed: i64) -> BTreeMap<i32, [Option<f64>; 2]> {
     let n = model.n;
+    if model.request.zones.is_empty() {
+        let mut result = BTreeMap::new();
+        for f in &model.fixtures {
+            let mut sides = [None; 2];
+            if f.home < n {
+                sides[0] = Some(0.);
+            }
+            if f.away < n {
+                sides[1] = Some(0.);
+            }
+            if sides != [None, None] {
+                result.insert(model.request.games[f.request_index].id, sides);
+            }
+        }
+        return result;
+    }
     let mut counts = vec![0u32; model.fixtures.len() * 2 * 100 * n];
     let mut c = model.base.clone();
     let mut scores = model.empty_scores();
@@ -149,11 +165,25 @@ pub fn calculate_logged(
         "rust_odds_start",
         json!({"teams":request.team_groups.len(),
         "games":request.games.len(),"workers":workers,"scout_samples":scout_samples,
-        "pool_samples":100000,"sort":request.phase.sort,
+        "general_pool_samples":100000,"sort":request.phase.sort,
         "rare_tail_profile":crate::rare_tail::profile(),
+        "family_fallback":crate::rare_tail::family_fallback_settings(),
+        "target_overflow_tree":crate::rare_tail::target_overflow_tree_settings(),
+        "deterministic_work_budget":crate::rare_tail::budget::deterministic(),
         "rare_tail_quality":crate::rare_tail::value("RUST_ODDS_RARE_TAIL_QUALITY"),
         "rare_tail_extension":crate::rare_tail::value("RUST_ODDS_RARE_TAIL_EXTENSION"),
         "rare_tail_confirm_more":crate::rare_tail::value("RUST_ODDS_RARE_TAIL_CONFIRM_MORE"),
+        "rare_tail_branches":crate::rare_tail::value("RUST_ODDS_RARE_TAIL_BRANCHES")=="1",
+        "rare_tail_tree":crate::rare_tail::tree_enabled(),
+        "rare_tail_tree_leaf_limit":64,"rare_tail_tree_guide_value_limit":4000000,
+        "rare_tail_tree_pilot_draws":25,"rare_tail_tree_final_draws":3000,
+        "rare_tail_tree_message_iterations":3,
+        "certified_target_limits":crate::search::enabled("RUST_ODDS_CERTIFIED_TARGET_LIMITS"),
+        "complete_parent_fallback":crate::search::enabled("RUST_ODDS_COMPLETE_PARENT_FALLBACK"),
+        "certified_branch_transfer":crate::search::enabled("RUST_ODDS_CERTIFIED_BRANCH_TRANSFER"),
+        "target_limit_nodes_per_cell":crate::target_limits::NODE_LIMIT,
+        "rare_tail_branch_budget_fraction":crate::rare_tail::value("RUST_ODDS_RARE_TAIL_BRANCH_BUDGET_FRACTION"),
+        "rare_tail_branch_bound_floor":crate::rare_tail::value("RUST_ODDS_RARE_TAIL_BRANCH_BOUND_FLOOR")=="1",
         "rare_tail_shared_guides":crate::rare_tail::value("RUST_ODDS_RARE_TAIL_SHARE")=="1",
         "shared_constraints":crate::rare_tail::value("RUST_ODDS_SHARED_CONSTRAINTS"),
         "shared_constraints_blockers":crate::rare_tail::value("RUST_ODDS_SHARED_CONSTRAINTS_BLOCKERS"),
@@ -183,15 +213,29 @@ pub fn calculate_logged(
     let phase = Instant::now();
     let game_importance = initial_scout(&model, scout_samples, seed);
     let scout_ms = phase.elapsed().as_secs_f64() * 1000.;
-    log.stage(
-        "scout",
-        phase,
-        json!({"samples":scout_samples,"stream_seed":derive(seed,"pipeline-scout")}),
-    );
+    if model.request.zones.is_empty() {
+        log.stage(
+            "scout",
+            phase,
+            json!({"samples":0,"requested_samples":scout_samples,"skipped_reason":"no_zones"}),
+        );
+    } else {
+        log.stage(
+            "scout",
+            phase,
+            json!({"samples":scout_samples,"stream_seed":derive(seed,"pipeline-scout")}),
+        );
+    }
     let phase = Instant::now();
-    let mut estimates = pool::production_logged(&model, seed, workers, Some(log));
+    let stratified = crate::outcome_stratification::estimate(&model, seed);
+    let mut estimates = if let Some((estimates, diagnostic)) = stratified {
+        log.stage("outcome_stratification.paths", phase, diagnostic);
+        estimates
+    } else {
+        pool::production_logged(&model, seed, workers, Some(log))
+    };
     let pool_ms = phase.elapsed().as_secs_f64() * 1000.;
-    log.stage("pool", phase, json!({"cells":cell_counts(&estimates)}));
+    log.stage("pool", phase, json!({"cells":cell_counts(&estimates), "design": estimates.first().map(|e|e.design.as_str()).unwrap_or("empty")}));
     let phase = Instant::now();
     let work = crate::search::run_logged(&model, seed, workers, &mut estimates, Some(log));
     for e in &mut estimates {

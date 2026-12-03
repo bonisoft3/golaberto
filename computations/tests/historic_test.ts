@@ -36,58 +36,72 @@ const game = (home: number, day: number, n: number) => ({
   advantage: 0.16,
 });
 
-Deno.test("historic checkpoints preserve WASM priors, expired teams and same-day catch-up fits", async () => {
+Deno.test("historic checkpoints fit once per played UTC day and preserve eligible priors", async () => {
   const games = [
     ...Array.from({ length: 10 }, (_, i) => game(i + 1, i, i)),
     ...Array.from(
       { length: 60 },
-      (_, i) => game(i % 8 + 1, 1460 + Math.floor(i / 3), i),
+      (_, i) => ({
+        ...game(i % 8 + 1, 1460 + Math.floor(i / 3), i),
+        timestamp: (1460 + Math.floor(i / 3)) * 86400 + (i % 3) * 3600,
+      }),
     ),
   ];
-  const expected = call("historic", { games, ratings, phases_to_eval: [] });
   const rows: HistoricalRating[] = [];
   let checkpoint = initialHistoric(ratings);
   let fits = 0;
-  for (const [ordinal, g] of games.entries()) {
+  let previous: Record<string, SpiRating | null> | undefined;
+  for (let ordinal = 12; ordinal < games.length; ordinal += 3) {
     const step = await advanceHistoric(checkpoint, {
       ordinal,
-      timestamp: g.timestamp,
+      timestamp: games[ordinal].timestamp,
       last: ordinal === games.length - 1,
     }, (window, priors) => {
+      assertEquals(window.throughOrdinal, ordinal);
+      assertEquals(
+        window.minimumTimestamp,
+        games[ordinal].timestamp - 4 * 365 * 86400,
+      );
+      if (previous) {
+        assertEquals(
+          priors,
+          ratings.map(({ id }) => {
+            const rating = previous![id];
+            return {
+              id,
+              offense: rating?.Offense ?? 0,
+              defense: rating?.Defense ?? 0,
+              team: rating?.Team ?? 0,
+            };
+          }),
+        );
+      }
       fits++;
-      return Promise.resolve(call("spi", {
+      previous = call("spi", {
         games: games.filter((g, i) =>
           i <= window.throughOrdinal && g.timestamp >= window.minimumTimestamp
         ),
         ratings: priors,
         phases_to_eval: [],
-      }));
+      });
+      return Promise.resolve(previous!);
     });
     assert(step.rows.length <= ratings.length);
     rows.push(...step.rows);
     checkpoint = JSON.parse(JSON.stringify(step.checkpoint));
   }
-  assertEquals(rows, expected);
-  assertEquals(fits, 24);
+  assertEquals(fits, 20);
   assert(checkpoint.complete);
   assert(checkpoint.ratings.some((r) => r.offense === 0 && r.defense === 0));
-  assert(
-    new Set(rows.map((r) => `${r.team_id}:${r.measure_date}`)).size <
-      rows.length,
+  assertEquals(
+    new Set(rows.map((r) => `${r.team_id}:${r.measure_date}`)).size,
+    rows.length,
   );
 });
 
-Deno.test("historic forces the final fit before four years and includes the exact window boundary", async () => {
+Deno.test("historic includes games at the exact four-year fit boundary", async () => {
   const games = [game(1, 0, 1), game(2, 1460, 2)];
-  let checkpoint = initialHistoric(ratings);
-  checkpoint = (await advanceHistoric(checkpoint, {
-    ordinal: 0,
-    timestamp: 0,
-    last: false,
-  }, () => {
-    throw new Error("premature fit");
-  })).checkpoint;
-  const result = await advanceHistoric(checkpoint, {
+  const result = await advanceHistoric(initialHistoric(ratings), {
     ordinal: 1,
     timestamp: games[1].timestamp,
     last: true,
@@ -158,20 +172,8 @@ Deno.test("an archive-sized team table produces one bounded checkpoint batch", a
     { length: teams.length / 2 },
     (_, i) => game(i * 2 + 1, 0, i),
   );
-  let checkpoint = initialHistoric(teams);
-  for (let ordinal = 0; ordinal < games.length - 1; ordinal++) {
-    const result = await advanceHistoric(checkpoint, {
-      ordinal,
-      timestamp: 0,
-      last: false,
-    }, () => {
-      throw new Error("premature fit");
-    });
-    assertEquals(result.rows.length, 0);
-    checkpoint = result.checkpoint;
-  }
   const result = await advanceHistoric(
-    checkpoint,
+    initialHistoric(teams),
     { ordinal: games.length - 1, timestamp: 0, last: true },
     (_window, priors) =>
       Promise.resolve(
@@ -187,39 +189,35 @@ Deno.test("an archive-sized team table produces one bounded checkpoint batch", a
   assert(new TextEncoder().encode(JSON.stringify(result)).length < 1024 * 1024);
 });
 
-Deno.test("historic continuation rejects skipped inputs and appends after completion", async () => {
-  const checkpoint = initialHistoric(ratings);
-  const unused = () => Promise.reject(new Error("unexpected fit"));
-  await assertRejects(
-    () =>
-      advanceHistoric(
-        checkpoint,
-        { ordinal: 1, timestamp: 0, last: false },
-        unused,
-      ),
-    Error,
-    "ordinal order",
-  );
-  const first = await advanceHistoric(checkpoint, {
-    ordinal: 0,
+Deno.test("historic continuation rejects same-day refits and appends after completion", async () => {
+  const saved = initialHistoric(ratings);
+  const first = await advanceHistoric(saved, {
+    ordinal: 7,
     timestamp: 1,
     last: false,
-  }, unused);
+  }, (_window, priors) =>
+    Promise.resolve(
+      Object.fromEntries(priors.map((r) => [r.id, null])),
+    ));
+  const unused = () => Promise.reject(new Error("unexpected fit"));
+  for (
+    const day of [
+      { ordinal: 7, timestamp: 86400, last: false },
+      { ordinal: 8, timestamp: 86399, last: false },
+      { ordinal: 8, timestamp: 0, last: false },
+    ]
+  ) {
+    await assertRejects(
+      () => advanceHistoric(first.checkpoint, day, unused),
+      Error,
+      "ordinal order",
+    );
+  }
   await assertRejects(
     () =>
-      advanceHistoric(first.checkpoint, {
-        ordinal: 1,
-        timestamp: 0,
-        last: false,
-      }, unused),
-    Error,
-    "ordinal order",
-  );
-  await assertRejects(
-    () =>
-      advanceHistoric({ ...checkpoint, complete: true }, {
-        ordinal: 0,
-        timestamp: 0,
+      advanceHistoric({ ...first.checkpoint, complete: true }, {
+        ordinal: 8,
+        timestamp: 86400,
         last: true,
       }, unused),
     Error,

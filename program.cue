@@ -610,8 +610,12 @@ code: pronto.#App & {
 				{ordinal: 13, name: "def_rating", type: "double", required: false},
 				{ordinal: 14, name: "created_by", type: "uuid", required: false, ref: "app_user"},
 				{ordinal: 15, name: "updated_by", type: "uuid", required: false, ref: "app_user"},
+				// A second interval in a match suspended and resumed another
+				// day (tools/archive/backfill-resumed-stints.sql).
+				{ordinal: 16, name: "additional_on", type: "int32", required: false, cel: "this >= 0 && this <= 130"},
+				{ordinal: 17, name: "additional_off", type: "int32", required: false, cel: "this >= 0 && this <= 130"},
 			]
-			invariant: {cel: "this.bench == false || (this.on_minute == 0 && has(this.off_minute) == false)"}
+			invariant: {cel: "(this.bench == false || (this.on_minute == 0 && has(this.off_minute) == false)) && has(this.additional_on) == has(this.additional_off) && (has(this.additional_on) == false || (this.bench == false && has(this.off_minute) && this.on_minute < this.off_minute && this.off_minute < this.additional_on && this.additional_on < this.additional_off))"}
 			indexes:   [{on: "player_id"}, {on: "game_id"}]
 		}
 		// A group's table, recounted by the standings stream from the games,
@@ -689,6 +693,8 @@ code: pronto.#App & {
 				// For a cell that shows 0, whether the zone can still be reached
 				// (ir decision-chances); empty for every other cell.
 				{ordinal: 10, name: "reach", type: "string", cel: "this in ['', 'impossible', 'reachable', 'undecided']"},
+				// At 100, the chance outside the zone that 100 - x cannot hold.
+				{ordinal: 11, name: "outside_percent", type: "double", default: "0", cel: "this >= 0 && this <= 100"},
 			]
 			indexes: [{on: "group_id"}]
 		}
@@ -1169,6 +1175,8 @@ code: pronto.#App & {
 				{ordinal: 6, name: "position", type: "int32", cel: "this >= 1"},
 				{ordinal: 7, name: "percent", type: "double", cel: "this >= 0 && this <= 100"},
 				{ordinal: 8, name: "source", type: "string", cel: "this in ['imported', 'computed']"},
+				// A computed 0 the estimator proved out of reach (ir decision-chances).
+				{ordinal: 9, name: "impossible", type: "bool", default: "false"},
 			]
 			indexes: [{on: "group_id"}, {on: "team_id"}]
 		}
@@ -1241,6 +1249,7 @@ code: pronto.#App & {
 				{ordinal: 7, name: "game_prefix", type: "string", default: "'/jogo/'"},
 				{ordinal: 8, name: "range_from", type: "string", default: "''", retired: true},
 				{ordinal: 9, name: "range_to", type: "string", default: "''", retired: true},
+				{ordinal: 10, name: "context_json", type: "string", default: "'{}'"},
 			]
 		}
 		ArchivePage: {
@@ -1315,7 +1324,7 @@ code: pronto.#App & {
 	// What production's database ran 005-010 with: its tables, the entities its
 	// migrations install as views over a dropped placeholder, and the SofaScore
 	// reducers' seats, which the actors step installs at initdb. A later entity
-	// arrives in a migration of its own, 20261108_<table>.
+	// arrives in a dated migration of its own.
 	state: baseline: {
 		entities: [
 			"DayTick", "AppUser", "Category", "Championship", "HomeChampionship", "Phase", "Group", "Zone", "Stadium", "Team",
@@ -1329,6 +1338,12 @@ code: pronto.#App & {
 			"UserPendingUpload", "SofaResourceSeat", "SofaProviderSeat",
 		]
 		after: "20261108"
+		arrived: {
+			OddsHistoryInput:   "20261203"
+			OddsHistoryResult:  "20261203"
+			RatingPublication:  "20261203"
+			RatingRequest:      "20261203"
+		}
 		// 20261113_sofa_request_job_keys, 20261113_sofa_request_once and
 		// 20261121_sofa_request_seeds carry the request since its release.
 		carried: {
@@ -1394,6 +1409,7 @@ code: pronto.#App & {
 		{name: "055_sofa_seats.sql", src: "services/database/sql/055_sofa_seats.sql"},
 		{name: "062_player_directory_read.sql", src: "services/database/sql/062_player_directory_read.sql"},
 		{name: "066_user_directory_read.sql", src: "services/database/sql/066_user_directory_read.sql"},
+		{name: "067_zone_chance_outside.sql", src: "services/database/sql/067_zone_chance_outside.sql"},
 		// Large archive fixtures are copied at build, never expanded through CUE.
 		{name: "900_seed.sql", src: "services/database/sql/900_seed.sql"},
 	]
@@ -1448,6 +1464,7 @@ code: pronto.#App & {
 		kind: "sql"
 		files: [
 			"duckstream/team_ratings.sql", "duckstream/player_ratings.sql",
+			"duckstream/odds_history.sql", "duckstream/odds_history/result_requests.sql", "duckstream/team_ratings/result_publication.sql",
 			"duckstream/chances.sql", "duckstream/cards.sql", "duckstream/player_stats.sql", "duckstream/standings.sql",
 			for name in ["groups", "members", "form", "zones"] {"duckstream/standings/result_\(name).sql"},
 			for name in ["game_card", "team_game"] {"duckstream/cards/result_\(name).sql"},
@@ -1467,7 +1484,7 @@ code: pronto.#App & {
 		risingwave: "duckstream/team_ratings.risingwave.json"
 		steps:      "duckstream/bounded-team-ratings.ts"
 		endowments: ["TextEncoder"]
-		sources: football: {entities: ["Championship", "Phase", "Game", "Team"], read: "snapshot"}
+		sources: football: {entities: ["Championship", "Phase", "Game", "Team", "RatingRequest"], read: "snapshot"}
 		sinks: {
 			teams: {entity: "TeamRating", write: "replace", version: "latest", transaction: "team-ratings"}
 		}
@@ -1509,7 +1526,6 @@ code: pronto.#App & {
 			positions: {entity: "PositionChance", write: "replace", version: "latest", transaction: "chances"}
 			games:     {entity: "GameImportance", write: "replace", version: "latest", transaction: "chances"}
 		}
-		onComplete: "capture_team_odds_history"
 		wasm:       ["computations/golaberto-odds.wasm"]
 	}
 	state: duckstreams: "game-cards": {
@@ -1577,7 +1593,7 @@ code: pronto.#App & {
 		"arquivo-campeonato":   {title: "Championship archive", keep: 0, strip: false, markup: _championshipArchiveMarkup, forms: [], states: ["loading", "populated", "gone", "populated-dark"], paths: {"read": {"states": ["loading", "populated"], "accepts": ["accept-games-results"]}, "empty": {"states": ["loading", "gone"], "accepts": ["accept-games-results"]}, "night": {"states": ["populated", "populated-dark"], "accepts": ["accept-dark"]}}, files: {renderers: ["shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/geography-label.js"], shared: ["shell/shared/chrome.css", "shell/shared/games.css", "shell/shared/team.css"]}}
 		"publico":              {title: "Attendance", keep: 0, strip: false, markup: _attendanceMarkup, forms: [], states: ["loading", "populated", "gone", "populated-dark"], paths: {"read": {"states": ["loading", "populated"], "accepts": ["accept-games-results"]}, "empty": {"states": ["loading", "gone"], "accepts": ["accept-games-results"]}, "night": {"states": ["populated", "populated-dark"], "accepts": ["accept-dark"]}}, files: {renderers: ["shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/geography-label.js"], shared: ["shell/shared/chrome.css", "shell/shared/games.css", "shell/shared/team.css"]}}
 		"campeonato-jogadores": {title: "Championship players", keep: 0, strip: false, markup: _championshipPlayersMarkup, forms: [], states: ["loading", "populated", "gone", "populated-dark"], paths: {"read": {"states": ["loading", "populated"], "accepts": ["accept-player-page", "accept-player-stats"]}, "missing": {"states": ["loading", "gone"], "accepts": ["accept-team-gone"]}, "night": {"states": ["populated", "populated-dark"], "accepts": ["accept-dark"]}}, files: {renderers: ["shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/geography-label.js", "shell/renderers/player-csv.js", "shell/renderers/player-rate-per90.js", "shell/renderers/player-position.js", "shell/renderers/player-event-label.js"], shared: ["shell/shared/chrome.css", "shell/shared/catalog.css", "shell/shared/games.css", "shell/shared/team.css"]}}
-		"jogador-campeonato":   {title: "Player season", keep: 0, strip: false, markup: _scopedPlayerMarkup, forms: [], states: ["loading", "populated", "gone", "populated-dark"], paths: {"read": {"states": ["loading", "populated"], "accepts": ["accept-player-page", "accept-player-stats"]}, "missing": {"states": ["loading", "gone"], "accepts": ["accept-team-gone"]}, "night": {"states": ["populated", "populated-dark"], "accepts": ["accept-dark"]}}, files: {renderers: ["shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/geography-label.js", "shell/renderers/player-csv.js", "shell/renderers/player-rate-per90.js", "shell/renderers/player-position.js", "shell/renderers/player-event-label.js"], shared: ["shell/shared/chrome.css", "shell/shared/catalog.css", "shell/shared/games.css", "shell/shared/team.css"]}}
+		"jogador-campeonato":   {title: "Player season", keep: 0, strip: false, markup: _scopedPlayerMarkup, forms: [], states: ["loading", "populated", "gone", "populated-dark"], paths: {"read": {"states": ["loading", "populated"], "accepts": ["accept-player-page", "accept-player-stats"]}, "missing": {"states": ["loading", "gone"], "accepts": ["accept-team-gone"]}, "night": {"states": ["populated", "populated-dark"], "accepts": ["accept-dark"]}}, files: {renderers: ["shell/renderers/appearance-off.js", "shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/geography-label.js", "shell/renderers/player-csv.js", "shell/renderers/player-rate-per90.js", "shell/renderers/player-position.js", "shell/renderers/player-event-label.js"], shared: ["shell/shared/chrome.css", "shell/shared/catalog.css", "shell/shared/games.css", "shell/shared/team.css"]}}
 		principal: {
 			title: "Principal"
 
@@ -1590,7 +1606,7 @@ code: pronto.#App & {
 				quiet:  {states: ["populated", "no-games", "populated"], accepts: ["accept-home-games"]}
 				night:  {states: ["populated", "populated-dark"], accepts: ["accept-dark"]}
 			}
-			files: renderers: ["shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/weekday.js", "shell/renderers/geography-label.js"]
+			files: renderers: ["shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/weekday.js", "shell/renderers/geography-label.js", "shell/renderers/position-odds.js"]
 			files: shared:    ["shell/shared/chrome.css", "shell/shared/games.css"]
 		}
 		campeonatos: {
@@ -1645,7 +1661,7 @@ code: pronto.#App & {
 				missing:        {states: ["loading", "gone"], accepts: ["accept-game-gone"]}
 				night:          {states: ["populated", "populated-dark"], accepts: ["accept-dark"]}
 			}
-			files: renderers: ["shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/geography-label.js", "shell/renderers/match-context-map.js", "shell/renderers/match-probability.js"]
+			files: renderers: ["shell/renderers/appearance-off.js", "shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/geography-label.js", "shell/renderers/match-context-map.js", "shell/renderers/match-probability.js"]
 			files: shared:    ["shell/shared/chrome.css", "shell/shared/games.css", "shell/shared/team.css", "shell/shared/match-context.css", "shell/shared/match-probability.css", "shell/shared/editing.css", "shell/shared/community.css"]
 		}
 		chances: {
@@ -1815,7 +1831,7 @@ code: pronto.#App & {
 				missing: {states: ["loading", "gone"], accepts: ["accept-team-gone"]}
 				night:   {states: ["populated", "populated-dark"], accepts: ["accept-dark"]}
 			}
-			files: renderers: ["shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/geography-label.js", "shell/renderers/player-csv.js", "shell/renderers/player-rate-per90.js", "shell/renderers/player-position.js", "shell/renderers/player-height.js", "shell/renderers/player-event-label.js"]
+			files: renderers: ["shell/renderers/appearance-off.js", "shell/renderers/match-final-score.js", "shell/renderers/match-shootout.js", "shell/renderers/team-badge.js", "shell/renderers/country-flag.js", "shell/renderers/geography-label.js", "shell/renderers/player-csv.js", "shell/renderers/player-rate-per90.js", "shell/renderers/player-position.js", "shell/renderers/player-height.js", "shell/renderers/player-event-label.js"]
 			files: shared:    ["shell/shared/chrome.css", "shell/shared/games.css", "shell/shared/team.css"]
 		}
 		campeonato: {
@@ -2525,7 +2541,7 @@ build: checks: "constraints": {
 	// CDC writers stay idle while they hold those locks.
 	cmds: [
 		"deno run --config tests/deno.json --lock tests/deno.lock --frozen --allow-env --allow-net --allow-read --allow-sys tests/visual-ready.ts",
-		"deno test --config tests/deno.json --lock tests/deno.lock --frozen --allow-env --allow-net --allow-read --allow-sys tests/constraints.ts tests/sofascore.ts tests/campaign-read.ts tests/read-parity.ts tests/heavy-reads.ts tests/community-parity.ts tests/community-access-tests.ts tests/competition-admin.ts tests/editing-parity.ts tests/match-context.ts tests/match-probability.ts tests/odds-progress.ts",
+		"deno test --config tests/deno.json --lock tests/deno.lock --frozen --allow-env --allow-net --allow-read --allow-sys tests/constraints.ts tests/resumed-stints-db.ts tests/sofascore.ts tests/campaign-read.ts tests/read-parity.ts tests/heavy-reads.ts tests/community-parity.ts tests/community-access-tests.ts tests/competition-admin.ts tests/editing-parity.ts tests/match-context.ts tests/match-probability.ts tests/odds-progress.ts tests/odds-history-db.ts",
 		"deno test --config services/media/deno.json --frozen --allow-read --allow-write --allow-env --allow-net --allow-ffi tests/media-normalize.ts tests/native-media.ts",
 		"deno test --config tests/deno.json --lock tests/deno.lock --frozen --allow-env --allow-net --allow-read --allow-sys tests/readable-addresses.ts tests/drains.ts tests/sofascore-airlock.ts",
 	]
@@ -2578,7 +2594,7 @@ loop: surface: checks: "duckstream": {
 	verb: "test"
 	cmds: [
 		"\((pronto.#Platform & {tree: "pronto"}).rule); deno run --config ($pronto | path join deno.json) --lock ($pronto | path join deno.lock) --frozen --allow-read duckstream/build.ts --check",
-		"\(pronto.#Platforms.rule); deno test \(pronto.#Platforms.flags) -A --unstable-worker-options duckstream/queries_test.ts duckstream/physical_test.ts duckstream/bounded-ratings_test.ts duckstream/bounded-chances_test.ts duckstream/bounded-projection_test.ts duckstream/standings_test.ts duckstream/standings-execution_test.ts duckstream/projections_test.ts tests/portable-projections_test.ts",
+		"\(pronto.#Platforms.rule); deno test \(pronto.#Platforms.flags) -A --unstable-worker-options duckstream/queries_test.ts duckstream/physical_test.ts duckstream/bounded-ratings_test.ts duckstream/bounded-chances_test.ts duckstream/bounded-projection_test.ts duckstream/standings_test.ts duckstream/standings-execution_test.ts duckstream/projections_test.ts tests/portable-projections_test.ts tests/odds-history-replay.ts tests/odds-history-capture-boundary.ts",
 	]
 	note: "the committed SQL, plans, carriers and pure computation modules agree; the portable projections match their goldens, and PostgreSQL's native ones DuckDB's carriers"
 }

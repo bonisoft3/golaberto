@@ -177,6 +177,43 @@ request is kept but never applied. Old minute ticks are removed after seven days
 
 ## Reviews and recovery
 
+If SofaScore issues a new event ID for a postponed game, reconciliation compares
+the tournament, season, stage, round and ordered teams. Duplicate candidates go
+to review by default. For a source whose stage and round identify at most one
+game between the same home and away teams, an operator can set
+`sofa.source.fixture_policy` to `single_round`. A replacement can then reuse the
+postponed game's UUID when its fields still match the provider baseline and it
+has no user edits or dependent facts. If the replacement already has a game,
+its game and facts are retained and the pristine postponed row is removed. The
+old provider ID is recorded as superseded and its scheduled requests stop.
+
+Use `SELECT sofa.audit_duplicates('<source UUID>');` on the private database to
+preview replacements in stored observations. Passing `true` as the second
+argument applies the same policy. Fixture-only sources request known event IDs.
+An old-ID response by itself cannot reveal a replacement ID. A scoped round
+response that includes the replacement or a reviewed identity provides that
+missing evidence.
+
+Existing sources default to `review`; a replacement result remains there until
+an operator records its decision. Opt into automatic reconciliation only after
+verifying that a source's configured stage and round make each ordered home/away
+pair unique. Preview the stored candidates first, then make the source-level
+choice and apply the reconciliation:
+
+```sh
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -v source="$SOFA_SOURCE_ID" \
+  -c "SELECT sofa.audit_duplicates(:'source'::uuid)"
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -v source="$SOFA_SOURCE_ID" \
+  -c "UPDATE sofa.source SET fixture_policy='single_round' WHERE id=:'source'::uuid RETURNING id, fixture_policy"
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -v source="$SOFA_SOURCE_ID" \
+  -c "SELECT sofa.audit_duplicates(:'source'::uuid, true)"
+```
+
+`single_round` is a source-wide trust decision, not a per-fixture convenience:
+it may retire a pristine postponed fixture in favor of its replacement. Leave
+the policy at `review` for cups, multi-leg stages, or any source whose round
+identity is not verified unique.
+
 Inspect reviews for the enabled source through its private database connection:
 
 ```sh

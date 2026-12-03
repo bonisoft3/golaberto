@@ -215,9 +215,10 @@ const input = (
   payload: Record<string, unknown>,
   scenario: [string, string, Array<Record<string, unknown>>] = ["30", "5", []],
   words = labels,
+  played = false,
 ) =>
   [
-    JSON.stringify(payload),
+    JSON.stringify({ ...payload, played }),
     scenario[0],
     scenario[1],
     JSON.stringify(scenario[2]),
@@ -580,6 +581,14 @@ Deno.test("a full payload accepts every hypothetical, and one after the whistle 
   assert(chart.children.some((node: any) => node.tag === "figure"));
   const late = render(input(available, ["30", "5", [{ ...hypotheticals[0], minute: 96 }]]))[0] as any;
   assertEquals(late.children.at(-1).attrs.class, "match-probability__scenario-error");
+});
+
+Deno.test("a played match ignores a scenario retained by an open tab", () => {
+  const stale = [{ id: "game:hyp:1", sequence: 1, kind: "goal", side: "away", minute: 40 }];
+  assertEquals(
+    render(input(available, ["60", "1", stale], labels, true)),
+    render(input(available, ["0", "5", []], labels, true)),
+  );
 });
 
 Deno.test("a scenario row awaiting the game's probabilities renders nothing", () => {

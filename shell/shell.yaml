@@ -130,6 +130,9 @@ auth:
 floors:
   touch: 24
 hostDom:
+  team-campaign-tooltip:
+    src: shell/hatches/team-campaign-tooltip.js
+    note: Pointer-following tooltip placement and dismissal use DOM geometry; match data and tooltip content stay in the declared read and pure renderer.
   team-match-preview:
     src: shell/hatches/team-match-preview.js
     note: 'Native popover placement, hover hit testing, pinning and focus control escape standings scroll clipping; match data stays in declared live reads.'
@@ -158,9 +161,9 @@ local:
   game_edit: tab
   directory_filter: tab
   team_comment_draft: tab
-  team_chart_state: tab
   team_odds_progress_source: tab
   team_odds_progress_state: tab
+  team_chart_state: tab
   editing_choice: tab
 optional:
   game_edit:
@@ -486,6 +489,7 @@ routes:
       handlers:
         - shell/handlers/page-value.js
       renderers:
+        - shell/renderers/appearance-off.js
         - shell/renderers/match-final-score.js
         - shell/renderers/match-shootout.js
         - shell/renderers/team-badge.js
@@ -524,6 +528,7 @@ routes:
         - shell/renderers/country-flag.js
         - shell/renderers/weekday.js
         - shell/renderers/geography-label.js
+        - shell/renderers/position-odds.js
       shared:
         - shell/shared/chrome.css
         - shell/shared/games.css
@@ -629,6 +634,7 @@ routes:
         - shell/handlers/match-probability-seed.js
         - shell/handlers/page-value.js
       renderers:
+        - shell/renderers/appearance-off.js
         - shell/renderers/match-final-score.js
         - shell/renderers/match-shootout.js
         - shell/renderers/team-badge.js
@@ -1011,7 +1017,9 @@ routes:
       - form-submit
       - success
     streamMutationPrefix: true
-  - keep: 3
+  - hatches:
+      - team-campaign-tooltip
+    keep: 3
     path: '/campeonato/:championship/equipe/:slug'
     paths:
       pt-BR: '/campeonato/:championship/equipe/:slug'
@@ -1037,6 +1045,7 @@ routes:
         - shell/handlers/position-odds-fold.js
         - shell/handlers/position-odds-source.js
         - shell/handlers/search-key.js
+        - shell/handlers/team-chart-context.js
         - shell/handlers/team-chart-fold.js
         - shell/handlers/team-chart-seed.js
       renderers:
@@ -1084,6 +1093,7 @@ routes:
         - shell/handlers/player-csv-seed.js
         - shell/handlers/search-key.js
       renderers:
+        - shell/renderers/appearance-off.js
         - shell/renderers/match-final-score.js
         - shell/renderers/match-shootout.js
         - shell/renderers/team-badge.js
@@ -3184,6 +3194,18 @@ schema:
         ref: app_user
         type: uuid
         required: false
+      - bounds:
+          intMin: 0
+          intMax: 130
+        name: additional_on
+        type: int32
+        required: false
+      - bounds:
+          intMin: 0
+          intMax: 130
+        name: additional_off
+        type: int32
+        required: false
     uniques:
       - name: uq_player_game
         cols:
@@ -3372,6 +3394,14 @@ schema:
           - undecided
         name: reach
         type: string
+        required: true
+      - bounds:
+          intMin: 0
+          intMax: 100
+        default: 0
+        defaulted: true
+        name: outside_percent
+        type: double
         required: true
   position_chance:
     durability: live
@@ -4466,6 +4496,11 @@ schema:
         name: game_prefix
         type: string
         required: true
+      - default: '{}'
+        defaulted: true
+        name: context_json
+        type: string
+        required: true
   archive_page:
     durability: tab
     fields:
@@ -5408,6 +5443,12 @@ schema:
       - name: contribution
         type: double
         required: true
+      - name: additional_on
+        type: int32
+        required: false
+      - name: additional_off
+        type: int32
+        required: false
   match_location:
     durability: server
     fields:
@@ -5921,6 +5962,12 @@ schema:
       - name: away_logo_key
         type: string
         required: false
+      - name: additional_on
+        type: int32
+        required: false
+      - name: additional_off
+        type: int32
+        required: false
   championship_attendance:
     durability: server
     fields:
@@ -6401,6 +6448,7 @@ migrations:
   - services/database/migrations/055_sofa_seats.sql
   - services/database/migrations/062_player_directory_read.sql
   - services/database/migrations/066_user_directory_read.sql
+  - services/database/migrations/067_zone_chance_outside.sql
   - services/database/migrations/900_seed.sql
   - services/database/migrations/801_schedule_seed.sql
 pipelines:

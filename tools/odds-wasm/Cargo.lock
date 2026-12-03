@@ -116,6 +116,7 @@ checksum = "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327"
 dependencies = [
  "iana-time-zone",
  "num-traits",
+ "serde",
  "windows-link",
 ]
 
@@ -282,12 +283,35 @@ name = "golaberto-odds"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "golaberto-odds-core",
+ "golaberto-odds-proposals",
  "golaberto-player-ratings",
  "mysql",
  "serde",
  "serde_json",
+ "sha2",
  "smallvec",
  "tiny_http",
+]
+
+[[package]]
+name = "golaberto-odds-core"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "smallvec",
+]
+
+[[package]]
+name = "golaberto-odds-proposals"
+version = "0.1.0"
+dependencies = [
+ "golaberto-odds-core",
+ "serde_json",
+ "sha2",
+ "smallvec",
 ]
 
 [[package]]
@@ -545,6 +569,7 @@ dependencies = [
  "btoi",
  "byteorder",
  "bytes",
+ "chrono",
  "crc32fast",
  "flate2",
  "getrandom",

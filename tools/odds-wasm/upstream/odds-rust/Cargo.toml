@@ -9,15 +9,21 @@ publish = false
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
-mysql = { version = "26", default-features = false, features = ["minimal-rust"], optional = true }
+mysql = { version = "26", default-features = false, features = ["minimal-rust", "chrono", "buffer-pool"], optional = true }
 tiny_http = { version = "0.12", optional = true }
 smallvec = "1.10.0"
-player-ratings = { package = "golaberto-player-ratings", path = "../stats/core" }
+player-ratings = { package = "golaberto-player-ratings", path = "player-ratings" }
+golaberto-odds-core = { path = "core" }
+golaberto-odds-proposals = { path = "proposals" }
 
 [features]
 default = ["service"]
-# The HTTP server and its MySQL persistence; without them the library builds for wasm32-wasip1.
 service = ["dep:mysql", "dep:tiny_http"]
+
+[dev-dependencies]
+sha2 = "0.10"
+golaberto-odds-core = { path = "core", features = ["test-support"] }
+golaberto-odds-proposals = { path = "proposals", features = ["test-support"] }
 
 [profile.release]
 lto = "thin"
@@ -31,6 +37,10 @@ path = "src/lib.rs"
 [[bin]]
 name = "golaberto-odds"
 path = "src/main.rs"
+required-features = ["service"]
+
+[[example]]
+name = "player_ratings_benchmark"
 required-features = ["service"]
 
 [[example]]

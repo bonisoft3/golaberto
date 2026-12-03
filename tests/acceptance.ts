@@ -988,19 +988,11 @@ test("test-game-page: a game's page shows its score, facts, goals and line-ups",
   assert(formLengths.every((length) => length > 0 && length <= 5));
   assertEquals(await page.$eval(".match-context-location", (location: Element) =>
     location.querySelectorAll(".match-context-map-shell, .match-context-location-empty").length), 1);
-  await page.waitForSelector("#match-probability-add-goal");
-  await page.click("#match-probability-add-goal");
-  await page.waitForSelector(".match-probability-event--goal");
-  await page.selectOption(".match-probability-event--goal select", "away");
-  await page.fill(".match-probability-event--goal input", "37");
-  assertEquals(await page.$eval(".match-probability-event--goal select", (control: Element) =>
-    (control as HTMLSelectElement).value), "away");
-  assertEquals(await page.$eval(".match-probability-event--goal input", (control: Element) =>
-    (control as HTMLInputElement).value), "37");
-  await page.click("#match-probability-add-red-card");
-  await page.waitForSelector(".match-probability-event--red_card");
-  await page.click(".match-probability-event--goal .match-probability-event__remove");
-  await page.waitForFunction(() => document.querySelectorAll(".match-probability-event").length === 1);
+  assertEquals(await page.locator('.game[data-played="true"] .match-probability-controls').isVisible(), false);
+  assert(await page.$eval(".match-context-location", (location: Element) => {
+    const history = location.parentElement!.querySelector(".match-context-history")!;
+    return Boolean(history.compareDocumentPosition(location) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }), "Travel follows the match history.");
   // A match's lineup must not load the archive just to notice deletions.
   const lineups = (await reads.settled()).filter(url => url.pathname === "/crud/match_lineup");
   assert(lineups.length > 0);
@@ -1010,6 +1002,29 @@ test("test-game-page: a game's page shows its score, facts, goals and line-ups",
     .every(url => url.searchParams.get("log") === "changes_only"));
   // A game with neither says nothing of either.
   assertEquals(await said(page, ".extra"), [""]);
+
+  const upcomingId = await query(`SELECT id FROM game WHERE NOT played AND id::text LIKE '09000000-%' ORDER BY id LIMIT 1`);
+  assert(upcomingId, "an unplayed seeded game is required");
+  const upcoming = await open(`/jogo/${upcomingId}`);
+  assertEquals(await upcoming.locator('.game[data-played="false"] .match-probability-controls').isVisible(), true);
+  assert(await upcoming.$eval('.match-probability-shell', (section: Element) => {
+    const chart = section.querySelector('[data-text-format="match-probability"]')!;
+    const controls = section.querySelector('.match-probability-controls')!;
+    return Boolean(chart.compareDocumentPosition(controls) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }), "scenario controls must follow the probability output");
+  await upcoming.waitForSelector("#match-probability-add-goal");
+  await upcoming.click("#match-probability-add-goal");
+  await upcoming.waitForSelector(".match-probability-event--goal");
+  await upcoming.selectOption(".match-probability-event--goal select", "away");
+  await upcoming.fill(".match-probability-event--goal input", "37");
+  assertEquals(await upcoming.$eval(".match-probability-event--goal select", (control: Element) =>
+    (control as HTMLSelectElement).value), "away");
+  assertEquals(await upcoming.$eval(".match-probability-event--goal input", (control: Element) =>
+    (control as HTMLInputElement).value), "37");
+  await upcoming.click("#match-probability-add-red-card");
+  await upcoming.waitForSelector(".match-probability-event--red_card");
+  await upcoming.click(".match-probability-event--goal .match-probability-event__remove");
+  await upcoming.waitForFunction(() => document.querySelectorAll(".match-probability-event").length === 1);
 
   const final = await open(`/jogo/${FINAL}`);
   await final.waitForSelector(".goals li");
@@ -1033,7 +1048,7 @@ test("test-team-match-preview: standings preview the last played and next schedu
       ORDER BY tg.day DESC,tg.kickoff DESC NULLS LAST,tg.game_id DESC LIMIT 1)
     UNION ALL
     (SELECT g.slug,tg.played FROM team_game tg JOIN game g ON g.id=tg.game_id
-      WHERE tg.team_id='${ATHLETICO}' AND tg.championship_id='${BRASILEIRO_2026}' AND NOT tg.played
+      WHERE tg.team_id='${ATHLETICO}' AND tg.championship_id='${BRASILEIRO_2026}' AND NOT tg.played AND tg.fixture_available
       ORDER BY tg.day,tg.kickoff NULLS LAST,tg.game_id LIMIT 1)
   ) matches`));
   await popover.locator(".team-match-preview-game").nth(1).waitFor({ state: "attached" });
@@ -1183,6 +1198,40 @@ test("test-team-match-preview: standings preview the last played and next schedu
   // presentation, so the popover is released when the game is presented, not
   // when its heading first paints.
   await mobile.waitForFunction(() => document.querySelectorAll(".team-match-preview:popover-open").length === 0);
+  await visit(mobile, `/campeonato/${BRASILEIRO_2026}/equipe/${await address("team", ATHLETICO)}`);
+  const campaign = mobile.locator('.team-campaign .team-chart--combined').first();
+  const sample = campaign.locator('a.team-chart__sample').first();
+  const href = await sample.getAttribute('href');
+  assert(href, 'a campaign sample links to its fixture');
+  const sourcePath = new URL(mobile.url()).pathname;
+  await sample.tap();
+  const campaignTooltip = campaign.locator('.team-chart__tooltip:popover-open');
+  await campaignTooltip.waitFor({ state: 'visible' });
+  const fixture = await campaignTooltip.locator('.team-chart__tooltip-match').innerText();
+  assert(/\d+ × \d+/.test(fixture), `the fixture score is inspectable: ${fixture}`);
+  const values = await campaignTooltip.locator('.team-chart__tooltip-values').innerText();
+  assert(values.includes('Pontos:'), `the points are inspectable: ${values}`);
+  assert(values.includes('Posição:'), `the rank is inspectable: ${values}`);
+  assertEquals(new URL(mobile.url()).pathname, sourcePath, 'the first touch stays on the campaign');
+  await mobile.evaluate(() => {
+    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('scroll'));
+  });
+  await campaignTooltip.waitFor({ state: 'hidden' });
+  assert(await sample.evaluate((node: Element) => {
+    node.dispatchEvent(new TouchEvent('touchend', { bubbles: true }));
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+    node.dispatchEvent(event);
+    return event.defaultPrevented;
+  }), 'a MouseEvent following touch opens campaign inspection before navigation');
+  await campaignTooltip.waitFor({ state: 'visible' });
+  await mobile.evaluate(() => window.dispatchEvent(new Event('scroll')));
+  await campaignTooltip.waitFor({ state: 'hidden' });
+  await sample.tap();
+  await campaignTooltip.waitFor({ state: 'visible' });
+  assertEquals(new URL(mobile.url()).pathname, sourcePath, 'scrolling resets touch inspection');
+  await sample.tap();
+  await mobile.waitForFunction((path) => location.pathname === path, new URL(href, mobile.url()).pathname);
 
   const missingTime = await championship(BRASILEIRO_2026);
   const missingCell = missingTime.locator(`td[data-team-match-preview]:has(a[data-param-slug="${await address("team", "07000000-0000-4000-8000-000000000016")}"])`).first();
@@ -1247,14 +1296,18 @@ test("test-team-page: a team's profile shows facts, championships and deduplicat
     const params = Object.values(JSON.parse(chart.searchParams.get("subset__params")!));
     assert(params.includes(ATHLETICO) && params.includes("1y"));
   }
-  await page.waitForSelector(".team-current-championships a[data-route='equipe-campeonato']");
+  // The seeded Brasileiro 2026 ends on 2026-12-02 and a profile splits current
+  // from past by the São Paulo day, so from 2026-12-03 its season and squad sit
+  // in the past sections; reading both keeps the case independent of the run date.
+  const brasileiro = `.team-championship-list a[data-route='equipe-campeonato'][data-param-championship="${await address("championship", BRASILEIRO_2026)}"]`;
+  await page.waitForSelector(brasileiro);
   assertEquals(await said(page, ".team h1.band"), ["Athletico-PR"]);
   assertEquals((await said(page, ".team .game-facts dd")).slice(0, 4), ["Club Athletico Paranaense", "Curitiba", "Brasil", "26/03/1924"]);
-  await page.waitForFunction(() => document.querySelectorAll(".team-current-players a[data-route='jogador']").length > 11);
-  const currentPlayers = await page.locator(".team-current-players a[data-route='jogador']")
+  await page.waitForFunction(() => document.querySelectorAll(".team-player-list a[data-route='jogador']").length > 11);
+  const players = await page.locator(".team-player-list a[data-route='jogador']")
     .evaluateAll((links: HTMLAnchorElement[]) => links.map((link) => link.getAttribute("data-param-slug")));
-  assertEquals(new Set(currentPlayers).size, currentPlayers.length, "the profile lists each current player once across seasons");
-  await page.locator(`.team-current-championships a[data-param-championship="${await address("championship", BRASILEIRO_2026)}"]`).click();
+  assertEquals(new Set(players).size, players.length, "the profile lists each player once across seasons");
+  await page.locator(brasileiro).click();
   await page.waitForURL(await fixturePath(`**/campeonato/${BRASILEIRO_2026}/equipe/${ATHLETICO}**`));
   await page.waitForFunction(() => document.querySelectorAll(".team-roster .squad-table tbody tr").length > 11);
   const viveros = await page.$$eval(".team-roster .squad-table tbody tr", (rows: Element[]) =>
@@ -1782,10 +1835,9 @@ test("test-dark: stacked match probabilities and native inspectors work in both 
       const chart = page.locator(`${active} .match-probability__chart`);
       // Source-backed scenario initialization can outlast the outer screen's populated state.
       await chart.waitFor({ state: 'visible' });
-      const minuteInput = page.locator(`${active} #match-probability-minute`);
-      await minuteInput.fill('30');
+      assertEquals(await page.locator(`${active} .match-probability-controls`).isVisible(), false);
       await page.waitForFunction((active: string) =>
-        document.querySelector(`${active} .match-probability__snapshot`)?.textContent?.startsWith('Minuto 30:'), active);
+        document.querySelector(`${active} .match-probability__snapshot`)?.textContent?.startsWith('Minuto 0:'), active);
       const snapshotLocator = page.locator(`${active} .match-probability__snapshot`);
       const snapshot = (await snapshotLocator.textContent())!;
       const expectedValues = snapshot.match(/[0-9]+,[0-9]%/g)!.reverse();
@@ -1841,7 +1893,7 @@ test("test-dark: stacked match probabilities and native inspectors work in both 
         assert(label.text?.includes(`${score.home}–${score.away}`), JSON.stringify(label));
       }
 
-      const sample = chart.locator('.match-probability__sample').nth(30);
+      const sample = chart.locator('.match-probability__sample').nth(0);
       const hit = sample.locator('.match-probability__hit');
       const tooltip = sample.locator('.match-probability__tooltip');
       const tooltipContent = async (target = tooltip) => ({
@@ -1933,7 +1985,7 @@ test("test-dark: stacked match probabilities and native inspectors work in both 
         await page.mouse.move(x, y);
         assertEquals(await tooltip.evaluate((el: Element) => getComputedStyle(el).display), 'inline');
         assertEquals(await tooltipContent(), {
-          minute: headingAt(30),
+          minute: headingAt(0),
           names: ['Bahia-BA', 'Empate', 'Athletico-PR'],
           values: expectedValues,
         });
@@ -1942,10 +1994,9 @@ test("test-dark: stacked match probabilities and native inspectors work in both 
       assert(offsets[0][0] !== offsets[1][0], `tooltip did not follow x: ${JSON.stringify(offsets)}`);
       assert(offsets[0][1] !== offsets[1][1], `tooltip did not follow y: ${JSON.stringify(offsets)}`);
       assert(await visiblePointsPrecedeTooltip(), 'a painted point follows the hovered tooltip');
-      assertEquals(await minuteInput.inputValue(), '30');
       await page.mouse.move(0, 0);
       assertEquals(await tooltip.getAttribute('transform'), null);
-      await minuteInput.focus();
+      await chart.locator('.match-probability__point').nth(1).evaluate((el: SVGElement) => el.focus({ preventScroll: true }));
       assertEquals(await tooltip.evaluate((el: Element) => getComputedStyle(el).display), 'none');
       await page.mouse.move(pointerPositions[0][0], pointerPositions[0][1]);
       assert(await tooltip.getAttribute('transform'));
@@ -1956,7 +2007,7 @@ test("test-dark: stacked match probabilities and native inspectors work in both 
         getComputedStyle(el).opacity), '1');
       assert(await visiblePointsPrecedeTooltip(), 'a painted point follows the focused tooltip');
       assertEquals(await tooltipContent(), {
-        minute: headingAt(30),
+        minute: headingAt(0),
         names: ['Bahia-BA', 'Empate', 'Athletico-PR'],
         values: expectedValues,
       });
@@ -1992,11 +2043,11 @@ test("test-dark: stacked match probabilities and native inspectors work in both 
           }
         }
       }
-      await minuteInput.focus();
+      await chart.locator('.match-probability__point').nth(1).evaluate((el: SVGElement) => el.focus({ preventScroll: true }));
+      await chart.locator('.match-probability__point').nth(1).evaluate((el: SVGElement) => el.blur());
       await page.mouse.move(0, 0);
       assertEquals(await chart.locator('.match-probability__tooltip').evaluateAll((els: Element[]) =>
         els.filter(el => getComputedStyle(el).display !== 'none').length), 0);
-      assertEquals(await minuteInput.inputValue(), '30');
       assertEquals((await snapshotLocator.textContent())!, snapshot);
 
       await sample.locator('.match-probability__point').focus();
@@ -2180,7 +2231,7 @@ test("door: team statistics and derived charts arrive before JavaScript and surv
     const text = (selector: string) => [...doc.querySelectorAll(selector)].map((e) => e.textContent?.trim());
     return {
       positions: text('.odds-progress-table .position-odds__table tbody tr'),
-      zones: text('.team-zone-odds [data-text="{percent}"]'),
+      zones: text('.team-zone-odds .title-chance [data-text-format="position-odds"]'),
       positionCharts: doc.querySelectorAll('.position-odds-graph svg').length,
       campaignCharts: doc.querySelectorAll('.team-campaign [data-text-format="team-chart"] svg').length,
     };
@@ -2193,6 +2244,25 @@ test("door: team statistics and derived charts arrive before JavaScript and surv
   await visit(page, path);
   await page.waitForSelector('.position-odds-graph svg');
   assertEquals(await page.evaluate(statistics, null), before, "hydration changed the served statistics");
+  const campaign = page.locator('.team-campaign .team-chart--combined').first();
+  await campaign.locator('.team-chart__bar').first().waitFor({state: 'attached'});
+  const comparison = page.locator('.team-campaign select').first();
+  assertEquals(await comparison.locator('option:checked').innerText(), "");
+  const point = campaign.locator('.team-chart__positions a').first();
+  assert((await point.getAttribute('aria-label'))?.includes('Points:'));
+  await point.focus();
+  const tooltip = campaign.locator('.team-chart__tooltip:popover-open');
+  await tooltip.waitFor({state: 'visible'});
+  assert((await tooltip.locator('.team-chart__tooltip-match').textContent())?.includes(' × '));
+  await page.keyboard.press('Escape');
+  await tooltip.waitFor({state: 'hidden'});
+  const order = await page.locator('.team-championship-page .content').first().evaluate((content: Element) => {
+    const classes = ["team-odds", "team-campaign", "team-next", "team-results", "team-roster", "team-standings"];
+    return Array.from(content.children)
+      .map(section => classes.find(cls => section.classList.contains(cls)))
+      .filter(Boolean);
+  });
+  assertEquals(order, ["team-odds", "team-campaign", "team-next", "team-results", "team-roster", "team-standings"]);
 });
 
 test("door: every absolute address is the deployment's, whatever Host it is asked under", async () => {

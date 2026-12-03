@@ -5,8 +5,8 @@ services:
       additional_contexts:
         golaberto-crud: service:golaberto-crud
         golaberto-served: service:golaberto-served
-        root: ..
-      context: ..
+        root: ".."
+      context: ".."
       dockerfile: .bayt/Dockerfile.caddy
       target: caddy
       tags:
@@ -389,6 +389,9 @@ services:
         path: ../shell/handlers/search-key.js
         target: /srv/shell/handlers/search-key.js
       - action: rebuild
+        path: ../shell/handlers/team-chart-context.js
+        target: /srv/shell/handlers/team-chart-context.js
+      - action: rebuild
         path: ../shell/handlers/team-chart-fold.js
         target: /srv/shell/handlers/team-chart-fold.js
       - action: rebuild
@@ -397,6 +400,9 @@ services:
       - action: rebuild
         path: ../shell/handlers/team-rating-series.js
         target: /srv/shell/handlers/team-rating-series.js
+      - action: rebuild
+        path: ../shell/renderers/appearance-off.js
+        target: /srv/shell/renderers/appearance-off.js
       - action: rebuild
         path: ../shell/renderers/community-history.js
         target: /srv/shell/renderers/community-history.js
@@ -484,6 +490,9 @@ services:
       - action: rebuild
         path: ../shell/shared/team.css
         target: /srv/shell/shared/team.css
+      - action: rebuild
+        path: ../shell/hatches/team-campaign-tooltip.js
+        target: /srv/shell/hatches/team-campaign-tooltip.js
       - action: rebuild
         path: ../shell/hatches/team-match-preview.js
         target: /srv/shell/hatches/team-match-preview.js
@@ -776,6 +785,24 @@ services:
         path: ../journal/2026-11-10-duckdb-vm-teams.png
         target: /srv/docs/journal/2026-11-10-duckdb-vm-teams.png
       - action: rebuild
+        path: ../journal/2026-11-24-history-campaign.png
+        target: /srv/docs/journal/2026-11-24-history-campaign.png
+      - action: rebuild
+        path: ../journal/2026-11-24-history-desktop.png
+        target: /srv/docs/journal/2026-11-24-history-desktop.png
+      - action: rebuild
+        path: ../journal/2026-11-24-history-match.png
+        target: /srv/docs/journal/2026-11-24-history-match.png
+      - action: rebuild
+        path: ../journal/2026-11-24-history-touch.png
+        target: /srv/docs/journal/2026-11-24-history-touch.png
+      - action: rebuild
+        path: ../journal/2026-11-24-history.html
+        target: /srv/docs/journal/2026-11-24-history.html
+      - action: rebuild
+        path: ../journal/2026-12-02-campaign-touch.png
+        target: /srv/docs/journal/2026-12-02-campaign-touch.png
+      - action: rebuild
         path: ../robots.txt
         target: /srv/robots.txt
       - action: rebuild
@@ -853,7 +880,7 @@ services:
       additional_contexts:
         golaberto-crud_bayt: service:golaberto-crud_bayt
         golaberto-served_bayt: service:golaberto-served_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.caddy
       target: caddy_bayt
       args:
@@ -864,7 +891,7 @@ services:
     scale: 0
   golaberto-caddy_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.caddy
       target: caddy_srcs
       args:

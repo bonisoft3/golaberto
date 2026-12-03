@@ -7,8 +7,8 @@
     if (series.some((item) => item.id === teamId)) continue;
     const own = rows.filter((row) => row.team_id === teamId);
     if (!own.length) continue;
-    series.push({ id: teamId, label: own[0].team?.name || teamId, points: own.map((row) => ({ x: row.sequence, y: row.points, position: row.position, label: row.day, href: `${view.game_prefix}${row.game.slug}` })) });
+    series.push({ id: teamId, role: teamId === view.team_id ? 'primary' : 'comparison', label: own[0].team?.name || teamId, points: own.map((row) => ({ x: row.sequence, y: row.points, position: row.position, result: row.result, label: row.day, href: row.game?.slug ? `${view.game_prefix}${row.game.slug}` : null, game: {home: row.game?.home?.name ?? null, away: row.game?.away?.name ?? null, home_score: row.game?.home_score ?? null, away_score: row.game?.away_score ?? null} })) });
   }
-  const series_json = JSON.stringify({kind: 'line', invert: false, groupSize: context.rows.memberships?.length || 0, series});
+  const series_json = JSON.stringify({kind: 'line', invert: false, series});
   return { updates: series_json === view.series_json ? [] : [{op:'patch',entity:'team_chart_state',id:view.id,row:{series_json}}] };
 }

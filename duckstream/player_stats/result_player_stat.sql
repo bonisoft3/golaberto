@@ -3,7 +3,8 @@ WITH "appearances" AS (SELECT p.championship_id,a.player_id,CASE WHEN a.side='ho
  CASE WHEN NOT a.bench AND a.on_minute=0 THEN 1 ELSE 0 END AS started,
  CASE WHEN NOT a.bench AND a.on_minute>0 THEN 1 ELSE 0 END AS came_on,
  CASE WHEN a.bench THEN 1 ELSE 0 END AS bench,
- CASE WHEN a.bench THEN 0 ELSE COALESCE(a.off_minute,CASE WHEN a.on_minute>90 THEN a.on_minute ELSE 90 END)-a.on_minute END AS elapsed,
+ CASE WHEN a.bench THEN 0 ELSE COALESCE(a.off_minute,CASE WHEN a.on_minute>90 THEN a.on_minute ELSE 90 END)-a.on_minute
+  +COALESCE(a.additional_off-a.additional_on,0) END AS elapsed,
  CASE WHEN a.yellow THEN 1 ELSE 0 END AS yellow,CASE WHEN a.red THEN 1 ELSE 0 END AS red
  FROM source_player_game a JOIN source_game g ON g.id=a.game_id JOIN source_phase p ON p.id=g.phase_id),
 "events" AS (SELECT championship_id,player_id,team_id,played,started,came_on,bench,

@@ -123,12 +123,14 @@ export const queryStages = {
 // Relational outputs are unordered, including native RisingWave snapshots. Keep
 // the numerical program's original stable archive order for seeded jobs.
 const ordering = {
+  odds_history: { requests: ["id"] },
   standings: {groups: ["id"], members: ["group_id", "team_id"], form: [], zones: ["group_id", "id"]},
   cards: {game_card: ["id"], team_game: ["id"]},
   player_stats: {player_stat: ["id"]},
   team_ratings: {
     games: ["moment", "id"],
     teams: ["id"],
+    publication: ["id"],
   },
   player_ratings: {
     games: ["moment", "id"],
@@ -172,6 +174,7 @@ const ordered = (name, inputs) =>
       }),
     ]),
   );
+
 
 const NS = "6f1c5d2e-9a3b-4c7d-8e1f-2a4b6c8d0e1f";
 // odds-rust's ratings constants (ratings.rs).
@@ -229,17 +232,6 @@ const groupSeed = (seed, group) => {
   return h.slice(1, 7).reduce((n, x) => n * 256 + x, h[0] & 0x1f);
 };
 
-// `x` to `digits` decimals as Python's round: its exact binary value, ties
-// to even.
-const rounded = (x, digits) => {
-  const [whole, fraction] = Math.abs(x).toFixed(100).split(".");
-  const kept = Number(whole + fraction.slice(0, digits));
-  const rest = fraction.slice(digits);
-  const half = "5".padEnd(rest.length, "0");
-  const n = (kept + (rest > half || (rest === half && kept % 2 === 1) ? 1 : 0)) / 10 ** digits;
-  return x < 0 ? -n : n;
-};
-
 // The heat a position's chance is drawn with: 0 unlikely … 4 likely.
 const band = (p) => (p < 0.5 ? 0 : p < 5 ? 1 : p < 20 ? 2 : p < 50 ? 3 : 4);
 
@@ -247,11 +239,10 @@ const band = (p) => (p < 0.5 ? 0 : p < 5 ? 1 : p < 20 ? 2 : p < 50 ? 3 : 4);
 // reachable (an estimate or a witness season), or neither.
 const STATUSES = ["impossible", "reachable", "undecided"];
 
-// Whether a cell over `positions` that shows `shown` can still be reached, as
-// TeamGroup.reachability_for: empty when it shows more than 0.
-const reach = (shown, pct, statuses, positions) => {
-  if (shown !== 0) return "";
-  if (positions.some((r) => pct[r - 1] > 0)) return "reachable";
+// Whether a cell over `positions` at `percent` can still be reached, as
+// TeamGroup.reachability_for: empty when it is above 0.
+const reach = (percent, statuses, positions) => {
+  if (percent !== 0) return "";
   const selected = positions.map((r) => statuses[r - 1]);
   if (selected.every((s) => s === "impossible")) return "impossible";
   return selected.includes("reachable") ? "reachable" : "undecided";
@@ -287,6 +278,28 @@ const zonePositions = (zone, memberCount) => {
       (index > 0 && position <= positions[index - 1]))
   ) throw new RangeError(`zone ${zone.id}: positions are not a canonical positive set`);
   return positions.filter((position) => position <= memberCount);
+};
+
+// A zone is clinched when every position outside it is proved impossible at
+// zero: exactly 100. Otherwise its chance keeps both sides' positive mass;
+// `outside_percent` carries a complement too small to survive 100 - x.
+const zoneOdds = (percentages, statuses, selected, zone, group) => {
+  const included = new Set(selected);
+  let inside = 0, outside = 0;
+  let clinched = included.size > 0;
+  for (const [index, status] of statuses.entries()) {
+    const value = percentages[index];
+    if (value === undefined) throw new RangeError(`zone ${zone}: position ${index + 1} is missing from group ${group}`);
+    if (included.has(index + 1)) {
+      inside += value;
+    } else {
+      outside += value;
+      if (value !== 0 || status !== "impossible") clinched = false;
+    }
+  }
+  if (clinched) return { percent: 100, outside_percent: 0 };
+  const percent = outside > 0 && inside > outside ? Math.min(inside, 100 - outside) : inside;
+  return { percent, outside_percent: percent === 100 ? outside : 0 };
 };
 
 // The /odds request of a live group, and the request's team and game
@@ -385,25 +398,20 @@ const numericalFinish = (inputs, outputs, emit = undefined) => {
         played: m.played,
       }) === false) return collected;
       for (const [r, raw] of pct[t].entries()) {
-        const p = rounded(raw, 2);
         if (write("position_chance", {
           id: uuid5(NS, `${group.id}:${m.team_id}:${r + 1}`),
           group_id: group.id,
           team_id: m.team_id,
           position: r + 1,
-          percent: p,
-          band: band(p),
+          percent: raw,
+          band: band(raw),
           current: r + 1 === m.position,
-          reach: reach(p, pct[t], statuses[t], [r + 1]),
+          reach: reach(raw, statuses[t], [r + 1]),
         }) === false) return collected;
       }
       for (const z of zones) {
         const selected = zonePositions(z, n);
-        const p = rounded(selected.reduce((sum, position) => {
-          const value = pct[t][position - 1];
-          if (value === undefined) throw new RangeError(`zone ${z.id}: position ${position} is missing from group ${group.id}`);
-          return sum + value;
-        }, 0), 2);
+        const { percent, outside_percent } = zoneOdds(pct[t], statuses[t], selected, z.id, group.id);
         if (write("zone_chance", {
           id: uuid5(NS, `${group.id}:${m.team_id}:${z.id}`),
           group_id: group.id,
@@ -412,9 +420,10 @@ const numericalFinish = (inputs, outputs, emit = undefined) => {
           first: z.first,
           last: z.last,
           color: z.color,
-          percent: p,
-          band: band(p),
-          reach: reach(p, pct[t], statuses[t], selected),
+          percent,
+          outside_percent,
+          band: band(percent),
+          reach: reach(percent, statuses[t], selected),
         }) === false) return collected;
       }
     }

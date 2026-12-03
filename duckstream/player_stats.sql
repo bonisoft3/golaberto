@@ -1,5 +1,6 @@
 CREATE TABLE source_player_game(id VARCHAR,game_id VARCHAR,player_id VARCHAR,side VARCHAR,
- on_minute INTEGER,off_minute INTEGER,yellow BOOLEAN,red BOOLEAN,bench BOOLEAN);
+ on_minute INTEGER,off_minute INTEGER,yellow BOOLEAN,red BOOLEAN,bench BOOLEAN,
+ additional_on INTEGER,additional_off INTEGER);
 CREATE TABLE source_goal(id VARCHAR,game_id VARCHAR,player_id VARCHAR,side VARCHAR,penalty BOOLEAN,own_goal BOOLEAN);
 CREATE TABLE source_game(id VARCHAR,phase_id VARCHAR,home_id VARCHAR,away_id VARCHAR);
 CREATE TABLE source_phase(id VARCHAR,championship_id VARCHAR);
@@ -12,7 +13,8 @@ CREATE LOCAL VIEW appearances AS
  CASE WHEN NOT a.bench AND a.on_minute=0 THEN 1 ELSE 0 END AS started,
  CASE WHEN NOT a.bench AND a.on_minute>0 THEN 1 ELSE 0 END AS came_on,
  CASE WHEN a.bench THEN 1 ELSE 0 END AS bench,
- CASE WHEN a.bench THEN 0 ELSE COALESCE(a.off_minute,CASE WHEN a.on_minute>90 THEN a.on_minute ELSE 90 END)-a.on_minute END AS elapsed,
+ CASE WHEN a.bench THEN 0 ELSE COALESCE(a.off_minute,CASE WHEN a.on_minute>90 THEN a.on_minute ELSE 90 END)-a.on_minute
+  +COALESCE(a.additional_off-a.additional_on,0) END AS elapsed,
  CASE WHEN a.yellow THEN 1 ELSE 0 END AS yellow,CASE WHEN a.red THEN 1 ELSE 0 END AS red
  FROM source_player_game a JOIN source_game g ON g.id=a.game_id JOIN source_phase p ON p.id=g.phase_id;
 CREATE LOCAL VIEW events AS

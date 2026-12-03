@@ -14,7 +14,7 @@ path = "src/main.rs"
 [dependencies]
 # upstream/ is galo2099/golaberto's GPLv2 source with odds-wasm.patch applied (vendor.sh).
 golaberto-odds = { path = "upstream/odds-rust", default-features = false }
-player-ratings = { package = "golaberto-player-ratings", path = "upstream/stats/core" }
+player-ratings = { package = "golaberto-player-ratings", path = "upstream/odds-rust/player-ratings" }
 chrono = { version = "=0.4.45", default-features = false, features = ["std"] }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = { version = "=1.0.151", features = ["float_roundtrip"] }

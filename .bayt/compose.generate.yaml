@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         golaberto-setup: service:golaberto-setup
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.generate
       target: generate
       tags:
@@ -20,7 +20,7 @@ services:
     build:
       additional_contexts:
         golaberto-setup_bayt: service:golaberto-setup_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.generate
       target: generate_bayt
       args:
@@ -33,7 +33,7 @@ services:
     build:
       additional_contexts:
         golaberto-setup_srcs: service:golaberto-setup_srcs
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.generate
       target: generate_srcs
       args:

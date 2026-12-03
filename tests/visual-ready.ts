@@ -1,5 +1,9 @@
 import { query } from "./db.ts";
 
+const computationCount = JSON.parse(await Deno.readTextFile(
+  new URL("../.pronto/cluster.json", import.meta.url),
+)).computations.length;
+
 // Resolving route fixtures before the asynchronous bootstrap misses deep routes;
 // photographing while computations or downstream drains still rewrite live
 // tables expires Electric shape handles (HTTP 409) and shifts layout mid-capture,
@@ -25,7 +29,7 @@ SELECT
   (SELECT count(*) FROM expected),
   (SELECT count(*) FROM missing),
   (SELECT count(*) FROM extra),
-  (SELECT CASE WHEN count(*) = 6 AND bool_and(completed = requested AND completed > 0 AND claimed IS NULL) THEN 1 ELSE 0 END FROM compute.batch),
+  (SELECT CASE WHEN count(*) = ${computationCount} AND bool_and(completed = requested AND completed > 0 AND claimed IS NULL) THEN 1 ELSE 0 END FROM compute.batch),
   (SELECT count(*) FROM durex.work WHERE settled_at IS NULL),
   (
     (SELECT count(*) FROM player_metric_dirty) +
@@ -44,7 +48,7 @@ while (true) {
   if (expected > 0 && missing === 0 && extra === 0 && batchesReady === 1 && unsettledWork === 0 && dirtyRows === 0) {
     stable++;
     if (stable >= 3) {
-      console.log(`visual-ready: ${expected} player-stat fixture scopes and 6 computations settled`);
+      console.log(`visual-ready: ${expected} player-stat fixture scopes and ${computationCount} computations settled`);
       break;
     }
   } else {

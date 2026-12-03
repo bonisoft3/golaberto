@@ -120,12 +120,9 @@ fn run() -> Result<(), Error> {
     std::io::stdin().read_to_end(&mut body)?;
     let mut out = std::io::stdout().lock();
     match serde_json::from_slice(&body)? {
-        // http.rs runs /odds on 4 workers; the batches are seeded per index, so 1 gives the same draws.
-        // The rare-position tail is funded by a share of the wall time the
-        // stages before it took, so its draws hang on the clock; off, as
-        // upstream's RUST_ODDS_RARE_TAIL=0, the response is the seed's alone.
+        // The compute host has one WASI thread and discards stderr on success.
         Call::Odds { request, seed } => {
-            std::env::set_var("RUST_ODDS_RARE_TAIL", "0");
+            std::env::set_var("RUST_ODDS_LOG", "0");
             serde_json::to_writer(&mut out, &api::calculate(request, seed, 1, 20000)?.0)?
         }
         Call::Spi { request } => {

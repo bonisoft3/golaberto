@@ -67,9 +67,9 @@ say:
       docker:
         cmds:
           - do: docker compose build release-docker
-          - do: 'if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | is-empty) { release --skip=validate --clean } else { release --snapshot --skip=validate --clean }'
+          - do: 'if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default "") in ["" "false" "0"] { release --skip=validate --clean } else { release --snapshot --skip=validate --clean }'
             use: ./release.nu
-          - do: 'if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | is-empty) { use semver.nu [tag-on-head]; let tag = (tag-on-head); if ($tag | is-empty) { error make {msg: "no release tag on HEAD to push"} }; git push origin $tag; let image_tag = ($tag | path basename); with-env { BAYT_IMAGE_TAG: $image_tag } { docker compose build release-docker; docker compose push release-docker } }'
+          - do: 'if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default "") in ["" "false" "0"] { use semver.nu [tag-on-head]; let tag = (tag-on-head); if ($tag | is-empty) { error make {msg: "no release tag on HEAD to push"} }; git push origin $tag; let image_tag = ($tag | path basename); with-env { BAYT_IMAGE_TAG: $image_tag } { docker compose build release-docker; docker compose push release-docker } }'
         platform: docker
       gcp:
         platform: gcp
@@ -79,13 +79,34 @@ say:
         platform: k8s
         cmds:
           - do: 'use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- nu ($pronto | path join k8s release.nu)'
+      deployment-docker:
+        platform: docker
+        cmds:
+          - do: 'load-env {"PRONTO_DEPLOYMENT":"docker","SAY_RELEASE_ARGS_NAME":"golaberto"}; docker compose build release-docker'
+          - do: 'load-env {"PRONTO_DEPLOYMENT":"docker","SAY_RELEASE_ARGS_NAME":"golaberto"}; if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default "") in ["" "false" "0"] { release --skip=validate --clean } else { release --snapshot --skip=validate --clean }'
+            use: ./release.nu
+          - do: 'load-env {"PRONTO_DEPLOYMENT":"docker","SAY_RELEASE_ARGS_NAME":"golaberto"}; if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default "") in ["" "false" "0"] { use semver.nu [tag-on-head]; let tag = (tag-on-head); if ($tag | is-empty) { error make {msg: "no release tag on HEAD to push"} }; git push origin $tag; let image_tag = ($tag | path basename); with-env { BAYT_IMAGE_TAG: $image_tag } { docker compose build release-docker; docker compose push release-docker } }'
+        priority: -1
+        stop: true
+      deployment-k8s:
+        platform: k8s
+        cmds:
+          - do: 'load-env {"PRONTO_DEPLOYMENT":"k8s","SAY_RELEASE_ARGS_NAME":"golaberto"}; use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- nu ($pronto | path join k8s release.nu)'
+        priority: -1
+        stop: true
+      deployment-gcp:
+        platform: gcp
+        cmds:
+          - do: 'load-env {"PRONTO_DEPLOYMENT":"gcp","SAY_RELEASE_ARGS_NAME":"golaberto"}; use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- nu ($pronto | path join gcp release.nu)'
+        priority: -1
+        stop: true
       omnishell-bundle-k8s:
         platform: k8s
         priority: -2
         cmds:
           - do: 'use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '''') != '''' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '''') != '''' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal''s data-plane bundle an omnishell release ships"} } }; omnishell-bundle'
   self:
-    version: v0.49.4
+    version: v0.49.7
   doctor:
     do: 'use tools.nu [run-mise]; run-mise exec -- cue version; run-mise exec -- deno --version; run-mise where github:bonisoft3/pronto'
   build:
@@ -135,3 +156,15 @@ say:
         platform: k8s
         cmds:
           - do: 'use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform k8s ...(if (''SAY_VERIFY_ARGS_DOMAIN'' in $env) { [$''--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)''] } else { ["--default-domain=golaberto.bonisoft3.com"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { [''--target'', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { [''--tier'', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { [''--headless'', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { [''--session'', $env.SAY_VERIFY_ARGS_SESSION] })'
+      deployment-k8s:
+        platform: k8s
+        cmds:
+          - do: 'load-env {"PRONTO_DEPLOYMENT":"k8s","SAY_VERIFY_ARGS_NAME":"golaberto"}; use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform k8s ...(if (''SAY_VERIFY_ARGS_DOMAIN'' in $env) { [$''--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)''] } else { ["--default-domain=golaberto.bonisoft3.com"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { [''--target'', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { [''--tier'', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { [''--headless'', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { [''--session'', $env.SAY_VERIFY_ARGS_SESSION] })'
+        priority: -1
+        stop: true
+      deployment-gcp:
+        platform: gcp
+        cmds:
+          - do: 'load-env {"PRONTO_DEPLOYMENT":"gcp","SAY_VERIFY_ARGS_NAME":"golaberto"}; use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); if (''SAY_VERIFY_ARGS_DOMAIN'' in $env) or ([$env.SAY_VERIFY_ARGS_TARGET? $env.SAY_VERIFY_ARGS_TIER? $env.SAY_VERIFY_ARGS_HEADLESS? $env.SAY_VERIFY_ARGS_SESSION? $env.APP_URL?] | compact | any {|v| $v != ""}) { run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform gcp ...(if (''SAY_VERIFY_ARGS_DOMAIN'' in $env) { [$''--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)''] } else { ["--default-domain=golaberto.bonisoft3.com"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { [''--target'', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { [''--tier'', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { [''--headless'', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { [''--session'', $env.SAY_VERIFY_ARGS_SESSION] }) } else { run-mise exec -- nu ($pronto | path join gcp verify.nu) }'
+        priority: -1
+        stop: true

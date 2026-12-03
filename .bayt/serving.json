@@ -883,6 +883,11 @@
       "watch": true
     },
     {
+      "file": "shell/handlers/team-chart-context.js",
+      "target": "/srv/shell/handlers/team-chart-context.js",
+      "watch": true
+    },
+    {
       "file": "shell/handlers/team-chart-fold.js",
       "target": "/srv/shell/handlers/team-chart-fold.js",
       "watch": true
@@ -895,6 +900,11 @@
     {
       "file": "shell/handlers/team-rating-series.js",
       "target": "/srv/shell/handlers/team-rating-series.js",
+      "watch": true
+    },
+    {
+      "file": "shell/renderers/appearance-off.js",
+      "target": "/srv/shell/renderers/appearance-off.js",
       "watch": true
     },
     {
@@ -1040,6 +1050,11 @@
     {
       "file": "shell/shared/team.css",
       "target": "/srv/shell/shared/team.css",
+      "watch": true
+    },
+    {
+      "file": "shell/hatches/team-campaign-tooltip.js",
+      "target": "/srv/shell/hatches/team-campaign-tooltip.js",
       "watch": true
     },
     {
@@ -1525,6 +1540,36 @@
     {
       "file": "journal/2026-11-10-duckdb-vm-teams.png",
       "target": "/srv/docs/journal/2026-11-10-duckdb-vm-teams.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-history-campaign.png",
+      "target": "/srv/docs/journal/2026-11-24-history-campaign.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-history-desktop.png",
+      "target": "/srv/docs/journal/2026-11-24-history-desktop.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-history-match.png",
+      "target": "/srv/docs/journal/2026-11-24-history-match.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-history-touch.png",
+      "target": "/srv/docs/journal/2026-11-24-history-touch.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-history.html",
+      "target": "/srv/docs/journal/2026-11-24-history.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-12-02-campaign-touch.png",
+      "target": "/srv/docs/journal/2026-12-02-campaign-touch.png",
       "watch": true
     },
     {

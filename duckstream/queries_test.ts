@@ -23,7 +23,7 @@ const monthlyRatings = {
 
 const visible = (rows: Record<string, unknown[]>) =>
   Object.fromEntries(
-    Object.entries(rows).map(([key, values]) => [
+    Object.entries(rows).filter(([key]) => key !== "publication").map(([key, values]) => [
       key,
       values.map((value) =>
         Object.fromEntries(

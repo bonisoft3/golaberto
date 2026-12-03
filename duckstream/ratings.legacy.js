@@ -62,7 +62,8 @@ export const queries = {
     SELECT pg.id::VARCHAR AS id, pg.game_id::VARCHAR AS game_id, pg.player_id::VARCHAR AS player_id,
            (CASE WHEN pg.side = 'home' THEN x.home_id ELSE x.away_id END)::VARCHAR AS team_id,
            pg.on_minute::INTEGER AS "on", pg.off_minute::INTEGER AS "off", pg.red::BOOLEAN AS red,
-           coalesce(p.position, '') AS position
+           coalesce(p.position, '') AS position,
+           pg.additional_on::INTEGER AS additional_on, pg.additional_off::INTEGER AS additional_off
     FROM player_game pg JOIN player p ON p.id = pg.player_id JOIN recent x ON x.id = pg.game_id
     WHERE pg.off_minute::INTEGER > 0
     ORDER BY pg.id`,

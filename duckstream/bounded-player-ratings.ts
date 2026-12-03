@@ -64,10 +64,12 @@ const preparation = [
     FROM ratings_history_inputs h LEFT JOIN ratings_team_ids t ON t.id=h.team_id`,
   "DROP TABLE ratings_history_inputs",
   `CREATE TABLE ratings_appearance_inputs AS SELECT r.id,r.game_id,r.player_id,r.team_id,r.on,r.off,r.red,
+    r.additional_on,r.additional_off,
     CASE WHEN r.position IN ('dm','am') THEN 'cm'
       WHEN r.position IN ('g','dc','dl','dr','cm','fw','') THEN r.position ELSE NULL END AS position
     FROM (SELECT from_json_strict(value,'{"id":"VARCHAR","game_id":"VARCHAR","player_id":"VARCHAR","team_id":"VARCHAR",
-      "on":"INTEGER","off":"INTEGER","red":"BOOLEAN","position":"VARCHAR"}') AS r FROM ${
+      "on":"INTEGER","off":"INTEGER","red":"BOOLEAN","position":"VARCHAR",
+      "additional_on":"INTEGER","additional_off":"INTEGER"}') AS r FROM ${
     source("appearances")
   })`,
   `CREATE TABLE ratings_game_appearances AS SELECT a.* EXCLUDE(game_id),
@@ -84,8 +86,14 @@ const preparation = [
   "DROP TABLE ratings_player_appearances",
   `CREATE TABLE ratings_appearance_ordinals AS SELECT rowid AS source_row,
     row_number() OVER (ORDER BY id)::INTEGER AS id FROM ratings_typed_appearances`,
-  `CREATE TABLE ratings_appearances AS SELECT o.id,a.game_id,a.player_id,a.team_id,a.on,a.off,a.red,a.position
-    FROM ratings_typed_appearances a JOIN ratings_appearance_ordinals o ON a.rowid=o.source_row`,
+  // A resumed match's second interval is the same appearance on the pitch
+  // again; a red card ends the later one (player_ratings.pure.js).
+  `CREATE TABLE ratings_appearances AS SELECT o.id,a.game_id,a.player_id,a.team_id,a.on,a.off,
+    a.red AND a.additional_on IS NULL AS red,a.position
+    FROM ratings_typed_appearances a JOIN ratings_appearance_ordinals o ON a.rowid=o.source_row
+    UNION ALL SELECT o.id,a.game_id,a.player_id,a.team_id,a.additional_on,a.additional_off,a.red,a.position
+    FROM ratings_typed_appearances a JOIN ratings_appearance_ordinals o ON a.rowid=o.source_row
+    WHERE a.additional_on IS NOT NULL`,
   "DROP TABLE ratings_appearance_ordinals",
   "DROP TABLE ratings_typed_appearances",
   `CREATE TABLE ratings_goal_inputs AS SELECT
@@ -159,7 +167,7 @@ async function buildSlice(
     );
     const appearances = await boundedRows(
       db,
-      `SELECT * FROM ratings_appearances WHERE game_id IN (${wanted}) ORDER BY id`,
+      `SELECT * FROM ratings_appearances WHERE game_id IN (${wanted}) ORDER BY id,"on"`,
     );
     // get_rating advances only past dates strictly before the game. Its first
     // available row also covers games older than the retained history.

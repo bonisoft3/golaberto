@@ -113,9 +113,10 @@ export const plan = (inputs) => {
 };
 
 export const finish = (inputs, outputs) => {
-  if (inputs.games.length === 0) return { team_rating: [] };
+  if (inputs.games.length === 0) return { team_rating: [], rating_publication: inputs.publication ?? [] };
   const teams = numbering(inputs.teams.map((t) => t.id), "team");
   return {
+    rating_publication: inputs.publication ?? [],
     team_rating: persisted(outputs[0]).map((r) => ({
       id: uuid5(NS, `${teams.id(r.team_id)}:${r.measure_date}`),
       team_id: teams.id(r.team_id),

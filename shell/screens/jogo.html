@@ -21,11 +21,11 @@
 <nav class="local-navigation" aria-label="{msg.local_page}">
   <h2 data-text="{msg.local_page}"></h2>
   <div class="local-links">
-<a data-route="jogo" data-route-fragment="match-context-location-{id}" data-param-slug="{param.slug}" data-text="{msg.match_context_location}"></a>
 <a data-route="jogo" data-route-fragment="game-goals-{id}" data-param-slug="{param.slug}" data-text="{msg.game_goals}"></a>
 <a data-route="jogo" data-route-fragment="match-probability-{id}" data-param-slug="{param.slug}" data-text="{msg.match_probability_title}"></a>
 <a data-route="jogo" data-route-fragment="game-lineups-{id}" data-param-slug="{param.slug}" data-text="{msg.game_lineups}"></a>
 <a data-route="jogo" data-route-fragment="game-history-{id}" data-param-slug="{param.slug}" data-text="{msg.match_context_previous}"></a>
+<a data-route="jogo" data-route-fragment="match-context-location-{id}" data-param-slug="{param.slug}" data-text="{msg.match_context_location}"></a>
   </div>
 </nav>
   <p class="local-back"><a data-route="campeonato" data-param-slug="{championship.slug}" data-text="{msg.back_championship}"></a></p>
@@ -66,13 +66,6 @@
  </ol>
 </section>
  </div>
- <section class="match-context-location" aria-labelledby="match-context-location-{id}">
-  <h2 id="match-context-location-{id}" data-text="{msg.match_context_location}"></h2>
-  <div data-live="match_location" data-filter="id=eq.{id}&limit=1" data-empty="{msg.match_context_location_none}">
-   <template data-item data-when="map_embed_url=not.is.null"><div class="match-context-map-shell"><iframe class="match-context-map-embed" src="{map_embed_url}" title="{msg.match_context_map_title}" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe><p class="match-context-map-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-text="{msg.match_context_map_attribution}"></a></p><div data-text="{home_latitude}{home_longitude}{away_latitude}{away_longitude}{home_name}{away_name}{distance_km}{msg.match_context_distance}{msg.match_context_map_open}{msg.match_context_location_none}" data-text-format="match-context-map"></div></div></template>
-   <template data-item data-when="map_embed_url=is.null"><div data-text="{home_latitude}{home_longitude}{away_latitude}{away_longitude}{home_name}{away_name}{distance_km}{msg.match_context_distance}{msg.match_context_map_open}{msg.match_context_location_none}" data-text-format="match-context-map"></div></template>
-  </div>
- </section>
 </section>
           <section id="game-goals-{id}" class="goals-sec">
             <h2 data-text="{msg.game_goals}"></h2>
@@ -85,6 +78,8 @@
           <section class="match-probability-shell" aria-labelledby="match-probability-{id}">
  <h2 id="match-probability-{id}" data-text="{msg.match_probability_title}"></h2>
  <div data-live="match_probability_scenario" data-filter="id=eq.{id}" data-machine='{"field":"state","initial":"ready","states":{"ready":{"on":{"input@match-probability-minute":{"assign":{"minute":{"type":"event","params":{"field":"value"}}}},"input@match-probability-added":{"assign":{"added_time":{"type":"event","params":{"field":"value"}}}},"click@match-probability-add-goal":{"guard":{"type":"match-probability-event-control","params":{"operation":"can-add"}},"assign":{"next_event_id":{"type":"match-probability-event-control","params":{"operation":"next-id"}},"event_sequence":{"type":"match-probability-event-control","params":{"operation":"next-sequence"}},"event_count":{"type":"match-probability-event-control","params":{"operation":"next-count"}}},"effect":{"op":"create","entity":"match_probability_scenario_event","values":{"id":"{next_event_id}","game_id":"{id}","state":"ready","sequence":"{event_sequence}","kind":"goal","side":"home","minute":0}}},"click@match-probability-add-red-card":{"guard":{"type":"match-probability-event-control","params":{"operation":"can-add"}},"assign":{"next_event_id":{"type":"match-probability-event-control","params":{"operation":"next-id"}},"event_sequence":{"type":"match-probability-event-control","params":{"operation":"next-sequence"}},"event_count":{"type":"match-probability-event-control","params":{"operation":"next-count"}}},"effect":{"op":"create","entity":"match_probability_scenario_event","values":{"id":"{next_event_id}","game_id":"{id}","state":"ready","sequence":"{event_sequence}","kind":"red_card","side":"home","minute":0}}}}}}}' data-empty-row='{"id":"{id}","state":"ready","minute":"0","added_time":"5","event_sequence":0,"next_event_id":"","event_count":0,"events_json":"[]","payload_json":"","home_name":"","away_name":""}' data-on-mutation="match-probability-seed" data-read-stored="match_probability_scenario?id=eq.{id}" data-read-source="match_probability?id=eq.{id}&limit=1">
+  <div class="match-probability-source" data-live="match_probability" data-filter="id=eq.{id}&limit=1" data-empty="{msg.match_probability_no_data}"><template data-item><span hidden></span></template></div>
+  <div data-text="{payload_json}{minute}{added_time}{events_json}{home_name}{away_name}{msg.match_probability_draw}{msg.match_probability_prematch}{msg.match_probability_rated_on}{msg.match_probability_timeline}{msg.match_probability_missing_rating}{msg.match_probability_ambiguous_rating}{msg.match_probability_unknown_minute}{msg.match_probability_event_limit}{msg.match_probability_invalid_scenario}{msg.chart_locale}{msg.match_probability_minute}" data-text-format="match-probability"></div>
   <fieldset class="match-probability-controls"><legend data-text="{msg.match_probability_scenario}"></legend>
    <div class="match-probability-control-grid">
     <label><span data-text="{msg.match_probability_minute}"></span><input id="match-probability-minute" type="number" min="0" max="130" step="1" value="{minute}"></label>
@@ -111,8 +106,7 @@
    <p class="hint" data-text="{msg.match_probability_scenario_hint}"></p>
    <div data-live="match_probability_scenario" data-filter="id=eq.{id}&event_sequence=eq.2147483647" data-empty=""><template data-item><p role="status" data-text="{msg.match_probability_sequence_exhausted}"></p></template></div>
   </fieldset>
-  <div class="match-probability-source" data-live="match_probability" data-filter="id=eq.{id}&limit=1" data-empty="{msg.match_probability_no_data}"><template data-item><span hidden></span></template></div>
-  <div data-text="{payload_json}{minute}{added_time}{events_json}{home_name}{away_name}{msg.match_probability_draw}{msg.match_probability_prematch}{msg.match_probability_rated_on}{msg.match_probability_timeline}{msg.match_probability_missing_rating}{msg.match_probability_ambiguous_rating}{msg.match_probability_unknown_minute}{msg.match_probability_event_limit}{msg.match_probability_invalid_scenario}{msg.chart_locale}{msg.match_probability_minute}" data-text-format="match-probability"></div>
+
  </div>
 </section>
           <section id="game-lineups-{id}" class="lineups">
@@ -122,14 +116,14 @@
  <caption data-text="{home_name}"></caption>
  <thead><tr><th scope="col" data-text="{msg.col_player}"></th><th scope="col" class="num"><abbr title="{msg.col_position_long}" data-text="{msg.col_pos}"></abbr></th><th scope="col" class="num" data-text="{msg.col_on}"></th><th scope="col" class="num" data-text="{msg.col_off}"></th><th scope="col" class="num"><abbr title="{msg.col_contribution_long}" data-text="{msg.col_contribution}"></abbr></th><th scope="col"><span class="visually-hidden" data-text="{msg.col_cards}"></span></th></tr></thead>
  <tbody data-live="match_lineup" data-filter="game_id=eq.{id}&side=eq.home&limit=100" data-order="bench.asc,on_minute.asc,id.asc" data-empty="{msg.game_no_lineup}">
-  <template data-item><tr data-yellow="{yellow}" data-red="{red}" data-bench="{bench}"><td><a data-route="jogador" data-param-slug="{player_slug}" data-text="{player_name}"></a></td><td class="num" data-text="{position}"></td><td class="num" data-text="{on_minute}"></td><td class="num" data-text="{off_minute}"></td><td class="num" data-text="{contribution}" data-text-format="number"></td><td class="cards"><i class="yellow" title="{msg.card_yellow}"></i><i class="red" title="{msg.card_red}"></i></td></tr></template>
+  <template data-item><tr data-yellow="{yellow}" data-red="{red}" data-bench="{bench}"><td><a data-route="jogador" data-param-slug="{player_slug}" data-text="{player_name}"></a></td><td class="num" data-text="{position}"></td><td class="num" data-text="{on_minute}"></td><td class="num" data-text="{off_minute}{additional_on}{additional_off}" data-text-format="appearance-off"></td><td class="num" data-text="{contribution}" data-text-format="number"></td><td class="cards"><i class="yellow" title="{msg.card_yellow}"></i><i class="red" title="{msg.card_red}"></i></td></tr></template>
  </tbody>
 </table>
               <table class="grid lineup" data-side="away">
  <caption data-text="{away_name}"></caption>
  <thead><tr><th scope="col" data-text="{msg.col_player}"></th><th scope="col" class="num"><abbr title="{msg.col_position_long}" data-text="{msg.col_pos}"></abbr></th><th scope="col" class="num" data-text="{msg.col_on}"></th><th scope="col" class="num" data-text="{msg.col_off}"></th><th scope="col" class="num"><abbr title="{msg.col_contribution_long}" data-text="{msg.col_contribution}"></abbr></th><th scope="col"><span class="visually-hidden" data-text="{msg.col_cards}"></span></th></tr></thead>
  <tbody data-live="match_lineup" data-filter="game_id=eq.{id}&side=eq.away&limit=100" data-order="bench.asc,on_minute.asc,id.asc" data-empty="{msg.game_no_lineup}">
-  <template data-item><tr data-yellow="{yellow}" data-red="{red}" data-bench="{bench}"><td><a data-route="jogador" data-param-slug="{player_slug}" data-text="{player_name}"></a></td><td class="num" data-text="{position}"></td><td class="num" data-text="{on_minute}"></td><td class="num" data-text="{off_minute}"></td><td class="num" data-text="{contribution}" data-text-format="number"></td><td class="cards"><i class="yellow" title="{msg.card_yellow}"></i><i class="red" title="{msg.card_red}"></i></td></tr></template>
+  <template data-item><tr data-yellow="{yellow}" data-red="{red}" data-bench="{bench}"><td><a data-route="jogador" data-param-slug="{player_slug}" data-text="{player_name}"></a></td><td class="num" data-text="{position}"></td><td class="num" data-text="{on_minute}"></td><td class="num" data-text="{off_minute}{additional_on}{additional_off}" data-text-format="appearance-off"></td><td class="num" data-text="{contribution}" data-text-format="number"></td><td class="cards"><i class="yellow" title="{msg.card_yellow}"></i><i class="red" title="{msg.card_red}"></i></td></tr></template>
  </tbody>
 </table>
             </div>
@@ -146,6 +140,13 @@
 </a></li></template>
  </ol>
 </section>
+           <section class="match-context-location" aria-labelledby="match-context-location-{id}">
+  <h2 id="match-context-location-{id}" data-text="{msg.match_context_location}"></h2>
+  <div data-live="match_location" data-filter="id=eq.{id}&limit=1" data-empty="{msg.match_context_location_none}">
+   <template data-item data-when="map_embed_url=not.is.null"><div class="match-context-map-shell"><iframe class="match-context-map-embed" src="{map_embed_url}" title="{msg.match_context_map_title}" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe><p class="match-context-map-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-text="{msg.match_context_map_attribution}"></a></p><div data-text="{home_latitude}{home_longitude}{away_latitude}{away_longitude}{home_name}{away_name}{distance_km}{msg.match_context_distance}{msg.match_context_map_open}{msg.match_context_location_none}" data-text-format="match-context-map"></div></div></template>
+   <template data-item data-when="map_embed_url=is.null"><div data-text="{home_latitude}{home_longitude}{away_latitude}{away_longitude}{home_name}{away_name}{distance_km}{msg.match_context_distance}{msg.match_context_map_open}{msg.match_context_location_none}" data-text-format="match-context-map"></div></template>
+  </div>
+ </section>
           <nav class="buttons"><a class="btn-quiet" data-route="historico-jogo" data-param-slug="{param.slug}" data-text="{msg.community_history}"></a></nav>
         </div>
       </div>

@@ -216,25 +216,41 @@ svg .zone-paint--hex { fill-opacity: calc(var(--paint-opacity, 1) * var(--hex-di
 @media (prefers-color-scheme: dark) { :root { --hex-dim: .4; } }
 .screen[data-state$="-dark"] { --hex-dim: .4; }
 
-/* Combined campaign history: team color and metric stroke carry separate keys. */
-.team-chart--combined .team-chart__line--position { stroke-dasharray: 5 3; }
-.team-chart--combined .team-chart__point--position { fill: var(--surface); stroke: var(--primary); stroke-width: 1.5; }
+.team-chart--combined .team-chart__svg { width: 100%; height: auto; min-height: 0; max-height: none; }
+.team-chart--combined .team-chart__plot { fill: var(--surface); }
+.team-chart--combined .team-chart__plot-border { fill: none; stroke: var(--border); stroke-width: 1; }
+.team-chart--combined .team-chart__grid { stroke: var(--border); stroke-opacity: .35; }
+.team-chart--combined .team-chart__zone { --paint-opacity: .2; }
+.team-chart--combined .team-chart__zone:not(.zone-paint--hex) { fill-opacity: var(--paint-opacity); }
+.team-chart--combined .team-chart__bar { stroke-width: 2; fill-opacity: .4; }
+.team-chart--combined .team-chart__bar--w { fill: var(--form-win); stroke: var(--form-win); }
+.team-chart--combined .team-chart__bar--d, .team-chart--combined .team-chart__bar--unknown { fill: var(--form-draw); stroke: var(--form-draw); }
+.team-chart--combined .team-chart__bar--l { fill: var(--form-loss); stroke: var(--form-loss); }
+.team-chart--combined .team-chart__line--position { stroke: var(--primary); stroke-width: 1; stroke-dasharray: none; }
+.team-chart--combined .team-chart__point--position { fill: var(--surface); stroke: var(--primary); stroke-width: 2; }
+.team-chart--combined .team-chart__series--2 .team-chart__line--position { stroke: var(--accent); }
 .team-chart--combined .team-chart__series--2 .team-chart__point--position { fill: var(--surface); stroke: var(--accent); }
+.team-chart--combined .team-chart__link:is(:hover, :focus) .team-chart__point--position { stroke: var(--primary); }
+.team-chart--combined .team-chart__series--2 .team-chart__link:is(:hover, :focus) .team-chart__point--position { stroke: var(--accent); }
 .team-chart--combined .team-chart__legend { flex-wrap: wrap; }
-.team-chart__axis-label { fill: var(--secondary); font-size: var(--type-label); }
-.team-chart__metric-legend { display: flex; flex-wrap: wrap; gap: var(--sp-lg); margin: var(--sp-sm) 0; padding: 0; list-style: none; font-size: var(--type-label); color: var(--secondary); }
-.team-chart__metric-legend li { display: inline-flex; align-items: center; gap: var(--sp-sm); }
-.team-chart__metric-legend li::before { content: ""; width: 1.5rem; border-top: var(--border-size-2) solid currentColor; }
-.team-chart__metric-legend .team-chart__metric--position::before { border-top-style: dashed; }
-.team-chart--combined .team-chart__line--points { stroke-dasharray: none; }
-.team-chart--combined .team-chart__legend--2 { text-decoration: none; }
-.team-chart--combined { container-type: inline-size; }
-@container (max-width: 520px) {
-  .team-chart--combined .team-chart__axis-value { font-size: var(--type-subtitle); }
+.team-chart--combined .team-chart__legend li { color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: var(--sp-sm); position: relative; }
+.team-chart--combined .team-chart__legend li::before { content: ""; width: var(--sp-xl); height: var(--sp-md); background: linear-gradient(var(--primary), var(--primary)) center / 100% var(--border-size-1) no-repeat; }
+.team-chart--combined .team-chart__legend li::after { content: ""; position: absolute; left: var(--sp-sm); width: var(--sp-md); height: var(--sp-md); box-sizing: border-box; border: var(--border-size-2) solid var(--primary); border-radius: 50%; background: var(--surface); }
+.team-chart--combined .team-chart__legend .team-chart__legend--2::before { background-image: linear-gradient(var(--accent), var(--accent)); }
+.team-chart--combined .team-chart__legend .team-chart__legend--2::after { border-color: var(--accent); }
+.team-chart--combined .team-chart__hit { fill: transparent; stroke: none; }
+.team-chart__tooltip:not([popover]) { display: none; }
+.team-chart__tooltip[popover] {
+  position: fixed; inset: auto; margin: 0; box-sizing: border-box;
+  max-width: min(24rem, calc(100vw - 2 * var(--sp-md))); padding: var(--sp-md);
+  border: var(--border-size-1) solid var(--border); background: var(--surface); color: var(--primary);
+  box-shadow: var(--shadow-3); font-size: var(--type-label); overflow-wrap: anywhere; pointer-events: none;
 }
-@container (max-width: 360px) {
-  .team-chart--combined .team-chart__axis-value { font-size: var(--type-title); }
-}
+.team-chart__tooltip::backdrop { pointer-events: none; }
+.team-chart__tooltip > p { margin: 0; }
+.team-chart__tooltip-team { font-weight: 700; }
+.team-chart__tooltip .team-chart__tooltip-match { margin-block: var(--sp-sm); }
+.team-chart__tooltip-values { color: var(--secondary); font-variant-numeric: tabular-nums; }
 
 /* Hydration can briefly replace the SSR chart with its empty tab row. */
 .team-rating-history { container-type: inline-size; }

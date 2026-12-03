@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GolAberto — Historical odds and campaign inspection</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:1100px;margin:40px auto;padding:0 24px;background:#f6f8ef;color:#202719}figure{margin:16px 0}img{max-width:100%;height:auto}.states{display:flex;gap:20px;flex-wrap:wrap}.states figure{flex:1;min-width:240px;max-width:390px}</style>
+<header><h1>GolAberto — The Open Football Statistics Encyclopedia</h1><p>Football results, standings, ratings, and championship probabilities. <a href="../journal.html">Project journal</a></p></header>
+<article>
+<h2>2026-11-24 — Historical odds and inspectable campaign charts</h2>
+<p>Historical odds now use daily team ratings through the current bounded computation pipeline. Fixture reconciliation preserves canonical match identities. Corrected results invalidate affected computed history while imported history remains intact.</p>
+<p>On a 390-pixel touch viewport, the first tap on a campaign sample exposed the fixture, score, points, and rank without navigating. A second tap opened that match. A 1440-pixel desktop playtest also verified hover inspection and click navigation.</p>
+<div class="states">
+<figure><img src="2026-11-24-history-campaign.png" alt="Campaign chart before a touch selection"><figcaption>Before selection.</figcaption></figure>
+<figure><img src="2026-11-24-history-touch.png" alt="Campaign tooltip showing Internacional 0–1 Athletico, three points, eighth position"><figcaption>First tap inspects the result and standing.</figcaption></figure>
+<figure><img src="2026-11-24-history-match.png" alt="The selected Internacional versus Athletico match page"><figcaption>Second tap opens the match.</figcaption></figure>
+</div>
+<figure><img src="2026-11-24-history-desktop.png" alt="Desktop campaign chart with the same fixture tooltip"><figcaption>Desktop hover inspection.</figcaption></figure>
+<p>Doctor, generation, lint, build, and unit tests passed. All 37 computation tests load the deployed source declarations. Six history database tests passed against the settled live stack after isolating their queues from seeded computed history. Replay and visual integration, all 123 constraint tests, acceptance, and live-statistics verification passed. The final integration groups ran serially after Docker became unresponsive during parallel execution. The match probability payload carries match status so server rendering never asks the scenario row for a missing field.</p>
+</article>
+</html>

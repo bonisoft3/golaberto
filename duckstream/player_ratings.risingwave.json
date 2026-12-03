@@ -1,5 +1,5 @@
 {
-  "sql": "CREATE TABLE source_championship(id VARCHAR, category_id VARCHAR);\nCREATE TABLE source_phase(id VARCHAR, championship_id VARCHAR);\nCREATE TABLE source_game(\n id VARCHAR, phase_id VARCHAR, home_id VARCHAR, away_id VARCHAR,\n home_field INTEGER, home_aet INTEGER, played BOOLEAN, utc TIMESTAMP(6),\n moment BIGINT, \"date\" VARCHAR, cutoff VARCHAR\n);\nCREATE TABLE source_team(id VARCHAR);\nCREATE TABLE source_team_rating(team_id VARCHAR, measure_date VARCHAR, offense DOUBLE, defense DOUBLE);\nCREATE TABLE source_player(id VARCHAR, position VARCHAR);\nCREATE TABLE source_player_game(id VARCHAR, game_id VARCHAR, player_id VARCHAR, side VARCHAR,\n on_minute INTEGER, off_minute INTEGER, red BOOLEAN);\nCREATE TABLE source_goal(id VARCHAR, game_id VARCHAR, player_id VARCHAR, side VARCHAR,\n minute INTEGER, penalty BOOLEAN, own_goal BOOLEAN);\nCREATE LOCAL VIEW archive AS\n SELECT x.* FROM source_game x\n JOIN source_team h ON h.id=x.home_id\n JOIN source_team a ON a.id=x.away_id\n JOIN source_phase p ON p.id=x.phase_id\n JOIN source_championship c ON c.id=p.championship_id\n WHERE c.category_id IS NULL AND x.played;\nCREATE LOCAL VIEW statistics_window AS SELECT MAX(utc) AS latest FROM archive;\nCREATE LOCAL VIEW boundary AS\n SELECT MAX(w.latest) AS latest, MIN(x.cutoff) AS cutoff\n FROM statistics_window w LEFT JOIN archive x ON x.utc=w.latest;\nCREATE LOCAL VIEW rated_teams AS\n SELECT DISTINCT r.team_id FROM source_team_rating r CROSS JOIN boundary b WHERE r.measure_date > b.cutoff;\nCREATE LOCAL VIEW recent AS\n SELECT x.* FROM archive x\n JOIN rated_teams rh ON rh.team_id=x.home_id\n JOIN rated_teams ra ON ra.team_id=x.away_id\n CROSS JOIN boundary b WHERE x.utc > b.latest + INTERVAL '-1456' DAY;\nCREATE LOCAL VIEW recent_teams AS\n SELECT home_id AS team_id FROM recent\n UNION\n SELECT away_id AS team_id FROM recent;\nCREATE MATERIALIZED VIEW result_games AS\n SELECT id,home_id,away_id,home_field,home_aet,moment,\"date\" FROM recent;\nCREATE MATERIALIZED VIEW result_cutoff AS SELECT cutoff AS since FROM boundary;\nCREATE MATERIALIZED VIEW result_teams AS SELECT id FROM source_team;\nCREATE MATERIALIZED VIEW result_players AS SELECT id FROM source_player;\nCREATE MATERIALIZED VIEW result_team_ratings AS\n SELECT r.team_id,r.measure_date,r.offense,r.defense\n FROM source_team_rating r\n JOIN recent_teams t ON t.team_id=r.team_id\n CROSS JOIN boundary b\n WHERE r.measure_date > b.cutoff;\nCREATE MATERIALIZED VIEW result_appearances AS\n SELECT pg.id,pg.game_id,pg.player_id,CASE WHEN pg.side='home' THEN x.home_id ELSE x.away_id END AS team_id,\n pg.on_minute AS \"on\",pg.off_minute AS \"off\",pg.red,COALESCE(p.position,'') AS position\n FROM source_player_game pg JOIN source_player p ON p.id=pg.player_id JOIN recent x ON x.id=pg.game_id\n WHERE pg.off_minute>0;\nCREATE MATERIALIZED VIEW result_goals AS\n SELECT q.id AS __order,q.game_id,q.player_id,\n CASE WHEN (q.side='home')<>q.own_goal THEN x.home_id ELSE x.away_id END AS team_id,\n q.minute AS \"time\",q.penalty,q.own_goal\n FROM source_goal q JOIN source_player p ON p.id=q.player_id\n JOIN recent x ON x.id=q.game_id WHERE q.minute IS NOT NULL;\n",
+  "sql": "CREATE TABLE source_championship(id VARCHAR, category_id VARCHAR);\nCREATE TABLE source_phase(id VARCHAR, championship_id VARCHAR);\nCREATE TABLE source_game(\n id VARCHAR, phase_id VARCHAR, home_id VARCHAR, away_id VARCHAR,\n home_field INTEGER, home_aet INTEGER, played BOOLEAN, utc TIMESTAMP(6),\n moment BIGINT, \"date\" VARCHAR, cutoff VARCHAR\n);\nCREATE TABLE source_team(id VARCHAR);\nCREATE TABLE source_team_rating(team_id VARCHAR, measure_date VARCHAR, offense DOUBLE, defense DOUBLE);\nCREATE TABLE source_player(id VARCHAR, position VARCHAR);\nCREATE TABLE source_player_game(id VARCHAR, game_id VARCHAR, player_id VARCHAR, side VARCHAR,\n on_minute INTEGER, off_minute INTEGER, red BOOLEAN, additional_on INTEGER, additional_off INTEGER);\nCREATE TABLE source_goal(id VARCHAR, game_id VARCHAR, player_id VARCHAR, side VARCHAR,\n minute INTEGER, penalty BOOLEAN, own_goal BOOLEAN);\nCREATE LOCAL VIEW archive AS\n SELECT x.* FROM source_game x\n JOIN source_team h ON h.id=x.home_id\n JOIN source_team a ON a.id=x.away_id\n JOIN source_phase p ON p.id=x.phase_id\n JOIN source_championship c ON c.id=p.championship_id\n WHERE c.category_id IS NULL AND x.played;\nCREATE LOCAL VIEW statistics_window AS SELECT MAX(utc) AS latest FROM archive;\nCREATE LOCAL VIEW boundary AS\n SELECT MAX(w.latest) AS latest, MIN(x.cutoff) AS cutoff\n FROM statistics_window w LEFT JOIN archive x ON x.utc=w.latest;\nCREATE LOCAL VIEW rated_teams AS\n SELECT DISTINCT r.team_id FROM source_team_rating r CROSS JOIN boundary b WHERE r.measure_date > b.cutoff;\nCREATE LOCAL VIEW recent AS\n SELECT x.* FROM archive x\n JOIN rated_teams rh ON rh.team_id=x.home_id\n JOIN rated_teams ra ON ra.team_id=x.away_id\n CROSS JOIN boundary b WHERE x.utc > b.latest + INTERVAL '-1456' DAY;\nCREATE LOCAL VIEW recent_teams AS\n SELECT home_id AS team_id FROM recent\n UNION\n SELECT away_id AS team_id FROM recent;\nCREATE MATERIALIZED VIEW result_games AS\n SELECT id,home_id,away_id,home_field,home_aet,moment,\"date\" FROM recent;\nCREATE MATERIALIZED VIEW result_cutoff AS SELECT cutoff AS since FROM boundary;\nCREATE MATERIALIZED VIEW result_teams AS SELECT id FROM source_team;\nCREATE MATERIALIZED VIEW result_players AS SELECT id FROM source_player;\nCREATE MATERIALIZED VIEW result_team_ratings AS\n SELECT r.team_id,r.measure_date,r.offense,r.defense\n FROM source_team_rating r\n JOIN recent_teams t ON t.team_id=r.team_id\n CROSS JOIN boundary b\n WHERE r.measure_date > b.cutoff;\nCREATE MATERIALIZED VIEW result_appearances AS\n SELECT pg.id,pg.game_id,pg.player_id,CASE WHEN pg.side='home' THEN x.home_id ELSE x.away_id END AS team_id,\n pg.on_minute AS \"on\",pg.off_minute AS \"off\",pg.red,COALESCE(p.position,'') AS position,\n pg.additional_on,pg.additional_off\n FROM source_player_game pg JOIN source_player p ON p.id=pg.player_id JOIN recent x ON x.id=pg.game_id\n WHERE pg.off_minute>0;\nCREATE MATERIALIZED VIEW result_goals AS\n SELECT q.id AS __order,q.game_id,q.player_id,\n CASE WHEN (q.side='home')<>q.own_goal THEN x.home_id ELSE x.away_id END AS team_id,\n q.minute AS \"time\",q.penalty,q.own_goal\n FROM source_goal q JOIN source_player p ON p.id=q.player_id\n JOIN recent x ON x.id=q.game_id WHERE q.minute IS NOT NULL;\n",
   "incremental": {
     "inputs": {
       "source_championship": {
@@ -28,7 +28,7 @@
       },
       "source_player_game": {
         "table": "player_game",
-        "projection": "CAST(\"id\" AS VARCHAR) AS \"id\", CAST(\"game_id\" AS VARCHAR) AS \"game_id\", CAST(\"player_id\" AS VARCHAR) AS \"player_id\", CAST(\"side\" AS VARCHAR) AS \"side\", CAST(\"on_minute\" AS INTEGER) AS \"on_minute\", CAST(\"off_minute\" AS INTEGER) AS \"off_minute\", CAST(\"red\" AS BOOLEAN) AS \"red\""
+        "projection": "CAST(\"id\" AS VARCHAR) AS \"id\", CAST(\"game_id\" AS VARCHAR) AS \"game_id\", CAST(\"player_id\" AS VARCHAR) AS \"player_id\", CAST(\"side\" AS VARCHAR) AS \"side\", CAST(\"on_minute\" AS INTEGER) AS \"on_minute\", CAST(\"off_minute\" AS INTEGER) AS \"off_minute\", CAST(\"red\" AS BOOLEAN) AS \"red\", CAST(\"additional_on\" AS INTEGER) AS \"additional_on\", CAST(\"additional_off\" AS INTEGER) AS \"additional_off\""
       },
       "source_goal": {
         "table": "goal",
@@ -179,7 +179,7 @@
       ]
     },
     "source_player_game": {
-      "query": "SELECT CAST(\"id\" AS VARCHAR) AS \"id\", CAST(\"game_id\" AS VARCHAR) AS \"game_id\", CAST(\"player_id\" AS VARCHAR) AS \"player_id\", CAST(\"side\" AS VARCHAR) AS \"side\", CAST(\"on_minute\" AS INTEGER) AS \"on_minute\", CAST(\"off_minute\" AS INTEGER) AS \"off_minute\", CAST(\"red\" AS BOOLEAN) AS \"red\" FROM \"player_game\"",
+      "query": "SELECT CAST(\"id\" AS VARCHAR) AS \"id\", CAST(\"game_id\" AS VARCHAR) AS \"game_id\", CAST(\"player_id\" AS VARCHAR) AS \"player_id\", CAST(\"side\" AS VARCHAR) AS \"side\", CAST(\"on_minute\" AS INTEGER) AS \"on_minute\", CAST(\"off_minute\" AS INTEGER) AS \"off_minute\", CAST(\"red\" AS BOOLEAN) AS \"red\", CAST(\"additional_on\" AS INTEGER) AS \"additional_on\", CAST(\"additional_off\" AS INTEGER) AS \"additional_off\" FROM \"player_game\"",
       "fields": [
         {
           "name": "id",
@@ -208,6 +208,14 @@
         {
           "name": "red",
           "type": "BOOLEAN"
+        },
+        {
+          "name": "additional_on",
+          "type": "INTEGER"
+        },
+        {
+          "name": "additional_off",
+          "type": "INTEGER"
         }
       ]
     },
@@ -361,6 +369,14 @@
         {
           "name": "position",
           "type": "VARCHAR"
+        },
+        {
+          "name": "additional_on",
+          "type": "INTEGER"
+        },
+        {
+          "name": "additional_off",
+          "type": "INTEGER"
         }
       ]
     },

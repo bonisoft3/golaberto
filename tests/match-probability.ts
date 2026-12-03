@@ -80,7 +80,8 @@ Deno.test("match probability selects historical ratings and bounds timed events"
 
     DO $$ DECLARE payload jsonb; BEGIN
       SELECT payload_json::jsonb INTO payload FROM match_probability WHERE id='${dayGame}';
-      IF payload#>>'{home_measure_date}'<>'2026-01-01'
+      IF payload->'played' IS DISTINCT FROM 'true'::jsonb
+        OR payload#>>'{home_measure_date}'<>'2026-01-01'
         OR payload#>>'{away_measure_date}'<>'2026-01-02'
         OR abs((payload#>>'{home_power}')::double precision-1.7132705603476661)>1e-12
         OR abs((payload#>>'{away_power}')::double precision-0.7115873134210589)>1e-12
@@ -89,8 +90,21 @@ Deno.test("match probability selects historical ratings and bounds timed events"
         OR jsonb_array_length(payload->'red_cards')<>1 OR payload#>>'{red_cards,0,minute}'<>'20'
       THEN RAISE EXCEPTION 'day cutoff, powers, or known event payload changed: %',payload; END IF;
 
+      UPDATE game SET home_aet=1,away_aet=0 WHERE id='${dayGame}';
+      INSERT INTO goal(game_id,player_id,side,minute,aet) VALUES
+        ('${dayGame}','${player}','home',107,false),('${dayGame}','${player}','home',105,true);
+      SELECT payload_json::jsonb INTO payload FROM match_probability WHERE id='${dayGame}';
+      IF payload->>'timeline_status' IS DISTINCT FROM 'available'
+        OR jsonb_array_length(payload->'goals')<>2
+        OR payload#>>'{goals,1,minute}' IS DISTINCT FROM '107'
+      THEN RAISE EXCEPTION 'regulation stoppage and extra-time goals were conflated: %',payload; END IF;
+      UPDATE player_game SET off_minute=110 WHERE game_id='${dayGame}' AND red;
+      SELECT payload_json::jsonb INTO payload FROM match_probability WHERE id='${dayGame}';
+      IF payload->>'timeline_status' IS DISTINCT FROM 'unknown-event-minute'
+      THEN RAISE EXCEPTION 'a red card with unknown period entered regulation: %',payload; END IF;
+
       SELECT payload_json::jsonb INTO payload FROM match_probability WHERE id='${kickoffGame}';
-      IF payload#>>'{home_measure_date}'<>'2026-01-03'
+      IF payload#>>'{home_measure_date}'<>'2026-01-01'
         OR payload#>>'{away_measure_date}'<>'2026-01-02'
         OR payload#>>'{rating_status}'<>'available'
         OR payload#>>'{timeline_status}'<>'unknown-event-minute'
@@ -104,6 +118,9 @@ Deno.test("match probability selects historical ratings and bounds timed events"
       THEN RAISE EXCEPTION 'ambiguous latest ratings were used: %',payload; END IF;
 
       SELECT payload_json::jsonb INTO payload FROM match_probability WHERE id='${missingGame}';
+      IF payload->'played' IS DISTINCT FROM 'false'::jsonb THEN
+        RAISE EXCEPTION 'an unplayed fixture lost its status in the scenario payload';
+      END IF;
       IF payload#>>'{rating_status}'<>'missing-rating' OR payload#>>'{timeline_status}'<>'missing-rating'
       THEN RAISE EXCEPTION 'missing ratings were fabricated: %',payload; END IF;
 
@@ -125,9 +142,9 @@ Deno.test("match probability selects historical ratings and bounds timed events"
         FOR cutoff IN SELECT * FROM (VALUES
           (NULL::timestamptz,'2026-01-01'),
           ('2026-01-03T00:00:00Z'::timestamptz,'2026-01-01'),
-          ('2026-01-03T00:00:00.000001Z'::timestamptz,'2026-01-03'),
-          ('2026-01-03T23:59:59Z'::timestamptz,'2026-01-03'),
-          ('2026-01-03T23:30:00-03:00'::timestamptz,'2026-01-04')
+          ('2026-01-03T00:00:00.000001Z'::timestamptz,'2026-01-01'),
+          ('2026-01-03T23:59:59Z'::timestamptz,'2026-01-01'),
+          ('2026-01-03T23:30:00-03:00'::timestamptz,'2026-01-03')
         ) cases(instant,expected) LOOP
           UPDATE game SET kickoff=cutoff.instant WHERE id='${kickoffGame}';
           SELECT payload_json::jsonb INTO payload FROM match_probability WHERE id='${kickoffGame}';
@@ -158,7 +175,7 @@ Deno.test("historical probability lookups bound the indexed rating date for both
       EXECUTE format('EXPLAIN (FORMAT JSON) SELECT * FROM match_probability WHERE id=%L',game_id) INTO plan;
       IF (SELECT count(DISTINCT node->>'Alias')
           FROM jsonb_path_query(plan,'$.** ? (@."Relation Name" == "team_rating")') node
-          WHERE jsonb_path_exists(node,'$.** ? (@."Index Cond" like_regex "measure_date.*<=")'))<2
+          WHERE jsonb_path_exists(node,'$.** ? (@."Index Cond" like_regex "measure_date.*<")'))<2
       THEN RAISE EXCEPTION 'historical rating lookup lost its indexed date bound: %',plan; END IF;
     END $$;
     ROLLBACK;`);

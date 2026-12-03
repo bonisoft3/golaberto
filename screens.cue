@@ -529,7 +529,7 @@ _chancesMarkup: """
 	                      <template data-item>
 	                        <div class="row" role="row">
 	                          <span class="pos" role="cell" data-text="{rank}"></span><span class="name" role="rowheader"><a data-route="equipe" data-param-slug="{team.slug}"><span class="archive-icon" data-text="{team_id}|{team_name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team_name}"></span></a></span><span class="pts" role="cell" data-text="{points}"></span>
-	                          <span class="cells" data-live="zone_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="first.asc,last.asc" data-empty=""><template data-item><span class="pct" role="cell" data-zone="{color}" style="--zone-source: {color}" data-band="{band}"><span aria-hidden="true" data-text="{percent}\u001f{msg.chart_locale}\u001fcompact-percent" data-text-format="position-odds"></span><span class="visually-hidden"><span class="exact" data-text="{percent}" data-text-format="number"></span>%</span>\(_reachMark)</span></template></span>
+	                          <span class="cells" data-live="zone_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="first.asc,last.asc" data-empty=""><template data-item><span class="pct" role="cell" data-zone="{color}" style="--zone-source: {color}" data-band="{band}"><span aria-hidden="true" data-text="{percent}\u001f{msg.chart_locale}\u001fcompact-percent\u001f{outside_percent}" data-text-format="position-odds"></span><span class="visually-hidden"><span class="exact" data-text="{percent}\u001f{msg.chart_locale}\u001fexact-number\u001f{outside_percent}" data-text-format="position-odds"></span>%</span>\(_reachMark)</span></template></span>
 	                        </div>
 	                      </template>
 	                    </div>
@@ -546,7 +546,7 @@ _chancesMarkup: """
 	                      <template data-item>
 	                        <div class="row" role="row">
 	                          <span class="pos" role="cell" data-text="{rank}"></span><span class="name" role="rowheader"><a data-route="equipe" data-param-slug="{team.slug}"><span class="archive-icon" data-text="{team_id}|{team_name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team_name}"></span></a></span>
-	                          <span class="cells" data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="position.asc" data-empty=""><template data-item><span class="heat-cell" role="cell" data-band="{band}" data-current="{current}" title="{percent}%"><span class="visually-hidden"><span class="exact" data-text="{percent}" data-text-format="number"></span>%</span>\(_reachMark)</span></template></span>
+	                          <span class="cells" data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="position.asc" data-empty=""><template data-item><span class="heat-cell" role="cell" data-band="{band}" data-current="{current}" title="{percent}%"><span class="visually-hidden"><span class="exact" data-text="{percent}\u001f{msg.chart_locale}\u001fexact-number" data-text-format="position-odds"></span>%</span>\(_reachMark)</span></template></span>
 	                        </div>
 	                      </template>
 	                    </div>
@@ -588,11 +588,11 @@ _jogoMarkup: """
 		route:  "jogo"
 		params: #" data-param-slug="{param.slug}""#
 		links: [
-			{key: "location", label: "match_context_location", fragment: "match-context-location-{id}"},
 			{key: "goals", label: "game_goals", fragment: "game-goals-{id}"},
 			{key: "probability", label: "match_probability_title", fragment: "match-probability-{id}"},
 			{key: "lineups", label: "game_lineups", fragment: "game-lineups-{id}"},
 			{key: "previous", label: "match_context_previous", fragment: "game-history-{id}"},
+			{key: "location", label: "match_context_location", fragment: "match-context-location-{id}"},
 		]
 		back: #"<a data-route="campeonato" data-param-slug="{championship.slug}" data-text="{msg.back_championship}"></a>"#
 	}).out)
@@ -634,6 +634,7 @@ _jogoMarkup: """
 	            </div>
 	          </section>
 	          \(_matchContextHistoryMarkup)
+	          \(_matchContextLocationMarkup)
 	          <nav class="buttons"><a class="btn-quiet" data-route="historico-jogo" data-param-slug="{param.slug}" data-text="{msg.community_history}"></a></nav>
 	        </div>
 	      </div>
@@ -671,7 +672,7 @@ _lineup: {
 		  <thead><tr><th scope="col" data-text="{msg.col_player}"></th><th scope="col" class="num"><abbr title="{msg.col_position_long}" data-text="{msg.col_pos}"></abbr></th><th scope="col" class="num" data-text="{msg.col_on}"></th><th scope="col" class="num" data-text="{msg.col_off}"></th><th scope="col"><span class="visually-hidden" data-text="{msg.col_cards}"></span></th></tr></thead>
 		  <tbody data-live="player_game" data-select="*,player(name,position,slug)" data-filter="game_id=eq.{id}&side=eq.\(L.side)" data-order="bench.asc,on_minute.asc" data-empty="{msg.game_no_lineup}">
 		    <template data-item>
-		      <tr data-yellow="{yellow}" data-red="{red}" data-bench="{bench}"><td><a data-route="jogador" data-param-slug="{player.slug}" data-text="{player.name}"></a></td><td class="num" data-text="{player.position}"></td><td class="num" data-text="{on_minute}"></td><td class="num" data-text="{off_minute}"></td><td class="cards"><i class="yellow" title="{msg.card_yellow}"></i><i class="red" title="{msg.card_red}"></i></td></tr>
+		      <tr data-yellow="{yellow}" data-red="{red}" data-bench="{bench}"><td><a data-route="jogador" data-param-slug="{player.slug}" data-text="{player.name}"></a></td><td class="num" data-text="{player.position}"></td><td class="num" data-text="{on_minute}"></td><td class="num" data-text="{off_minute}\u001f{additional_on}\u001f{additional_off}" data-text-format="appearance-off"></td><td class="cards"><i class="yellow" title="{msg.card_yellow}"></i><i class="red" title="{msg.card_red}"></i></td></tr>
 		    </template>
 		  </tbody>
 		</table>
@@ -719,7 +720,7 @@ _principalMarkup: """
 	                            <template data-item>
 	                              <tr data-zone="{zone}" style="--zone-source: {zone}">
 	\(_standingsCells)
-	                                <td class="odds"><span data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}&position=eq.1" data-empty=""><template data-item><span class="title-chance" data-band="{band}"><span class="bar" aria-hidden="true"><i></i></span><span data-text="{percent}" data-text-format="number"></span>\(_reachMark)</span></template></span></td>
+	                                <td class="odds"><span data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}&position=eq.1" data-empty=""><template data-item><span class="title-chance" data-band="{band}"><span class="bar" aria-hidden="true"><i></i></span><span data-text="{percent}\u001f{msg.chart_locale}\u001fcompact-percent" data-text-format="position-odds"></span>\(_reachMark)</span></template></span></td>
 	                              </tr>
 	                            </template>
 	                          </tbody>
@@ -1149,18 +1150,32 @@ _teamRosterArchive: """
 
 	"""
 
-_teamCampaign: """
-	<section class="team-campaign"><h2 data-text="{msg.team_progress}"></h2><p class="team-chart-note" data-text="{msg.team_progress_note}"></p>
-	<div data-live="team_group" data-select="*,group:stage_group!inner(name,slug,phase!inner(name,championship_id))" data-filter="team_id=eq.{team_id}&group.phase.championship_id=eq.{championship_id}" data-order="group_id.asc" data-empty="{msg.team_no_table}"><template data-item><section class="team-group-card"><h3><span data-text="{group.phase.name}"></span> · <span data-text="{group.name}"></span></h3>
-	<div data-live="team_chart_state" data-filter="id=eq.{group_id}:{team_id}" data-machine='{"field":"metric","initial":"points","on":{"change":{"assign":{"compare_id":{"type":"chart-compare"}}}},"states":{"points":{}}}' data-empty-row='{"id":"{group_id}:{team_id}","group_id":"{group_id}","team_id":"{team_id}","compare_id":"{team_id}","metric":"points","series_json":"{}","game_prefix":"{msg.chart_game_prefix}"}' data-on-mutation="team-chart-seed" data-read-stored="team_chart_state?id=eq.{id}">
-	<div class="team-filters"><label><span data-text="{msg.team_compare}"></span><select data-value="{compare_id}"><optgroup data-live="standing" data-select="*,team(slug,logo_key)" data-filter="group_id=eq.{group_id}&limit=250" data-order="team_name.asc,team_id.asc" data-empty=""><template data-item><option value="{team_id}" data-text="{team_name}"></option></template></optgroup></select></label></div>
-	<div data-text="{series_json}\u001f{msg.team_progress}\u001f{msg.chart_locale}\u001f{msg.team_history_none}\u001fcombined\u001f\u001f\u001f\u001f{msg.col_points_long}\u001f{msg.col_position_long}" data-text-format="team-chart"></div>
-	<div class="team-chart-source" data-live="team_campaign_point" data-select="*,team(name),game(slug)" data-filter="group_id=eq.{group_id}&team_id=in.({team_id},{compare_id})&limit=800" data-order="sequence.asc,team_id.asc" data-on-mutation="team-chart-fold" data-read-view="team_chart_state?id=eq.{id}" data-read-memberships="team_group?group_id=eq.{group_id}&limit=250"><template data-item><span hidden></span></template></div>
-	\((#PagedRead & {key: "team-campaign-history", owner: "{team_id}", scope: "-{group_id}", emptyRow: {phase: "{group_id}"}, table: "team_campaign_point", filter: "group_id=eq.{phase}&team_id=eq.{owner_id}", order: "sequence.asc", content: """
-		<details><summary data-text="{msg.team_history_table}"></summary><table class="grid"><thead><tr><th data-text="{msg.team_date}"></th><th data-text="{msg.col_points}"></th><th data-text="{msg.col_position}"></th><th data-text="{msg.team_fixtures}"></th></tr></thead><tbody data-live="team_campaign_point" data-select="*,game(slug)" data-filter="group_id=eq.{phase}&team_id=eq.{owner_id}&offset={offset}&limit=40" data-order="sequence.asc" data-empty="{msg.team_history_none}"><template data-item><tr><th scope="row" data-text="{day}"></th><td data-text="{points}"></td><td data-text="{position}"></td><td><a data-route="jogo" data-param-slug="{game.slug}" data-text="{sequence}"></a></td></tr></template></tbody></table></details>
-		"""}).out)
-	</div></section></template></div></section>
+#TeamCampaignSource: {
+	table: string
+	filter: string
+	order: string
+	select: *"*" | string
+	context: *true | bool
+	_handler: [if context {"team-chart-context"}, "team-chart-fold"][0]
+	_context: [if context {" data-read-memberships=\"team_group?group_id=eq.{group_id}&limit=250\" data-read-zones=\"zone?group_id=eq.{group_id}&order=first.asc,last.asc,id.asc&limit=250\" data-read-standings=\"standing?group_id=eq.{group_id}&limit=250\""}, ""][0]
+	out: """
+	<div class="team-chart-source" data-live="\(table)" data-select="\(select)" data-filter="\(filter)" data-order="\(order)" data-on-mutation="\(_handler)" data-read-view="team_chart_state?id=eq.{id}"\(_context)><template data-item><span hidden></span></template></div>
 	"""
+}
+
+_teamCampaign: """
+ <section class="team-campaign"><h2 data-text="{msg.team_progress}"></h2><p class="team-chart-note" data-text="{msg.team_progress_note}"></p>
+ <div data-live="team_group" data-select="*,group:stage_group!inner(name,slug,phase!inner(name,championship_id))" data-filter="team_id=eq.{team_id}&group.phase.championship_id=eq.{championship_id}" data-order="group_id.asc" data-empty="{msg.team_no_table}"><template data-item><section class="team-group-card"><h3><span data-text="{group.phase.name}"></span> · <span data-text="{group.name}"></span></h3>
+ <div data-live="team_chart_state" data-filter="id=eq.{group_id}:{team_id}" data-machine='{"field":"metric","initial":"points","on":{"change":{"assign":{"compare_id":{"type":"chart-compare"}}}},"states":{"points":{}}}' data-empty-row='{"id":"{group_id}:{team_id}","group_id":"{group_id}","team_id":"{team_id}","compare_id":"{team_id}","metric":"points","series_json":"{}","context_json":"{}","game_prefix":"{msg.chart_game_prefix}"}' data-on-mutation="team-chart-seed" data-read-stored="team_chart_state?id=eq.{id}">
+ <div class="team-filters"><label><span data-text="{msg.team_compare}"></span><select data-value="{compare_id}"><option value="{team_id}"></option><optgroup data-live="standing" data-select="*,team(slug,logo_key)" data-filter="group_id=eq.{group_id}&team_id=neq.{team_id}&limit=250" data-order="team_name.asc,team_id.asc" data-empty=""><template data-item><option value="{team_id}" data-text="{team_name}"></option></template></optgroup></select></label></div>
+ <div data-text="{series_json}\u001f{msg.team_progress}\u001f{msg.chart_locale}\u001f{msg.team_history_none}\u001fcombined\u001f\u001f\u001f\u001f{msg.col_points_long}\u001f{msg.col_position_long}\u001f{context_json}" data-text-format="team-chart"></div>
+ \((#TeamCampaignSource & {table: "team_campaign_point", select: "*,team(name),game(slug,home_score,away_score,home:home_id(name),away:away_id(name))", filter: "group_id=eq.{group_id}&team_id=in.({team_id},{compare_id})&limit=800", order: "sequence.asc,team_id.asc", context: false}).out)
+ \(strings.Join([for dependency in ["zone", "team_group", "standing"] { (#TeamCampaignSource & {table: dependency, filter: "group_id=eq.{group_id}&limit=250", order: "id.asc"}).out }], "\n"))
+ \((#PagedRead & {key: "team-campaign-history", owner: "{team_id}", scope: "-{group_id}", emptyRow: {phase: "{group_id}"}, table: "team_campaign_point", filter: "group_id=eq.{phase}&team_id=eq.{owner_id}", order: "sequence.asc", content: """
+	<details><summary data-text="{msg.team_history_table}"></summary><table class="grid"><thead><tr><th data-text="{msg.team_date}"></th><th data-text="{msg.col_points}"></th><th data-text="{msg.col_position}"></th><th data-text="{msg.team_fixtures}"></th></tr></thead><tbody data-live="team_campaign_point" data-select="*,game(slug)" data-filter="group_id=eq.{phase}&team_id=eq.{owner_id}&offset={offset}&limit=40" data-order="sequence.asc" data-empty="{msg.team_history_none}"><template data-item><tr><th scope="row" data-text="{day}"></th><td data-text="{points}"></td><td data-text="{position}"></td><td><a data-route="jogo" data-param-slug="{game.slug}" data-text="{sequence}"></a></td></tr></template></tbody></table></details>
+	"""}).out)
+ </div></section></template></div></section>
+ """
 
 // Inspection writes must not invalidate the source reads they inspect.
 _teamOddsEvolution: """
@@ -1246,7 +1261,7 @@ _equipe_campeonatoMarkup: """
 	\((#Masthead & {route: "equipe-campeonato", params: " data-param-slug=\"{param.slug}\" data-param-championship=\"{param.championship}\""}).out)
 	<article class="team-championship team-championship-page">
 	<div class="team-membership-heading" \(_teamChampionshipRead) data-exit-motion="none" data-empty="">
-	  <template data-item><h1 class="band"><span class="archive-icon" data-text="{team.id}|{team.name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team.name}"></span><small data-text="{championship_name}|{msg.geography_names}" data-text-format="geography-label"></small></h1></template>
+	  <template data-item><h1 class="band"><span class="archive-icon" data-text="{team.id}|{team.name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team.name}"></span> <small data-text="{championship_name}|{msg.geography_names}" data-text-format="geography-label"></small></h1></template>
 	</div>
 	<div class="team-membership" \(_teamChampionshipRead) data-exit-motion="none" data-empty="{msg.team_championship_gone}">
 	  <template data-item>
@@ -1255,6 +1270,13 @@ _equipe_campeonatoMarkup: """
 	        <div class="content">
 	          <div class="team-championship-links"><a class="btn-quiet" data-route="equipe" data-param-slug="{team.slug}"><span data-text="{msg.back_team_profile}"></span></a><span class="chip" data-text="{msg[status]}"></span></div>
 	          <form class="team-switch" data-action="navigate" data-route="equipe-campeonato" data-param-slug="{param.slug}" data-param-championship="{param.championship}"><input type="hidden" name="championship" value="{param.championship}"><label><span data-text="{msg.team_switch}"></span><select name="slug" data-value="{param.slug}"><optgroup data-live="team_championship" data-select="*,team(name,slug)" data-filter="championship_id=eq.{championship_id}&limit=250" data-order="team_id.asc" data-empty=""><template data-item><option value="{team.slug}" data-text="{team.name}"></option></template></optgroup></select></label><button type="submit" class="btn-quiet" data-text="{msg.team_open}"></button></form>
+	          <section id="team-odds-{team_id}-{championship_id}" class="team-odds">
+	            <h2 data-text="{msg.team_odds}"></h2>
+	            <div class="team-group-odds" data-live="team_group" data-select="*,group:stage_group!inner(name,slug,phase!inner(name,championship_id))" data-filter="team_id=eq.{team_id}&group.phase.championship_id=eq.{championship_id}" data-order="group_id.asc" data-empty="{msg.team_no_odds}">
+	              <template data-item><section class="team-group-card"><h3><span data-text="{group.phase.name}"></span> · <span data-text="{group.name}"></span></h3><div data-live="team_chance" data-select="*,team(slug,logo_key),group:group_id(slug)" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}&limit=1" data-order="rank.asc,id.asc" data-empty="{msg.team_no_odds}"><template data-item><div class="team-chance-detail"><p class="team-odds-summary"><span data-text="{msg.col_position}"></span> <b data-text="{rank}"></b><span data-text="{msg.col_points}"></span> <b data-text="{points}"></b><span data-text="{msg.col_played}"></span> <b data-text="{played}"></b></p><div class="team-zone-odds" data-live="zone_chance" data-select="*,zone:zone_id(name)" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="first.asc,last.asc" data-empty=""><template data-item><p><span><i class="odds-progress-swatch" data-zone="{color}" style="--zone-source: {color}" aria-hidden="true"></i> <span data-text="{zone.name}"></span></span> <span class="title-chance" data-band="{band}"><span class="bar" aria-hidden="true"><i></i></span><span data-text="{percent}\u001f{msg.chart_locale}\u001fcompact-percent\u001f{outside_percent}" data-text-format="position-odds"></span><span class="reach" data-reach="{reach}" title="{msg[reach]}" aria-hidden="true"></span><span class="visually-hidden" data-text="{msg[reach]}"></span></span></p></template></div><p><a data-route="chances" data-param-slug="{group.slug}" data-text="{msg.chances_link}"></a></p></div></template></div>\(_teamOddsEvolution)</section></template>
+	            </div>
+	          </section>
+	          \(_teamCampaign)
 	          <section id="team-fixtures-{team_id}-{championship_id}" class="team-next">
 	            <h2 data-text="{msg.games_upcoming}"></h2>
 	\((#TeamGameArchive & {key: "team-championship-upcoming", played: false, scoped: true}).out)
@@ -1263,21 +1285,14 @@ _equipe_campeonatoMarkup: """
 	            <h2 data-text="{msg.games_results}"></h2>
 	\((#TeamGameArchive & {key: "team-championship-results", played: true, scoped: true}).out)
 	          </section>
-	          <section id="team-table-{team_id}-{championship_id}" class="team-standings">
-	            <h2 data-text="{msg.team_table}"></h2>
-	            <div class="team-group" data-live="team_group" data-select="*,group:stage_group!inner(name,slug,phase!inner(name,championship_id))" data-filter="team_id=eq.{team_id}&group.phase.championship_id=eq.{championship_id}" data-order="group_id.asc" data-empty="{msg.team_no_table}">
-	              <template data-item><section class="team-group-card"><h3><span data-text="{group.phase.name}"></span> · <span data-text="{group.name}"></span></h3><div class="table-wrap"><table class="grid standings"><thead><tr>\(_standingsHead)</tr></thead><tbody data-live="standing" data-select="*,team(slug,logo_key)" data-project='{"current":{"eq":["team_id","{team_id}"]}}' data-filter="group_id=eq.{group_id}" data-order="position.asc,id.asc" data-empty="{msg.no_teams}"><template data-item><tr data-zone="{zone}" style="--zone-source: {zone}" data-current="{current}">\(_championshipStandingsCells)</tr></template></tbody></table></div><div class="team-full-group"><a data-route="chances" data-param-slug="{group.slug}" data-text="{msg.chances_link}"></a></div></section></template>
-	            </div>
-	          </section>
 	          <section id="team-roster-{team_id}-{championship_id}" class="team-roster">
 	            <h2 data-text="{msg.team_roster}"></h2>
 	\(_teamRosterArchive)
 	          </section>
-	          \(_teamCampaign)
-	          <section id="team-odds-{team_id}-{championship_id}" class="team-odds">
-	            <h2 data-text="{msg.team_odds}"></h2>
-	            <div class="team-group-odds" data-live="team_group" data-select="*,group:stage_group!inner(name,slug,phase!inner(name,championship_id))" data-filter="team_id=eq.{team_id}&group.phase.championship_id=eq.{championship_id}" data-order="group_id.asc" data-empty="{msg.team_no_odds}">
-	              <template data-item><section class="team-group-card"><h3><span data-text="{group.phase.name}"></span> · <span data-text="{group.name}"></span></h3><div data-live="team_chance" data-select="*,team(slug,logo_key),group:group_id(slug)" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}&limit=1" data-order="rank.asc,id.asc" data-empty="{msg.team_no_odds}"><template data-item><div class="team-chance-detail"><p class="team-odds-summary"><span data-text="{msg.col_position}"></span> <b data-text="{rank}"></b><span data-text="{msg.col_points}"></span> <b data-text="{points}"></b><span data-text="{msg.col_played}"></span> <b data-text="{played}"></b></p><div class="team-zone-odds" data-live="zone_chance" data-select="*,zone:zone_id(name)" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="first.asc,last.asc" data-empty=""><template data-item><p><span><i class="odds-progress-swatch" data-zone="{color}" style="--zone-source: {color}" aria-hidden="true"></i> <span data-text="{zone.name}"></span></span> <span class="title-chance" data-band="{band}"><span class="bar" aria-hidden="true"><i></i></span><span data-text="{percent}" data-text-format="number"></span>%<span class="reach" data-reach="{reach}" title="{msg[reach]}" aria-hidden="true"></span><span class="visually-hidden" data-text="{msg[reach]}"></span></span></p></template></div><p><a data-route="chances" data-param-slug="{group.slug}" data-text="{msg.chances_link}"></a></p></div></template></div>\(_teamOddsEvolution)</section></template>
+	          <section id="team-table-{team_id}-{championship_id}" class="team-standings">
+	            <h2 data-text="{msg.team_table}"></h2>
+	            <div class="team-group" data-live="team_group" data-select="*,group:stage_group!inner(name,slug,phase!inner(name,championship_id))" data-filter="team_id=eq.{team_id}&group.phase.championship_id=eq.{championship_id}" data-order="group_id.asc" data-empty="{msg.team_no_table}">
+	              <template data-item><section class="team-group-card"><h3><span data-text="{group.phase.name}"></span> · <span data-text="{group.name}"></span></h3><div class="table-wrap"><table class="grid standings"><thead><tr>\(_standingsHead)</tr></thead><tbody data-live="standing" data-select="*,team(slug,logo_key)" data-project='{"current":{"eq":["team_id","{team_id}"]}}' data-filter="group_id=eq.{group_id}" data-order="position.asc,id.asc" data-empty="{msg.no_teams}"><template data-item><tr data-zone="{zone}" style="--zone-source: {zone}" data-current="{current}">\(_championshipStandingsCells)</tr></template></tbody></table></div><div class="team-full-group"><a data-route="chances" data-param-slug="{group.slug}" data-text="{msg.chances_link}"></a></div></section></template>
 	            </div>
 	          </section>
 	        </div>

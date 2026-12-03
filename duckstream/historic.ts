@@ -21,19 +21,21 @@ export interface HistoricalRating {
 }
 
 export interface HistoricCheckpoint {
-  firstTimestamp: number | null;
   lastTimestamp: number | null;
   lastOrdinal: number;
-  nextOffset: number;
   complete: boolean;
   ratings: readonly TeamPrior[];
 }
 
-export interface HistoricGame {
+export interface HistoricDay {
   ordinal: number;
   timestamp: number;
   last: boolean;
 }
+
+const DAY_SECONDS = 86400;
+export const HISTORIC_WARMUP_SECONDS = 4 * 52 * 7 * DAY_SECONDS;
+const FOUR_YEAR_WINDOW_SECONDS = 4 * 365 * DAY_SECONDS;
 
 /** Select games in their original order, including both window boundaries. */
 export interface HistoricWindow {
@@ -60,10 +62,8 @@ export function initialHistoric(
     ids.add(r.id);
   }
   return {
-    firstTimestamp: null,
     lastTimestamp: null,
     lastOrdinal: -1,
-    nextOffset: 4 * 52 * 7 * 86400,
     complete: false,
     ratings: ratings.map((r) => ({ ...r })).sort((a, b) => a.id - b.id),
   };
@@ -72,41 +72,30 @@ export function initialHistoric(
 /** Persist rows and checkpoint together against the same immutable input snapshot. */
 export async function advanceHistoric(
   previous: HistoricCheckpoint,
-  game: HistoricGame,
+  day: HistoricDay,
   fit: FitHistoric,
 ): Promise<{ checkpoint: HistoricCheckpoint; rows: HistoricalRating[] }> {
   if (
-    previous.complete || game.ordinal !== previous.lastOrdinal + 1 ||
-    !Number.isSafeInteger(game.timestamp) ||
-    !Number.isFinite(new Date(game.timestamp * 1000).getTime()) ||
-    (previous.lastTimestamp !== null && game.timestamp < previous.lastTimestamp)
+    previous.complete || !Number.isSafeInteger(day.ordinal) ||
+    day.ordinal <= previous.lastOrdinal ||
+    !Number.isSafeInteger(day.timestamp) ||
+    !Number.isFinite(new Date(day.timestamp * 1000).getTime()) ||
+    (previous.lastTimestamp !== null &&
+      Math.floor(day.timestamp / DAY_SECONDS) <=
+        Math.floor(previous.lastTimestamp / DAY_SECONDS))
   ) {
-    throw new Error(
-      "historic games must continue in chronological ordinal order",
-    );
+    throw new Error("historic fits must continue in UTC day and ordinal order");
   }
-  const firstTimestamp = previous.firstTimestamp ?? game.timestamp;
-  const checkpoint: HistoricCheckpoint = {
-    ...previous,
-    firstTimestamp,
-    lastTimestamp: game.timestamp,
-    lastOrdinal: game.ordinal,
-    complete: game.last,
-  };
-  if (game.timestamp - firstTimestamp <= previous.nextOffset && !game.last) {
-    return { checkpoint, rows: [] };
-  }
-
   const result = await fit({
-    minimumTimestamp: game.timestamp - 4 * 365 * 86400,
-    throughOrdinal: game.ordinal,
+    minimumTimestamp: day.timestamp - FOUR_YEAR_WINDOW_SECONDS,
+    throughOrdinal: day.ordinal,
   }, previous.ratings.map((r) => ({ ...r })));
   if (Object.keys(result).length !== previous.ratings.length) {
     throw new Error("SPI returned different historic team IDs");
   }
   const rows: HistoricalRating[] = [];
-  const date = new Date(game.timestamp * 1000).toISOString().slice(0, 10);
-  checkpoint.ratings = previous.ratings.map(({ id }) => {
+  const date = new Date(day.timestamp * 1000).toISOString().slice(0, 10);
+  const ratings = previous.ratings.map(({ id }) => {
     if (!Object.hasOwn(result, id)) {
       throw new Error("SPI returned different historic team IDs");
     }
@@ -127,7 +116,13 @@ export async function advanceHistoric(
     }
     return { id, offense: r.Offense, defense: r.Defense, team: r.Team };
   });
-  // Upstream advances once per game, even when sparse dates leave it behind.
-  checkpoint.nextOffset += 86400;
-  return { checkpoint, rows };
+  return {
+    checkpoint: {
+      lastTimestamp: day.timestamp,
+      lastOrdinal: day.ordinal,
+      complete: day.last,
+      ratings,
+    },
+    rows,
+  };
 }

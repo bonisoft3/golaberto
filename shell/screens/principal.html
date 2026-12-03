@@ -88,7 +88,7 @@
 	                                <td class="num wide" data-text="{goals_against}"></td>
 	                                <td class="num" data-text="{goal_diff}"></td>
 	                                <td class="form wide"><i data-result="{form1}" title="{msg[form1]}"></i><i data-result="{form2}" title="{msg[form2]}"></i><i data-result="{form3}" title="{msg[form3]}"></i><i data-result="{form4}" title="{msg[form4]}"></i><i data-result="{form5}" title="{msg[form5]}"></i></td>
-                                <td class="odds"><span data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}&position=eq.1" data-empty=""><template data-item><span class="title-chance" data-band="{band}"><span class="bar" aria-hidden="true"><i></i></span><span data-text="{percent}" data-text-format="number"></span><span class="reach" data-reach="{reach}" title="{msg[reach]}" aria-hidden="true"></span><span class="visually-hidden" data-text="{msg[reach]}"></span></span></template></span></td>
+                                <td class="odds"><span data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}&position=eq.1" data-empty=""><template data-item><span class="title-chance" data-band="{band}"><span class="bar" aria-hidden="true"><i></i></span><span data-text="{percent}{msg.chart_locale}compact-percent" data-text-format="position-odds"></span><span class="reach" data-reach="{reach}" title="{msg[reach]}" aria-hidden="true"></span><span class="visually-hidden" data-text="{msg[reach]}"></span></span></template></span></td>
                               </tr>
                             </template>
                           </tbody>

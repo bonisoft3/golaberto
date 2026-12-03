@@ -45,7 +45,8 @@ say:
             mise exec -- redpanda-connect lint --skip-env-var-check
             docker/golaberto-rounds.yaml docker/golaberto-team-enrichment.yaml docker/golaberto-team-profiles.yaml
             docker/golaberto-team-directory.yaml docker/golaberto-matches-games.yaml
-            docker/golaberto-recent-championships.yaml docker/golaberto-sofascore-admission.yaml
+            docker/golaberto-recent-championships.yaml docker/golaberto-odds-history-day.yaml
+            docker/golaberto-sofascore-admission.yaml
       facts:
         priority: 1
         cmds:
@@ -89,6 +90,7 @@ say:
             "computations/standings.js=TextEncoder" "computations/team_ratings.js=TextEncoder"
             "computations/player_ratings.js=TextEncoder" "computations/chances.js=TextEncoder"
             "computations/cards.js=TextEncoder" "computations/player_stats.js=TextEncoder"
+            "computations/odds_history.js=TextEncoder"
       admitEffects:
         cmds:
         - do: >-
@@ -117,10 +119,11 @@ say:
         - do: >-
             use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto |
             str trim); let files = do { cd $pronto; [ ...(glob --no-dir --exclude [*_test.ts
-            *.test.ts mecha-fixtures.ts refresh-portable-types.ts mecha-xstate-entry.ts
-            mecha-xstate-bundle.ts cortex-conformance.ts access-test-fixture.ts
-            mecha-snapshot-fixture.ts bundle/mecha-edge-fixture.ts] '*.ts') ...(glob --no-dir 'scales/*.ts') ]
-            }; run-mise exec -- deno check --config ($pronto | path join deno.json) ...$files
+            *.test.ts mecha-fixtures.ts effects-fixtures.ts refresh-portable-types.ts
+            mecha-xstate-entry.ts mecha-xstate-bundle.ts cortex-conformance.ts
+            access-test-fixture.ts mecha-snapshot-fixture.ts bundle/mecha-edge-fixture.ts] '*.ts') ...(glob
+            --no-dir 'scales/*.ts') ] }; run-mise exec -- deno check --config ($pronto | path join
+            deno.json) ...$files
       proto:
         cmds:
         - do: >-
@@ -133,10 +136,10 @@ say:
         cmds:
         - do: docker compose build release-docker
         - do: >-
-            if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | is-empty) { release --skip=validate
-            --clean } else { release --snapshot --skip=validate --clean }
+            if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default "") in ["" "false" "0"] { release
+            --skip=validate --clean } else { release --snapshot --skip=validate --clean }
           use: ./release.nu
-        - do: "if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | is-empty) { use semver.nu [tag-on-head]; let tag = (tag-on-head); if ($tag | is-empty) { error make {msg: \"no release tag on HEAD to push\"} }; git push origin $tag; let image_tag = ($tag | path basename); with-env { BAYT_IMAGE_TAG: $image_tag } { docker compose build release-docker; docker compose push release-docker } }"
+        - do: "if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default \"\") in [\"\" \"false\" \"0\"] { use semver.nu [tag-on-head]; let tag = (tag-on-head); if ($tag | is-empty) { error make {msg: \"no release tag on HEAD to push\"} }; git push origin $tag; let image_tag = ($tag | path basename); with-env { BAYT_IMAGE_TAG: $image_tag } { docker compose build release-docker; docker compose push release-docker } }"
         platform: docker
       gcp:
         platform: gcp
@@ -150,8 +153,40 @@ say:
         - do: >-
             use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto |
             str trim); run-mise exec -- nu ($pronto | path join k8s release.nu)
+      deployment-docker:
+        platform: docker
+        cmds:
+        - do: >-
+            load-env {"PRONTO_DEPLOYMENT":"docker","SAY_RELEASE_ARGS_NAME":"golaberto"};
+            docker compose build release-docker
+        - do: >-
+            load-env {"PRONTO_DEPLOYMENT":"docker","SAY_RELEASE_ARGS_NAME":"golaberto"}; if
+            ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default "") in ["" "false" "0"] { release
+            --skip=validate --clean } else { release --snapshot --skip=validate --clean }
+          use: ./release.nu
+        - do: "load-env {\"PRONTO_DEPLOYMENT\":\"docker\",\"SAY_RELEASE_ARGS_NAME\":\"golaberto\"}; if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default \"\") in [\"\" \"false\" \"0\"] { use semver.nu [tag-on-head]; let tag = (tag-on-head); if ($tag | is-empty) { error make {msg: \"no release tag on HEAD to push\"} }; git push origin $tag; let image_tag = ($tag | path basename); with-env { BAYT_IMAGE_TAG: $image_tag } { docker compose build release-docker; docker compose push release-docker } }"
+        priority: -1
+        stop: true
+      deployment-k8s:
+        platform: k8s
+        cmds:
+        - do: >-
+            load-env {"PRONTO_DEPLOYMENT":"k8s","SAY_RELEASE_ARGS_NAME":"golaberto"}; use
+            tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str
+            trim); run-mise exec -- nu ($pronto | path join k8s release.nu)
+        priority: -1
+        stop: true
+      deployment-gcp:
+        platform: gcp
+        cmds:
+        - do: >-
+            load-env {"PRONTO_DEPLOYMENT":"gcp","SAY_RELEASE_ARGS_NAME":"golaberto"}; use
+            tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str
+            trim); run-mise exec -- nu ($pronto | path join gcp release.nu)
+        priority: -1
+        stop: true
   self:
-    version: v0.49.4
+    version: v0.49.7
   doctor:
     do: >-
       use tools.nu [run-mise]; run-mise exec -- cue version; run-mise exec -- deno
@@ -172,7 +207,7 @@ say:
         cmds:
         - do: >-
             let mecha = (^mise where github:bonisoft3/mecha | str trim); let sources =
-            ('WyJkdWNrc3RyZWFtL2JvdW5kZWQtc3RhbmRpbmdzLnRzIiwiZHVja3N0cmVhbS9ib3VuZGVkLXRlYW0tcmF0aW5ncy50cyIsImR1Y2tzdHJlYW0vYm91bmRlZC1wbGF5ZXItcmF0aW5ncy50cyIsImR1Y2tzdHJlYW0vYm91bmRlZC1jaGFuY2VzLnRzIiwiZHVja3N0cmVhbS9ib3VuZGVkLWNhcmRzLnRzIiwiZHVja3N0cmVhbS9ib3VuZGVkLXBsYXllci1zdGF0cy50cyJd' | decode base64 | decode utf-8 | from json); ^mise exec -- deno run -A --frozen --config ($mecha | path join 'services/compute/deno.json') ($mecha | path join 'services/compute/step-build.ts') ...$sources
+            ('WyJkdWNrc3RyZWFtL2JvdW5kZWQtc3RhbmRpbmdzLnRzIiwiZHVja3N0cmVhbS9ib3VuZGVkLXRlYW0tcmF0aW5ncy50cyIsImR1Y2tzdHJlYW0vYm91bmRlZC1wbGF5ZXItcmF0aW5ncy50cyIsImR1Y2tzdHJlYW0vYm91bmRlZC1jaGFuY2VzLnRzIiwiZHVja3N0cmVhbS9ib3VuZGVkLWNhcmRzLnRzIiwiZHVja3N0cmVhbS9ib3VuZGVkLXBsYXllci1zdGF0cy50cyIsImR1Y2tzdHJlYW0vYm91bmRlZC1vZGRzLWhpc3RvcnkudHMiXQ==' | decode base64 | decode utf-8 | from json); ^mise exec -- deno run -A --frozen --config ($mecha | path join 'services/compute/deno.json') ($mecha | path join 'services/compute/step-build.ts') ...$sources
       omnishell:
         priority: 0
         cmds:
@@ -267,7 +302,7 @@ say:
             use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto |
             str trim); deno run --config ($pronto | path join deno.json) --lock ($pronto |
             path join deno.lock) --frozen --allow-read duckstream/build.ts --check
-        - do: "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); let mecha = (run-mise where github:bonisoft3/mecha | str trim); deno test --no-config --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --lock tests/deno.lock --frozen -A --unstable-worker-options duckstream/queries_test.ts duckstream/physical_test.ts duckstream/bounded-ratings_test.ts duckstream/bounded-chances_test.ts duckstream/bounded-projection_test.ts duckstream/standings_test.ts duckstream/standings-execution_test.ts duckstream/projections_test.ts tests/portable-projections_test.ts"
+        - do: "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); let mecha = (run-mise where github:bonisoft3/mecha | str trim); deno test --no-config --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --lock tests/deno.lock --frozen -A --unstable-worker-options duckstream/queries_test.ts duckstream/physical_test.ts duckstream/bounded-ratings_test.ts duckstream/bounded-chances_test.ts duckstream/bounded-projection_test.ts duckstream/standings_test.ts duckstream/standings-execution_test.ts duckstream/projections_test.ts tests/portable-projections_test.ts tests/odds-history-replay.ts tests/odds-history-capture-boundary.ts"
       hosted-verification-dom:
         cmds:
         - do: >-
@@ -466,3 +501,41 @@ say:
             $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else {
             ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if
             ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })
+      deployment-k8s:
+        platform: k8s
+        cmds:
+        - do: >-
+            load-env {"PRONTO_DEPLOYMENT":"k8s","SAY_VERIFY_ARGS_NAME":"golaberto"}; use
+            tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str
+            trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json)
+            ($pronto | path join verify verify.ts) . --platform k8s ...(if ('SAY_VERIFY_ARGS_DOMAIN'
+            in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else {
+            ["--default-domain=golaberto.bonisoft3.com"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? |
+            is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if
+            ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier',
+            $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else {
+            ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? |
+            is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })
+        priority: -1
+        stop: true
+      deployment-gcp:
+        platform: gcp
+        cmds:
+        - do: >-
+            load-env {"PRONTO_DEPLOYMENT":"gcp","SAY_VERIFY_ARGS_NAME":"golaberto"}; use
+            tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str
+            trim); if ('SAY_VERIFY_ARGS_DOMAIN' in $env) or ([$env.SAY_VERIFY_ARGS_TARGET?
+            $env.SAY_VERIFY_ARGS_TIER? $env.SAY_VERIFY_ARGS_HEADLESS?
+            $env.SAY_VERIFY_ARGS_SESSION? $env.APP_URL?] | compact | any {|v| $v != ""}) { run-mise exec -- deno run -A
+            --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) .
+            --platform gcp ...(if ('SAY_VERIFY_ARGS_DOMAIN' in $env) {
+            [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else {
+            ["--default-domain=golaberto.bonisoft3.com"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target',
+            $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) {
+            [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if
+            ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless',
+            $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else {
+            ['--session', $env.SAY_VERIFY_ARGS_SESSION] }) } else { run-mise exec -- nu ($pronto | path
+            join gcp verify.nu) }
+        priority: -1
+        stop: true

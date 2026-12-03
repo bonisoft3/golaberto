@@ -225,7 +225,7 @@ ON CONFLICT (id) DO NOTHING;
 -- Championship: 14 rows
 
 INSERT INTO championship (begins, ends, featured, id, name, point_win, region, region_name) VALUES
-('2026-01-28', '2026-12-02', true, '02000000-0000-4000-8000-000000000001', 'Campeonato Brasileiro', 3, 'national', 'Brasil')
+('2026-01-28', '2026-12-31', true, '02000000-0000-4000-8000-000000000001', 'Campeonato Brasileiro', 3, 'national', 'Brasil')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO championship (begins, ends, id, name, point_win, region, region_name) VALUES

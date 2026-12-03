@@ -55,16 +55,22 @@ const playersRequest = (inputs) => {
       penalty: q.penalty,
       own_goal: q.own_goal,
     })),
-    appearances: inputs.appearances.map((a) => ({
-      id: appearances.number(a.id),
-      game_id: games.number(a.game_id),
-      player_id: people.number(a.player_id),
-      team_id: teams.number(a.team_id),
-      on: a.on,
-      off: a.off,
-      red: a.red,
-      position: a.position === "" ? "" : POSITION[a.position],
-    })),
+    // A resumed match's second interval is the same appearance on the pitch
+    // again; a red card ends the later one.
+    appearances: inputs.appearances.flatMap((a) => {
+      const first = {
+        id: appearances.number(a.id),
+        game_id: games.number(a.game_id),
+        player_id: people.number(a.player_id),
+        team_id: teams.number(a.team_id),
+        on: a.on,
+        off: a.off,
+        red: a.red,
+        position: a.position === "" ? "" : POSITION[a.position],
+      };
+      if (a.additional_on == null) return [first];
+      return [{ ...first, red: false }, { ...first, on: a.additional_on, off: a.additional_off }];
+    }),
     historical_ratings: historyRows(inputs.team_ratings, teams, since).filter((r) => playing.has(r.team_id)),
     now: inputs.games.reduce((n, g) => Math.max(n, g.moment), 0),
   };

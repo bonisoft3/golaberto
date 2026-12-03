@@ -285,8 +285,8 @@ that artifact through the shared
 Query and Compute companions before the renderer, database and app Workers, using
 their content-derived names to bind the execution contract. Deployment uses the
 pinned Wrangler (run `wrangler login` first), preserves the deployed signing
-secret, sets a new `IMPORT_TOKEN`, and loads the directory into the deployed
-object. A release after the first loads nothing: the object's directory is
+secret, and loads the directory into the deployed object as your own
+Cloudflare login, which the Worker admits for the account's administrators. A release after the first loads nothing: the object's directory is
 complete, and it is live data from then on.
 
 For a release without offline preparation, `./saytw release@cloudflare --from=<work>/pgdata`

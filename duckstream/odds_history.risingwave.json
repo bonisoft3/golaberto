@@ -1,0 +1,62 @@
+{
+  "sql": "CREATE TABLE source_odds_history_input(id VARCHAR, day VARCHAR, captured_at VARCHAR, payload VARCHAR);\nCREATE MATERIALIZED VIEW result_requests AS\n SELECT id,day,captured_at,payload FROM source_odds_history_input;\n",
+  "incremental": {
+    "inputs": {
+      "source_odds_history_input": {
+        "table": "odds_history_input",
+        "projection": "CAST(\"id\" AS VARCHAR) AS \"id\", CAST(\"day\" AS VARCHAR) AS \"day\", CAST(\"captured_at\" AS VARCHAR) AS \"captured_at\", CAST(\"payload\" AS VARCHAR) AS \"payload\""
+      }
+    },
+    "outputs": {
+      "requests": {
+        "partitionQuery": "SELECT CAST('' AS VARCHAR) AS __partition,r.* FROM result_requests r"
+      }
+    }
+  },
+  "inputs": {
+    "source_odds_history_input": {
+      "query": "SELECT CAST(\"id\" AS VARCHAR) AS \"id\", CAST(\"day\" AS VARCHAR) AS \"day\", CAST(\"captured_at\" AS VARCHAR) AS \"captured_at\", CAST(\"payload\" AS VARCHAR) AS \"payload\" FROM \"odds_history_input\"",
+      "fields": [
+        {
+          "name": "id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "day",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "captured_at",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "payload",
+          "type": "VARCHAR"
+        }
+      ]
+    }
+  },
+  "outputs": {
+    "requests": {
+      "view": "result_requests",
+      "fields": [
+        {
+          "name": "id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "day",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "captured_at",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "payload",
+          "type": "VARCHAR"
+        }
+      ]
+    }
+  }
+}

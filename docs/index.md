@@ -20,3 +20,5 @@
 - [[../acceptance]] — acceptance scenarios.
 
 - [[decisions/2026-10-28-crawling]] — proposed acquisition architecture: native transport container, Pronto machines, database parsing and versioned observations.
+
+- [[historical-odds]] — match-day replay and rating revision fences.

@@ -5,7 +5,7 @@ services:
       additional_contexts:
         golaberto-database: service:golaberto-database
         golaberto-migrate: service:golaberto-migrate
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.rclone-s3
       target: rclone-s3
       tags:
@@ -45,7 +45,7 @@ services:
       additional_contexts:
         golaberto-database_bayt: service:golaberto-database_bayt
         golaberto-migrate_bayt: service:golaberto-migrate_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.rclone-s3
       target: rclone-s3_bayt
       args:
@@ -56,7 +56,7 @@ services:
     scale: 0
   golaberto-rclone-s3_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.rclone-s3
       target: rclone-s3_srcs
       args:

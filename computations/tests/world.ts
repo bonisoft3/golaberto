@@ -19,10 +19,11 @@ export const TABLES: Record<string, string> = {
   zone: "id UUID, group_id UUID, first VARCHAR, last VARCHAR, positions VARCHAR, color VARCHAR",
   game: "id UUID, phase_id UUID, day VARCHAR, kickoff VARCHAR, home_id UUID, away_id UUID, home_field VARCHAR, " +
     "played VARCHAR, home_score VARCHAR, away_score VARCHAR, home_aet VARCHAR, away_aet VARCHAR, sync_status VARCHAR",
+  rating_request: "id UUID, revision VARCHAR",
   team_rating: "id UUID, team_id UUID, measure_date VARCHAR, offense VARCHAR, defense VARCHAR, rating VARCHAR",
   standing: "id VARCHAR, group_id UUID, team_id UUID, position VARCHAR, points VARCHAR, played VARCHAR",
   player: "id UUID, position VARCHAR",
-  player_game: "id UUID, game_id UUID, player_id UUID, side VARCHAR, on_minute VARCHAR, off_minute VARCHAR, red VARCHAR",
+  player_game: "id UUID, game_id UUID, player_id UUID, side VARCHAR, on_minute VARCHAR, off_minute VARCHAR, red VARCHAR, additional_on VARCHAR, additional_off VARCHAR",
   goal: "id UUID, game_id UUID, player_id UUID, side VARCHAR, minute VARCHAR, penalty VARCHAR, own_goal VARCHAR",
 };
 

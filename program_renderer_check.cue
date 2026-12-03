@@ -5,7 +5,7 @@ import pronto "github.com/bonisoft3/pronto"
 build: checks: "renderer": {
   browser: true
   database: true
-  srcs: ["shell/**", "tests/**"]
+  srcs: ["shell/**"]
   // Worker health does not establish that the odds fixture has been computed.
   cmds: [
     "deno run --config tests/deno.json --lock tests/deno.lock --frozen --allow-env --allow-net --allow-read --allow-sys tests/visual-ready.ts",

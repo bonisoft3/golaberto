@@ -1,7 +1,11 @@
 {
-  "sql": "CREATE TABLE source_championship(id VARCHAR, category_id VARCHAR);\nCREATE TABLE source_phase(id VARCHAR, championship_id VARCHAR);\nCREATE TABLE source_game(\n id VARCHAR, phase_id VARCHAR, home_id VARCHAR, away_id VARCHAR,\n home_field INTEGER, home_score INTEGER, away_score INTEGER,\n home_aet INTEGER, away_aet INTEGER, played BOOLEAN, utc TIMESTAMP(6),\n moment BIGINT, \"date\" VARCHAR\n);\nCREATE TABLE source_team(id VARCHAR);\nCREATE LOCAL VIEW archive AS\n SELECT x.* FROM source_game x\n JOIN source_team h ON h.id=x.home_id\n JOIN source_team a ON a.id=x.away_id\n JOIN source_phase p ON p.id=x.phase_id\n JOIN source_championship c ON c.id=p.championship_id\n WHERE c.category_id IS NULL AND x.played;\nCREATE LOCAL VIEW statistics_window AS SELECT FLOOR(MAX(utc) TO MONTH) AS anchor FROM archive;\nCREATE LOCAL VIEW boundary AS SELECT anchor + INTERVAL '-7' YEAR AS seven_years FROM statistics_window;\nCREATE MATERIALIZED VIEW result_games AS\n SELECT x.id,x.home_id,x.away_id,x.home_field,x.home_score,x.away_score,x.home_aet,x.away_aet,\n x.moment,x.\"date\"\n FROM archive x CROSS JOIN boundary b WHERE x.utc>=b.seven_years;\nCREATE MATERIALIZED VIEW result_teams AS SELECT id FROM source_team;\n",
+  "sql": "CREATE TABLE source_rating_request(id VARCHAR, revision VARCHAR);\nCREATE TABLE source_championship(id VARCHAR, category_id VARCHAR);\nCREATE TABLE source_phase(id VARCHAR, championship_id VARCHAR);\nCREATE TABLE source_game(\n id VARCHAR, phase_id VARCHAR, home_id VARCHAR, away_id VARCHAR,\n home_field INTEGER, home_score INTEGER, away_score INTEGER,\n home_aet INTEGER, away_aet INTEGER, played BOOLEAN, utc TIMESTAMP(6),\n moment BIGINT, \"date\" VARCHAR\n);\nCREATE TABLE source_team(id VARCHAR);\nCREATE LOCAL VIEW archive AS\n SELECT x.* FROM source_game x\n JOIN source_team h ON h.id=x.home_id\n JOIN source_team a ON a.id=x.away_id\n JOIN source_phase p ON p.id=x.phase_id\n JOIN source_championship c ON c.id=p.championship_id\n WHERE c.category_id IS NULL AND x.played;\nCREATE LOCAL VIEW statistics_window AS SELECT FLOOR(MAX(utc) TO MONTH) AS anchor FROM archive;\nCREATE LOCAL VIEW boundary AS SELECT anchor + INTERVAL '-7' YEAR AS seven_years FROM statistics_window;\nCREATE MATERIALIZED VIEW result_games AS\n SELECT x.id,x.home_id,x.away_id,x.home_field,x.home_score,x.away_score,x.home_aet,x.away_aet,\n x.moment,x.\"date\"\n FROM archive x CROSS JOIN boundary b WHERE x.utc>=b.seven_years;\nCREATE MATERIALIZED VIEW result_teams AS SELECT id FROM source_team;\n\nCREATE MATERIALIZED VIEW result_publication AS SELECT id,revision FROM source_rating_request;\n",
   "incremental": {
     "inputs": {
+      "source_rating_request": {
+        "table": "rating_request",
+        "projection": "CAST(\"id\" AS VARCHAR) AS \"id\", CAST(\"revision\" AS VARCHAR) AS \"revision\""
+      },
       "source_championship": {
         "table": "championship",
         "projection": "CAST(\"id\" AS VARCHAR) AS \"id\", CAST(\"category_id\" AS VARCHAR) AS \"category_id\""
@@ -25,10 +29,26 @@
       },
       "teams": {
         "partitionQuery": "SELECT CAST('' AS VARCHAR) AS __partition,r.* FROM result_teams r"
+      },
+      "publication": {
+        "partitionQuery": "SELECT CAST('' AS VARCHAR) AS __partition,r.* FROM result_publication r"
       }
     }
   },
   "inputs": {
+    "source_rating_request": {
+      "query": "SELECT CAST(\"id\" AS VARCHAR) AS \"id\", CAST(\"revision\" AS VARCHAR) AS \"revision\" FROM \"rating_request\"",
+      "fields": [
+        {
+          "name": "id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "revision",
+          "type": "VARCHAR"
+        }
+      ]
+    },
     "source_championship": {
       "query": "SELECT CAST(\"id\" AS VARCHAR) AS \"id\", CAST(\"category_id\" AS VARCHAR) AS \"category_id\" FROM \"championship\"",
       "fields": [
@@ -173,6 +193,19 @@
       "fields": [
         {
           "name": "id",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "publication": {
+      "view": "result_publication",
+      "fields": [
+        {
+          "name": "id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "revision",
           "type": "VARCHAR"
         }
       ]

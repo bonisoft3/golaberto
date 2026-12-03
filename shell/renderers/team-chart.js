@@ -69,6 +69,129 @@ function emptyChart(title, message = "") {
   ])];
 }
 
+function campaignChart(chart, title, locale, series, points, groupSize, labels, validPosition) {
+  const left = 10, top = 10, width = 530, height = 280;
+  const minX = Math.min(...points.map((point) => point.x));
+  const maxX = Math.max(...points.map((point) => point.x));
+  const slot = width / (maxX - minX + 1);
+  const xAt = (x) => left + (x - minX + 0.5) * slot;
+  const rankMax = groupSize ?? Math.max(1, ...points.filter((point) => validPosition(point.position)).map((point) => point.position));
+  const rankAt = (rank) => top + (rank - 0.5) / rankMax * height;
+  const maxPoints = finite(chart.pointsMax) && chart.pointsMax > 0
+    ? Math.max(chart.pointsMax, ...points.filter((point) => finite(point.y)).map((point) => point.y))
+    : Math.max(1, ...points.filter((point) => finite(point.y)).map((point) => point.y));
+  const minPoints = Math.min(0, ...points.filter((point) => finite(point.y)).map((point) => point.y));
+  const yAt = (value) => top + (maxPoints - value) / (maxPoints - minPoints) * height;
+  const baseline = yAt(0);
+  const children = [element("rect", {
+    class: "team-chart__plot", x: left, y: top, width, height,
+  })];
+  if (groupSize !== null && Array.isArray(chart.zones)) {
+    for (const zone of [...chart.zones].reverse()) {
+      if (!Number.isInteger(zone?.first) || !Number.isInteger(zone?.last) ||
+        zone.first < 1 || zone.last > groupSize || zone.first > zone.last ||
+        typeof zone.color !== "string") continue;
+      const role = ["champion", "qualify", "playoff", "promotion", "relegation"].includes(zone.color) ? zone.color : null;
+      if (!role && !/^#[0-9a-fA-F]{6}$/.test(zone.color)) continue;
+      children.push(element("rect", {
+        class: `team-chart__zone zone-paint--${role || "hex"}`,
+        x: left, y: rankAt(zone.first - 0.5), width,
+        height: rankAt(zone.last + 0.5) - rankAt(zone.first - 0.5),
+        ...(role ? {} : { fill: zone.color }),
+        ...(typeof zone.name === "string" ? {"aria-label": zone.name} : {}),
+      }));
+    }
+  }
+  for (let rank = 1; rank <= rankMax; rank += 1) {
+    const y = rankAt(rank);
+    children.push(element("line", { class: "team-chart__grid", x1: left, y1: y, x2: left + width, y2: y }));
+  }
+  for (const match of [...new Set(points.map((point) => point.x))]) {
+    const x = xAt(match);
+    children.push(element("line", { class: "team-chart__grid", x1: x, y1: top, x2: x, y2: top + height }));
+  }
+  children.push(element("rect", { class: "team-chart__plot-border", x: left, y: top, width, height }));
+  const observations = new Map();
+  const tooltips = [];
+  for (const entry of series) {
+    for (const point of entry.points) {
+      if (!finite(point.y) && !validPosition(point.position)) continue;
+      const index = tooltips.length;
+      const game = point.game || {};
+      const name = (value) => typeof value === "string" && value ? value : "—";
+      const score = (value) => Number.isInteger(value) && value >= 0 ? numberText(value, locale) : "—";
+      const match = `${name(game.home)} ${score(game.home_score)} × ${score(game.away_score)} ${name(game.away)}`;
+      const values = `${labels[0]}: ${finite(point.y) ? numberText(point.y, locale) : "—"}, ${labels[1]}: ${validPosition(point.position) ? numberText(point.position, locale) : "—"}`;
+      const date = point.label === undefined ? numberText(point.x, locale) : String(point.label);
+      observations.set(point, { index, accessible: `${entry.label}: ${date}, ${match}, ${values}` });
+      tooltips.push(element("div", { class: `team-chart__tooltip team-chart__tooltip--${index}` }, [
+        element("p", { class: "team-chart__tooltip-team" }, [entry.label]),
+        element("p", { class: "team-chart__tooltip-match" }, [match]),
+        element("p", { class: "team-chart__tooltip-values" }, [values]),
+      ]));
+    }
+  }
+  const linked = (point, markers, tabIndex = 0) => {
+    const { index, accessible } = observations.get(point);
+    const href = localHref(point.href);
+    return element(href ? "a" : "g", {
+      class: `team-chart__sample team-chart__sample--${index}${href ? " team-chart__link" : ""}`,
+      ...(href ? { href, tabindex: tabIndex } : {}), "aria-label": accessible,
+    }, markers);
+  };
+  const hit = (point, x, y) => element("circle", {
+    class: "team-chart__hit", cx: x, cy: y, r: 8,
+    ...(!localHref(point.href) ? { tabindex: 0, "aria-label": observations.get(point).accessible } : {}),
+  });
+  const positionGroups = [];
+  for (let si = 0; si < series.length; si += 1) {
+    const entry = series[si];
+    const colorIndex = entry.role === "comparison" ? 2 : entry.role === "primary" ? 1 : si + 1;
+    const bars = [];
+    const marks = [];
+    const barWidth = slot * (series.length > 1 ? 0.38 : 0.8);
+    for (const point of entry.points.filter((point) => finite(point.y))) {
+      const x = xAt(point.x) + (series.length > 1 ? (si === 0 ? -0.21 : 0.21) * slot : 0);
+      const result = ["w", "d", "l"].includes(point.result) ? point.result : "unknown";
+      const y = yAt(point.y);
+      bars.push(linked(point, [element("rect", {
+        class: `team-chart__bar team-chart__bar--${result}`, x: x - barWidth / 2,
+        y: Math.min(y, baseline), width: barWidth, height: Math.abs(baseline - y),
+      }), ...(!localHref(point.href) && !validPosition(point.position) ? [hit(point, x, y)] : [])],
+      validPosition(point.position) ? -1 : 0));
+    }
+    let segment = [];
+    const finishSegment = () => {
+      if (segment.length > 1) marks.push(element("polyline", {
+        class: "team-chart__line team-chart__line--position",
+        points: segment.map((point) => `${xAt(point.x)},${rankAt(point.position)}`).join(" "),
+      }));
+      segment = [];
+    };
+    for (const point of entry.points) {
+      if (validPosition(point.position)) segment.push(point);
+      else finishSegment();
+    }
+    finishSegment();
+    for (const point of entry.points.filter((point) => validPosition(point.position))) {
+      marks.push(linked(point, [element("circle", {
+        class: "team-chart__point team-chart__point--position",
+        cx: xAt(point.x), cy: rankAt(point.position), r: 3,
+      }), hit(point, xAt(point.x), rankAt(point.position))]));
+    }
+    children.push(element("g", { class: `team-chart__series team-chart__series--${colorIndex}`, "aria-label": entry.label }, bars));
+    positionGroups.push(element("g", { class: `team-chart__positions team-chart__series--${colorIndex}`, "aria-label": entry.label }, marks));
+  }
+  children.push(...positionGroups);
+  return [element("figure", { class: "team-chart team-chart--combined" }, [
+    element("figcaption", { class: "team-chart__title" }, [title]),
+    element("svg", { class: "team-chart__svg", viewBox: "0 0 550 300", role: "group", lang: locale, "aria-label": title }, children),
+    ...tooltips,
+    element("ul", { class: "team-chart__legend" }, series.map((entry, index) =>
+      element("li", { class: `team-chart__legend--${entry.role === "comparison" ? 2 : entry.role === "primary" ? 1 : index + 1}` }, [entry.label]))),
+  ])];
+}
+
 export default function render(value) {
   const [
     raw,
@@ -81,12 +204,21 @@ export default function render(value) {
     invalidLabel = "",
     pointsLabel = "",
     positionLabel = "",
+    rawContext = "",
   ] = String(value ?? "").split(SEP);
   if (!raw || !title) return [];
 
   let chart;
   try {
     chart = JSON.parse(raw);
+    if (metric === "combined" && rawContext) {
+      const context = JSON.parse(rawContext);
+      if (context && typeof context === "object" && !Array.isArray(context)) {
+        for (const key of ["groupSize", "zones", "pointsMax"]) {
+          if (Object.hasOwn(context, key)) chart[key] = context[key];
+        }
+      }
+    }
   } catch {
     return emptyChart(title, missing);
   }
@@ -113,12 +245,13 @@ export default function render(value) {
     ? chart.groupSize : null;
   const validPosition = (position) => Number.isInteger(position) && position >= 1 &&
     (groupSize === null || position <= groupSize);
-  const right = combined ? 52 : RIGHT;
-  const top = combined ? 34 : TOP;
+  const right = RIGHT;
+  const top = TOP;
   const plotWidth = SVG_W - LEFT - right;
   const plotHeight = SVG_H - top - BOTTOM;
   const series = chart.series.map((entry) => ({
     label: typeof entry?.label === "string" ? entry.label : "",
+    role: entry?.role,
     points: Array.isArray(entry?.points)
       ? entry.points.map((point) =>
         positions ? { ...point, y: point?.position } : point
@@ -133,24 +266,19 @@ export default function render(value) {
   })).filter((entry) => entry.points.some((point) => finite(point.y) || (combined && validPosition(point.position))));
   const points = series.flatMap((entry) => entry.points);
   if (points.length === 0) return emptyChart(title, missing);
+  if (combined) return campaignChart(chart, title, locale, series, points, groupSize, [pointsLabel, positionLabel], validPosition);
 
   let xMin = Math.min(...points.map((point) => point.x));
   let xMax = Math.max(...points.map((point) => point.x));
   const firstX = xMin;
   const lastX = xMax;
   const values = points.filter((point) => finite(point.y)).map((point) => point.y);
-  const rankMax = groupSize ?? Math.max(1, ...points.filter((point) => validPosition(point.position)).map((point) => point.position));
-  const rankAt = (position) => top + (rankMax === 1 ? 0 : (position - 1) / (rankMax - 1)) * plotHeight;
   let yMin = finite(chart.yMin)
     ? chart.yMin
-    : combined ? Math.min(0, ...values) : Math.min(...values);
+    : Math.min(...values);
   let yMax = finite(chart.yMax)
     ? chart.yMax
-    : combined ? Math.max(1, ...values) : Math.max(...values);
-  if (combined && !finite(chart.yMin) && !finite(chart.yMax)) {
-    yMin = Math.floor(yMin);
-    yMax = yMin + 4 * Math.max(1, Math.ceil((yMax - yMin) / 4));
-  }
+    : Math.max(...values);
   if (chart.kind === "bars") {
     yMin = Math.min(0, yMin);
     yMax = Math.max(0, yMax);
@@ -226,70 +354,11 @@ export default function render(value) {
     "text-anchor": "end",
   }, [xLabel(lastX)]));
 
-  if (combined) {
-    children.push(element("line", {
-      class: "team-chart__axis team-chart__axis--position",
-      x1: SVG_W - right, x2: SVG_W - right, y1: top, y2: top + plotHeight,
-    }));
-    const ranks = [];
-    for (let tick = 0; tick <= 4; tick += 1) {
-      const rank = 1 + Math.round((rankMax - 1) * tick / 4);
-      if (!ranks.includes(rank)) ranks.push(rank);
-    }
-    for (const rank of ranks) {
-      children.push(element("text", {
-        class: "team-chart__axis-value team-chart__axis-value--position",
-        x: SVG_W - right + 8, y: rankAt(rank) + 4, "text-anchor": "start",
-      }, [numberText(rank, locale)]));
-    }
-    children.push(element("text", {
-      class: "team-chart__axis-value team-chart__axis-label team-chart__axis-label--points",
-      x: LEFT, y: 16, "text-anchor": "start",
-    }, [pointsLabel]));
-    children.push(element("text", {
-      class: "team-chart__axis-value team-chart__axis-label team-chart__axis-label--position",
-      x: SVG_W - right, y: 16, "text-anchor": "end",
-    }, [positionLabel]));
-  }
 
   for (let si = 0; si < series.length; si += 1) {
     const entry = series[si];
     const groupClass = `team-chart__series team-chart__series--${si + 1}`;
     const marks = [];
-    if (combined) {
-      for (const dimension of ["points", "position"]) {
-        const ordinate = (point) => dimension === "points" ? point.y : point.position;
-        const valid = (point) => dimension === "points" ? finite(point.y) : validPosition(point.position);
-        const at = dimension === "points" ? yAt : rankAt;
-        let segment = [];
-        const finishSegment = () => {
-          if (segment.length > 1) marks.push(element("polyline", {
-            class: `team-chart__line team-chart__line--${dimension}`,
-            points: segment.map((point) => `${xAt(point.x)},${at(ordinate(point))}`).join(" "),
-          }));
-          segment = [];
-        };
-        for (const point of entry.points) {
-          if (valid(point)) segment.push(point);
-          else finishSegment();
-        }
-        finishSegment();
-        for (const point of entry.points.filter(valid)) {
-          const accessible = pointDescription(entry, point, locale, [pointsLabel, positionLabel], validPosition);
-          const marker = element("circle", {
-            class: `team-chart__point team-chart__point--${dimension}`,
-            cx: xAt(point.x), cy: at(ordinate(point)), r: 4, title: accessible,
-          }, [element("title", {}, [accessible])]);
-          const href = localHref(point.href);
-          marks.push(href ? element("a", {
-            class: "team-chart__link", href, tabindex: 0,
-            "aria-label": accessible, title: accessible,
-          }, [marker]) : marker);
-        }
-      }
-      children.push(element("g", { class: groupClass, "aria-label": entry.label }, marks));
-      continue;
-    }
     if (chart.kind === "line" && entry.points.length > 1) {
       marks.push(element("polyline", {
         class: "team-chart__line",
@@ -348,7 +417,7 @@ export default function render(value) {
 
   const feedback = selectionInvalid ? invalidLabel : null;
 
-  return [element("figure", { class: combined ? "team-chart team-chart--combined" : "team-chart" }, [
+  return [element("figure", { class: "team-chart" }, [
     element("figcaption", { class: "team-chart__title" }, [title]),
     element("svg", {
       class: "team-chart__svg",
@@ -373,10 +442,6 @@ export default function render(value) {
         }`,
       }, [feedback])]
       : []),
-    ...(combined ? [element("ul", { class: "team-chart__legend team-chart__metric-legend" }, [
-      element("li", { class: "team-chart__metric--points" }, [pointsLabel]),
-      element("li", { class: "team-chart__metric--position" }, [positionLabel]),
-    ])] : []),
   ])];
 }
 

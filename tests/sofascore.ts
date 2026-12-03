@@ -646,3 +646,127 @@ Deno.test("Sofa event-driven admission wakes due resources, avoids repeat fixtur
     SELECT count(*) FROM public.schedule WHERE name='sofascore-budget';
     ROLLBACK;`), "1\n1|due\n1\n0");
 });
+
+function replacementFixture() {
+  const f = fixture();
+  const canonical = String(f.tournament + 1);
+  const raw = (external: string, status: string, fields: Record<string, unknown> = {}) => ({
+    id: Number(external),
+    homeTeam: { id: 10, name: "Sofa home" },
+    awayTeam: { id: 20, name: "Sofa away" },
+    tournament: { id: 30, uniqueTournament: { id: f.tournament } },
+    season: { id: 1 },
+    roundInfo: { round: 1 },
+    startTimestamp: 1793120400,
+    status: { type: status },
+    ...fields,
+  });
+  const answer = (body: unknown) => jsonb({ kind: "done", data: { status: 200, body: JSON.stringify(body) } });
+  const receive = (seq: number, body: unknown, family = "round", key = "round/1") =>
+    `PERFORM sofa.receive(gen_random_uuid(),'${f.source}','${family}','${key}',${seq},${answer(body)});`;
+  const setup = `
+    DELETE FROM sofa.binding WHERE entity_kind='team' AND external_id IN ('10','20');
+    ${f.setup}${received(f)}
+    DELETE FROM sofa.binding WHERE entity_kind='game' AND external_id='${f.event}';
+    DELETE FROM game WHERE id='${f.game}';
+    UPDATE sofa.resource SET meta='{"round":{"round":1}}' WHERE id='${f.resource}';
+  `;
+  const postponed = raw(f.event, "postponed");
+  const final = raw(canonical, "finished", {
+    startTimestamp: 1793120400 + 86400,
+    homeScore: { normaltime: 2, current: 2 },
+    awayScore: { normaltime: 1, current: 1 },
+  });
+  return { ...f, canonical, postponed, final, setup, receive };
+}
+
+Deno.test("Sofa receive reuses a postponed game's UUID and ignores late answers for the retired provider ID", async () => {
+  const f = replacementFixture();
+  assertEquals(await query(`BEGIN; ${f.setup}
+    UPDATE sofa.source SET fixture_policy='single_round' WHERE id='${f.source}';
+    DO $$ DECLARE old_game uuid; old_resource uuid;
+    BEGIN
+      ${f.receive(1, { events: [f.postponed] })}
+      SELECT local_id INTO STRICT old_game FROM sofa.binding WHERE entity_kind='game' AND external_id='${f.event}';
+      old_resource:=sofa.put_resource('${f.source}','event','event/${f.event}','{"event_id":"${f.event}"}',now(),0);
+      ${f.receive(2, { events: [f.final] })}
+      ${f.receive(3, { event: f.postponed }, "event", `event/${f.event}`)}
+      PERFORM sofa.fail(old_resource,'{"data":{"status":500}}');
+      IF NOT EXISTS (SELECT FROM game WHERE id=old_game AND played AND home_score=2 AND away_score=1 AND day='2026-10-28')
+        OR (SELECT count(*) FROM game WHERE phase_id='${f.phase}')<>1
+        OR NOT EXISTS (SELECT FROM sofa.binding WHERE entity_kind='game' AND external_id='${f.canonical}' AND local_id=old_game)
+        OR EXISTS (SELECT FROM sofa.binding WHERE entity_kind='game' AND external_id='${f.event}')
+        OR NOT EXISTS (SELECT FROM sofa.supersession WHERE external_id='${f.event}' AND canonical_external_id='${f.canonical}')
+        OR sofa.resource_state(old_resource)->>'phase' IS DISTINCT FROM 'done'
+      THEN RAISE EXCEPTION 'postponed fixture replacement lost the game or reactivated the old ID'; END IF;
+    END $$;
+    SELECT true; ROLLBACK;`), "t");
+});
+
+for (const protection of ["review policy", "edited date", "second leg"] as const) {
+  Deno.test(`Sofa receive sends a replacement with ${protection} to review`, async () => {
+    const f = replacementFixture();
+    const policy = protection === "review policy" ? "" : `UPDATE sofa.source SET fixture_policy='single_round' WHERE id='${f.source}';`;
+    const edit = protection === "edited date" ? "UPDATE game SET day='2026-10-25' WHERE id=old_game;" : "";
+    const result = protection === "second leg" ? { ...f.final, previousLegEventId: Number(f.event) } : f.final;
+    assertEquals(await query(`BEGIN; ${f.setup}${policy}
+      DO $$ DECLARE old_game uuid;
+      BEGIN
+        ${f.receive(1, { events: [f.postponed] })}
+        SELECT local_id INTO STRICT old_game FROM sofa.binding WHERE entity_kind='game' AND external_id='${f.event}';
+        ${edit}
+        ${f.receive(2, { events: [result] })}
+        IF NOT EXISTS (SELECT FROM game WHERE id=old_game AND NOT played)
+          OR (SELECT count(*) FROM game WHERE phase_id='${f.phase}')<>1
+          OR NOT EXISTS (SELECT FROM sofa.review WHERE source_id='${f.source}' AND external_id='${f.canonical}')
+          OR EXISTS (SELECT FROM sofa.supersession WHERE source_id='${f.source}')
+        THEN RAISE EXCEPTION 'unsafe replacement bypassed review'; END IF;
+      END $$;
+      SELECT true; ROLLBACK;`), "t");
+  });
+}
+
+Deno.test("Sofa duplicate audit keeps an existing canonical result and its goals", async () => {
+  const f = replacementFixture(), canonicalGame = id(), scorer = id();
+  assertEquals(await query(`BEGIN; ${f.setup}
+    UPDATE sofa.source SET fixture_policy='single_round' WHERE id='${f.source}';
+    DO $$ DECLARE old_game uuid;
+    BEGIN
+      ${f.receive(1, { events: [f.postponed] })}
+      SELECT local_id INTO STRICT old_game FROM sofa.binding WHERE entity_kind='game' AND external_id='${f.event}';
+      INSERT INTO game(id,phase_id,day,kickoff,round,home_id,away_id,played,home_score,away_score)
+        VALUES ('${canonicalGame}','${f.phase}','2026-10-28',to_timestamp(1793120400+86400),1,'${f.home}','${f.away}',true,2,1);
+      INSERT INTO sofa.binding(entity_kind,external_id,local_id) VALUES ('game','${f.canonical}','${canonicalGame}');
+      INSERT INTO player(id,name) VALUES ('${scorer}','Canonical scorer');
+      INSERT INTO goal(game_id,player_id,side,minute) VALUES ('${canonicalGame}','${scorer}','home',10);
+      ${f.receive(2, { events: [f.final] })}
+      IF EXISTS(SELECT FROM game WHERE id=old_game)
+        OR NOT EXISTS(SELECT FROM game WHERE id='${canonicalGame}' AND played AND home_score=2 AND away_score=1)
+        OR NOT EXISTS(SELECT FROM goal WHERE game_id='${canonicalGame}' AND player_id='${scorer}')
+        OR sofa.audit_duplicates('${f.source}') -> 'decisions' IS DISTINCT FROM '[]'::jsonb
+      THEN RAISE EXCEPTION 'supersession did not preserve the canonical game and facts'; END IF;
+    END $$;
+    SELECT true; ROLLBACK;`), "t");
+});
+
+Deno.test("Sofa fixture-only scope leaves an unknown replacement ID outside an old-ID fetch", async () => {
+  const f = replacementFixture();
+  assertEquals(await query(`BEGIN; ${f.setup}
+    DO $$ DECLARE old_resource uuid;
+    BEGIN
+      ${f.receive(1, { events: [f.postponed] })}
+      UPDATE sofa.source SET fixture_policy='single_round',event_scope='fixtures' WHERE id='${f.source}';
+      old_resource:=sofa.put_resource('${f.source}','event','event/${f.event}','{"event_id":"${f.event}"}',now(),0);
+      ${f.receive(2, { event: f.postponed }, "event", `event/${f.event}`)}
+      BEGIN
+        ${f.receive(3, { event: f.final }, "event", `event/${f.event}`)}
+        RAISE EXCEPTION 'accepted another event from an old-ID endpoint';
+      EXCEPTION WHEN OTHERS THEN
+        IF SQLERRM NOT LIKE '%response event differs from requested fixture%' THEN RAISE; END IF;
+      END;
+      IF EXISTS(SELECT FROM sofa.supersession WHERE source_id='${f.source}')
+        OR EXISTS(SELECT FROM sofa.binding WHERE entity_kind='game' AND external_id='${f.canonical}')
+      THEN RAISE EXCEPTION 'found a replacement outside fixture-only scope'; END IF;
+    END $$;
+    SELECT true; ROLLBACK;`), "t");
+});

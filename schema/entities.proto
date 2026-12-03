@@ -514,6 +514,8 @@ message MatchLineup {
   optional double off_rating = 13 [json_name = "off_rating"];
   optional double def_rating = 14 [json_name = "def_rating"];
   optional double contribution = 15 [json_name = "contribution"];
+  optional int32 additional_on = 16 [json_name = "additional_on"];
+  optional int32 additional_off = 17 [json_name = "additional_off"];
 }
 
 message MatchLocation {
@@ -594,6 +596,26 @@ message MatchRecentResult {
   optional int32 home_pen = 27 [json_name = "home_pen"];
   optional int32 away_pen = 28 [json_name = "away_pen"];
   optional string result = 29 [json_name = "result"];
+}
+
+message OddsHistoryInput {
+  optional string id = 1 [json_name = "id"];
+  optional string group_id = 2 [json_name = "group_id"];
+  optional string day = 3 [json_name = "day"];
+  optional int64 revision = 4 [json_name = "revision"];
+  google.protobuf.Timestamp captured_at = 5 [json_name = "captured_at"];
+  optional string payload = 6 [json_name = "payload"];
+}
+
+message OddsHistoryResult {
+  optional string id = 1 [json_name = "id"];
+  optional string group_id = 2 [json_name = "group_id"];
+  optional string team_id = 3 [json_name = "team_id"];
+  optional string recorded_on = 4 [json_name = "recorded_on"];
+  google.protobuf.Timestamp captured_at = 5 [json_name = "captured_at"];
+  optional int32 position = 6 [json_name = "position"];
+  optional double percent = 7 [json_name = "percent"];
+  optional bool impossible = 8 [json_name = "impossible"];
 }
 
 message Phase {
@@ -703,6 +725,8 @@ message PlayerAppearance {
   optional double goals_per90 = 52 [json_name = "goals_per90"];
   optional string home_logo_key = 53 [json_name = "home_logo_key"];
   optional string away_logo_key = 54 [json_name = "away_logo_key"];
+  optional int32 additional_on = 55 [json_name = "additional_on"];
+  optional int32 additional_off = 56 [json_name = "additional_off"];
 }
 
 message PlayerDirectory {
@@ -745,6 +769,8 @@ message PlayerGame {
   optional double def_rating = 13 [json_name = "def_rating"];
   optional string created_by = 14 [json_name = "created_by"];
   optional string updated_by = 15 [json_name = "updated_by"];
+  optional int32 additional_on = 16 [json_name = "additional_on"];
+  optional int32 additional_off = 17 [json_name = "additional_off"];
 }
 
 message PlayerMerge {
@@ -804,6 +830,16 @@ message RatingEval {
   optional string id = 1 [json_name = "id"];
   reserved 2;
   reserved "rps";
+}
+
+message RatingPublication {
+  optional string id = 1 [json_name = "id"];
+  optional string revision = 2 [json_name = "revision"];
+}
+
+message RatingRequest {
+  optional string id = 1 [json_name = "id"];
+  optional string revision = 2 [json_name = "revision"];
 }
 
 message Referee {
@@ -970,6 +1006,7 @@ message TeamChartState {
   reserved "range_from";
   reserved 9;
   reserved "range_to";
+  optional string context_json = 10 [json_name = "context_json"];
 }
 
 message TeamComment {
@@ -1060,6 +1097,7 @@ message TeamOddsHistory {
   optional int32 position = 6 [json_name = "position"];
   optional double percent = 7 [json_name = "percent"];
   optional string source = 8 [json_name = "source"];
+  optional bool impossible = 9 [json_name = "impossible"];
 }
 
 message TeamOddsProgress {
@@ -1239,4 +1277,5 @@ message ZoneChance {
   optional int32 band = 8 [json_name = "band"];
   optional int32 last = 9 [json_name = "last"];
   optional string reach = 10 [json_name = "reach"];
+  optional double outside_percent = 11 [json_name = "outside_percent"];
 }

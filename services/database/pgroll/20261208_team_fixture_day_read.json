@@ -1,0 +1,10 @@
+{
+  "operations": [
+    {
+      "sql": {
+        "up": "-- A team's unplayed fixtures by day, with how many come before each day under\n-- every category and venue filter the fixture list offers. The reader's own\n-- clock and zone choose the day the list opens at; nothing here reads a clock.\nSET LOCAL lock_timeout = '5s';\nSET LOCAL statement_timeout = '60s';\n\nDO $$ DECLARE alias record; BEGIN\n  IF EXISTS (SELECT 1 FROM pg_class WHERE oid=to_regclass('public.team_fixture_day') AND relkind='r') THEN\n    IF EXISTS (SELECT 1 FROM team_fixture_day) THEN\n      RAISE EXCEPTION 'read view placeholder team_fixture_day contains rows';\n    END IF;\n    FOR alias IN SELECT n.nspname,c.relname FROM pg_class c\n      JOIN pg_namespace n ON n.oid=c.relnamespace\n      JOIN pgroll.migrations m ON n.nspname=m.schema||'_'||m.name\n      WHERE m.schema='public' AND c.relname='team_fixture_day' AND c.relkind='v'\n    LOOP EXECUTE format('DROP VIEW %I.%I',alias.nspname,alias.relname); END LOOP;\n    DROP TABLE team_fixture_day;\n  END IF;\nEND $$;\n\n-- The list's filter is LIKE over side, category and phase, which admits no\n-- NULL; a fixture with no day sorts after every dated one and so comes before\n-- none.\nCREATE OR REPLACE VIEW team_fixture_day WITH (security_invoker=true) AS\nSELECT g.team_id::text||':'||c.category||':'||s.side||':'||g.day AS id,\n  g.team_id,c.category,s.side,g.day,\n  (sum(count(*)) OVER (PARTITION BY g.team_id,c.category,s.side ORDER BY g.day)-count(*))::integer AS games_before,\n  count(*)::integer AS games,\n  NULL::bigint AS txid,'public:'::text AS scope_id\nFROM team_game g\nCROSS JOIN LATERAL (VALUES ('*'),(g.category_key)) c(category)\nCROSS JOIN LATERAL (VALUES ('*'),(g.side)) s(side)\nWHERE g.played IS FALSE AND g.fixture_available IS TRUE AND g.day IS NOT NULL\n  AND g.side IS NOT NULL AND g.category_key IS NOT NULL AND g.phase_key IS NOT NULL\nGROUP BY g.team_id,c.category,s.side,g.day;\nREVOKE ALL ON team_fixture_day FROM PUBLIC,anon,app_user,service,electric;\nGRANT SELECT ON team_fixture_day TO anon,app_user,service;\nNOTIFY pgrst,'reload schema';\n",
+        "onComplete": true
+      }
+    }
+  ]
+}

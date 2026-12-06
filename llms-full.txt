@@ -1009,3 +1009,13 @@ Fields:
   - `minimum` (int32)
   - `maximum` (int32)
   - `team_logo_key` (string)
+
+### Entity: TeamFixtureDay
+Fields:
+  - `id` (string)
+  - `team_id` (uuid)
+  - `category` (string)
+  - `side` (string)
+  - `day` (date)
+  - `games_before` (int32)
+  - `games` (int32)

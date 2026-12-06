@@ -6,7 +6,8 @@ ADD --checksum=sha256:98e02400a05d1da74a6506a4ffb2682b1205b18f02ecfbfdea1005f938
 FROM fetch_release-docker_0_$TARGETARCH AS fetch_release-docker_0
 FROM debian:13.7-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS release-docker
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --from=bonitao/lazybox:0.8.7@sha256:8d791aa3c9b6ee912aac18af698703a899dc007d677fa193489959c55c592bf4 /lazybox/ /root/.local/share/lazybox/
 ENV PATH=/root/.local/bin:/root/.local/share/lazybox/bin:$PATH
 ENV MISE_TRUSTED_CONFIG_PATHS=/monorepo
@@ -414,6 +415,80 @@ COPY <<'EXTERNAL_INITDB' /usr/local/bin/appliance-external-initdb.sh
 set -eu
 export LC_ALL=C
 
+pronto_initdb_psql() { psql "$PRONTO_ADMIN_DB_URL" "$@"; }
+pronto_generated_set() (
+  set -eu
+  export LC_ALL=C
+  mode=$1
+  case "$mode" in apply|record) ;; *) echo "initdb: invalid replay mode" >&2; exit 1;; esac
+  shift
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  printf '%s\n' 'pronto-initdb-bundle-v1' "$@" > "$work/manifest"
+  for input in /docker-entrypoint-initdb.d/*; do
+    [ -f "$input" ] || continue
+    sha256sum "$input" >> "$work/manifest"
+  done
+  digest=$(sha256sum "$work/manifest")
+  digest=${digest%% *}
+  cat > "$work/apply.sql" <<'PRONTO_BUNDLE_SQL'
+SET statement_timeout = 0;
+DO $$
+DECLARE deadline timestamptz := clock_timestamp() + interval '60 seconds';
+BEGIN
+  WHILE NOT pg_try_advisory_lock(hashtextextended('pronto:initdb:generated', 0)) LOOP
+    IF clock_timestamp() >= deadline THEN
+      RAISE EXCEPTION 'initdb: another initializer is running (waited 60 seconds)' USING ERRCODE = '55P03';
+    END IF;
+    PERFORM pg_sleep(0.1);
+  END LOOP;
+END $$;
+RESET statement_timeout;
+SET client_min_messages = warning;
+CREATE SCHEMA IF NOT EXISTS _pronto_initdb;
+CREATE TABLE IF NOT EXISTS _pronto_initdb.bundle (singleton boolean PRIMARY KEY CHECK (singleton), sha256 text NOT NULL);
+DO $$
+DECLARE grantee_name text;
+BEGIN
+  REVOKE ALL ON SCHEMA _pronto_initdb FROM PUBLIC;
+  REVOKE ALL ON TABLE _pronto_initdb.bundle FROM PUBLIC;
+  FOR grantee_name IN
+    SELECT DISTINCT pg_get_userbyid(a.grantee)
+    FROM (
+      SELECT n.nspowner AS owner, n.nspacl AS acl FROM pg_namespace n WHERE n.nspname = '_pronto_initdb'
+      UNION ALL
+      SELECT c.relowner, c.relacl FROM pg_class c WHERE c.oid = '_pronto_initdb.bundle'::regclass
+    ) o CROSS JOIN LATERAL aclexplode(o.acl) a
+    WHERE a.grantee <> 0 AND a.grantee <> o.owner
+  LOOP
+    EXECUTE format('REVOKE ALL ON SCHEMA _pronto_initdb FROM %I', grantee_name);
+    EXECUTE format('REVOKE ALL ON TABLE _pronto_initdb.bundle FROM %I', grantee_name);
+  END LOOP;
+  IF to_regclass('mecha.rls_exempt') IS NOT NULL THEN
+    INSERT INTO mecha.rls_exempt (table_name, reason)
+    VALUES ('_pronto_initdb.bundle', 'initialization hashes: accessible only to the migration owner, never application roles')
+    ON CONFLICT (table_name) DO UPDATE SET reason = EXCLUDED.reason WHERE rls_exempt.reason IS DISTINCT FROM EXCLUDED.reason;
+  END IF;
+END $$;
+SELECT :'pronto_mode' = 'apply' AND NOT EXISTS (SELECT 1 FROM _pronto_initdb.bundle WHERE sha256 = :'pronto_digest') AS pronto_apply \gset
+\if :pronto_apply
+PRONTO_BUNDLE_SQL
+  for file in "$@"; do
+    printf '%s\n' "\i '$file'" 'RESET ROLE; RESET ALL; SET client_min_messages = warning;' >> "$work/apply.sql"
+  done
+  cat >> "$work/apply.sql" <<'PRONTO_BUNDLE_SQL'
+\endif
+INSERT INTO _pronto_initdb.bundle (singleton, sha256) VALUES (true, :'pronto_digest')
+ON CONFLICT (singleton) DO UPDATE SET sha256 = EXCLUDED.sha256 WHERE bundle.sha256 <> EXCLUDED.sha256;
+PRONTO_BUNDLE_SQL
+  pronto_initdb_psql -Xq -v ON_ERROR_STOP=1 -v pronto_digest="$digest" -v pronto_mode="$mode" -f "$work/apply.sql"
+  recorded=$(pronto_initdb_psql -XqAt -v ON_ERROR_STOP=1 -c 'SELECT sha256 FROM _pronto_initdb.bundle WHERE singleton')
+  if [ "$recorded" != "$digest" ]; then
+    echo 'initdb: initialization digest was not committed' >&2
+    exit 1
+  fi
+)
+
 i=0
 until pg_isready -h "$PGHOST" -p "$PGPORT" -d "$PGDATABASE" -U "$PGUSER" >/dev/null 2>&1; do
   i=$((i + 1))
@@ -439,17 +514,30 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolbypassrls)) THEN
     EXECUTE format('ALTER ROLE %I BYPASSRLS', current_user);
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolreplication)) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rds_replication') THEN
+      EXECUTE format('ALTER ROLE %I REPLICATION', current_user);
+    ELSIF NOT pg_has_role(current_user, 'rds_replication', 'MEMBER') THEN
+      RAISE EXCEPTION 'appliance: % reads the change feed, so it needs replication: GRANT rds_replication TO %', current_user, quote_ident(current_user);
+    END IF;
+  END IF;
 END $$;
 SQL
 
+pronto_replay_generated() (
+  mode=$1
+  set --
+  for f in /docker-entrypoint-initdb.d/005_create_tables.sql /docker-entrypoint-initdb.d/006_policies.sql /docker-entrypoint-initdb.d/007_txid.sql /docker-entrypoint-initdb.d/008_publication.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_mecha_actors.sql; do
+    if [ -f "$f" ]; then
+      set -- "$@" "$f"
+    fi
+  done
+  pronto_generated_set "$mode" "$@"
+)
 marker=$(psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -XtAc "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = current_database()")
 if [ "$marker" = "pronto initdb" ]; then
   echo "initdb: already built"
-  for f in /docker-entrypoint-initdb.d/005_create_tables.sql /docker-entrypoint-initdb.d/006_policies.sql /docker-entrypoint-initdb.d/007_txid.sql /docker-entrypoint-initdb.d/008_publication.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_mecha_actors.sql; do
-    if [ -f "$f" ]; then
-      psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -Xq -f "$f"
-    fi
-  done
+  pronto_replay_generated apply
   has_ledger=$(psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -XtAc "SELECT to_regclass('public._pronto_migrations') IS NOT NULL")
   if [ "$has_ledger" = "t" ]; then
     for f in /docker-entrypoint-initdb.d/*.sql; do
@@ -489,6 +577,7 @@ SQL
         ;;
     esac
   done
+  pronto_replay_generated record
   psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X <<'SQL'
 DO $$ BEGIN
   EXECUTE format('COMMENT ON DATABASE %I IS %L', current_database(), 'pronto initdb');
@@ -546,16 +635,52 @@ RUN case "$PRONTO_DEPLOYMENT" in docker) ;; *) echo "release-docker: PRONTO_DEPL
 ENV PRONTO_DEPLOYMENT=$PRONTO_DEPLOYMENT
 RUN --network=none deno check --cached-only --frozen --config /compute-app/deno.json /compute-app/main.ts /compute-app/cage.ts /compute-app/step-worker.ts && touch /compute-app/extensions/.installed-v1.5.6
 RUN nu -c 'let f = "/.bayt/process-compose.yaml"; open $f | upsert processes.compute.depends_on.risingwave {condition: "process_healthy"} | upsert processes.compute.availability.exit_on_end true | if ("transform" in $in.processes) { update processes.transform.entrypoint {|p| $p.processes.transform.entrypoint | each {|a| $a | str replace " ($$cdir | path join '\''events.yaml'\'')" "" } } } else { $in } | to yaml | save -f $f'
-RUN nu -c 'let f = "/.bayt/process-compose.yaml"; let doc = (open $f); let procs = ($doc.processes | items {|k, v| let e = ($v | get -o environment); let next = (if $e == null { $v } else if $k in ["auth" "migrate" "conduit" "compute" "airlock" "rclone-s3"] { $v | upsert environment ($e | where {|x| not ($x | str starts-with "DATABASE_URL=") } | append "DATABASE_URL=${PRONTO_ADMIN_DB_URL}") } else if $k == "electric" { $v | upsert environment ($e | where {|x| not (($x | str starts-with "ADMIN_DATABASE_URL=") or ($x | str starts-with "DATABASE_URL=")) } | append ["ADMIN_DATABASE_URL=${PRONTO_ADMIN_DB_URL}" "DATABASE_URL=${PRONTO_ELECTRIC_DB_URL}"]) } else if $k == "crud" { $v | upsert environment ($e | where {|x| not ($x | str starts-with "PGRST_DB_URI=") } | append "PGRST_DB_URI=${PRONTO_CRUD_DB_URI}") } else if $k in ["timer-check" "airlock-upgrade"] { $v | upsert environment ($e | where {|x| not (($x | str starts-with "PGHOST=") or ($x | str starts-with "PGPORT=") or ($x | str starts-with "PGDATABASE=") or ($x | str starts-with "PGUSER=") or ($x | str starts-with "PGPASSWORD=")) } | append ["PGHOST=${PRONTO_PGHOST}" "PGPORT=${PRONTO_PGPORT}" "PGDATABASE=${POSTGRES_DB}" "PGUSER=${POSTGRES_USER}" "PGPASSWORD=${POSTGRES_PASSWORD}"]) } else { $v }); {key: $k, val: $next} } | reduce -f {} {|it, acc| $acc | insert $it.key $it.val }); $doc | upsert processes $procs | to yaml | save -f $f'
+RUN nu -c 'let f = "/.bayt/process-compose.yaml"; let doc = (open $f); let procs = ($doc.processes | items {|k, v| let e = ($v | get -o environment); let next = (if $e == null { $v } else if $k in ["auth" "migrate" "conduit" "compute" "airlock" "rclone-s3"] { $v | upsert environment ($e | where {|x| not ($x | str starts-with "DATABASE_URL=") } | append "DATABASE_URL=${PRONTO_ADMIN_DB_URL}") } else if $k == "electric" { $v | upsert environment ($e | where {|x| not (($x | str starts-with "ADMIN_DATABASE_URL=") or ($x | str starts-with "DATABASE_URL=")) } | append ["ADMIN_DATABASE_URL=${PRONTO_ADMIN_DB_URL}" "DATABASE_URL=${PRONTO_ELECTRIC_DB_URL}"]) } else if $k == "crud" { $v | upsert environment ($e | where {|x| not ($x | str starts-with "PGRST_DB_URI=") } | append "PGRST_DB_URI=${PRONTO_CRUD_DB_URI}") } else if $k in ["timer-check" "airlock-upgrade"] { $v | upsert environment ($e | where {|x| not (($x | str starts-with "PGHOST=") or ($x | str starts-with "PGPORT=") or ($x | str starts-with "PGDATABASE=") or ($x | str starts-with "PGUSER=") or ($x | str starts-with "PGPASSWORD=")) } | append ["PGHOST=${PRONTO_PGHOST}" "PGPORT=${PRONTO_PGPORT}" "PGDATABASE=${POSTGRES_DB}" "PGUSER=${POSTGRES_USER}" "PGPASSWORD=${POSTGRES_PASSWORD}"]) } else { $v }); {key: $k, val: $next} } | reduce -f {} {|it, acc| $acc | insert $it.key $it.val }); $doc | upsert processes $procs | reject -o processes.airlock-mesh.depends_on | to yaml | save -f $f'
 RUN ports="8081"; for p in $ports; do if grep -Eq ":-$p\}" /.bayt/process-compose.yaml; then echo "appliance: bridge port $p is one an appliance process takes; name another" >&2; exit 1; fi; done; dup="$(printf '%s\n' $ports | sort | uniq -d)"; if [ -n "$dup" ]; then echo "appliance: bridges share port $dup" >&2; exit 1; fi
 COPY <<'BLOCK_ENV' /usr/local/lib/block-env.nu
+def collect [v: any]: nothing -> list<string> {
+  match ($v | describe -d | get type) {
+    "string" => (if (($v | str contains '${') or ($v | str contains '\')) and (not ($v | str ends-with "\n")) { [$v] } else { [] })
+    "list" | "table" => ($v | each {|x| collect $x } | flatten)
+    "record" => ($v | values | each {|x| collect $x } | flatten)
+    _ => []
+  }
+}
+
+def mark [v: any, vals: list<string>]: nothing -> any {
+  match ($v | describe -d | get type) {
+    "string" => {
+      let i = ($vals | enumerate | where item == $v | get -o 0.index)
+      if $i == null { $v } else { $"PC_LITERAL_BLOCK_($i)" }
+    }
+    "list" | "table" => ($v | each {|x| mark $x $vals })
+    "record" => ($v | items {|k, x| {key: $k, val: (mark $x $vals)} } | reduce -f {} {|it, acc| $acc | insert $it.key $it.val })
+    _ => $v
+  }
+}
+
+def render-block [ind: string, val: string]: nothing -> string {
+  let hdr = (if ($val | str starts-with " ") { "|2-" } else { "|-" })
+  let body = ($val | split row "\n" | each {|vl| $"($ind)  ($vl)" } | str join "\n")
+  $"($hdr)\n($body)"
+}
+
 def main [f: string] {
   let doc = (open $f)
-  let pasted = ($doc.processes | values | each {|v| $v | get -o environment | default [] } | flatten | where {|e| $e | str contains '${' } | uniq)
-  let procs = ($doc.processes | items {|k, v| {key: $k, val: (if ($v | get -o environment) == null { $v } else { $v | update environment {|p| $p.environment | each {|e| let i = ($pasted | enumerate | where item == $e | get -o 0.index); if $i == null { $e } else { $"PC_ENV_BLOCK_($i)" } } } })} } | reduce -f {} {|it, acc| $acc | insert $it.key $it.val })
+  let vals = (collect $doc.processes | uniq)
+  let procs = (mark $doc.processes $vals)
   $doc | upsert processes $procs | to yaml | lines | each {|l|
-    let m = ($l | parse -r '^(?<ind> *)- PC_ENV_BLOCK_(?<i>[0-9]+)$')
-    if ($m | is-empty) { $l } else { $"($m.0.ind)- |-\n($m.0.ind)  ($pasted | get ($m.0.i | into int))" }
+    let m = ($l | parse -r '^(?<ind> *)- PC_LITERAL_BLOCK_(?<i>[0-9]+)$')
+    if ($m | is-not-empty) {
+      $"($m.0.ind)- (render-block $m.0.ind ($vals | get ($m.0.i | into int)))"
+    } else {
+      let k = ($l | parse -r '^(?<ind> *)(?<key>.+): PC_LITERAL_BLOCK_(?<i>[0-9]+)$')
+      if ($k | is-not-empty) {
+        $"($k.0.ind)($k.0.key): (render-block $k.0.ind ($vals | get ($k.0.i | into int)))"
+      } else {
+        $l
+      }
+    }
   } | str join "\n" | $in + "\n" | save -f $f
 }
 BLOCK_ENV
@@ -564,7 +689,8 @@ RUN ELECTRIC_SECRET=validation-only caddy validate --adapter caddyfile --config 
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS release-docker_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents .bayt/process-compose.yaml docker/*.yaml computations/standings.js duckstream/standings.risingwave.json duckstream/bounded-standings.ts.bundle.js computations/team_ratings.js computations/golaberto-odds.wasm duckstream/team_ratings.risingwave.json duckstream/bounded-team-ratings.ts.bundle.js computations/player_ratings.js duckstream/player_ratings.risingwave.json duckstream/bounded-player-ratings.ts.bundle.js computations/chances.js duckstream/chances.risingwave.json duckstream/bounded-chances.ts.bundle.js computations/cards.js duckstream/cards.risingwave.json duckstream/bounded-cards.ts.bundle.js computations/player_stats.js duckstream/player_stats.risingwave.json duckstream/bounded-player-stats.ts.bundle.js computations/odds_history.js duckstream/odds_history.risingwave.json duckstream/bounded-odds-history.ts.bundle.js ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
@@ -576,7 +702,8 @@ COPY --from=golaberto-caddy_srcs /monorepo /monorepo
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS release-docker_bayt_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents .bayt/compose.release-docker.yaml .bayt/Dockerfile.release-docker .bayt/bayt.release-docker.json .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/process-compose.yaml ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1

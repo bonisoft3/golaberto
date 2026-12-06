@@ -7,6 +7,9 @@
           "url": "${BRIDGE_SOFASCORE_URL:-http://sofascore:8080}"
         }
       },
+      "identity": {
+        "providers": []
+      },
       "tier": "dev",
       "target": "compose"
     },
@@ -17,18 +20,13 @@
           "url": "${BRIDGE_SOFASCORE_URL:-http://sofascore:8080}"
         }
       },
-      "tier": "production",
-      "target": "docker"
-    },
-    "k8s": {
-      "effects": {
-        "acquire": {
-          "bridge": "sofascore",
-          "deployed": false
-        }
+      "identity": {
+        "providers": [
+          "google"
+        ]
       },
       "tier": "production",
-      "target": "k8s"
+      "target": "docker"
     },
     "gcp": {
       "effects": {
@@ -37,8 +35,29 @@
           "deployed": false
         }
       },
+      "identity": {
+        "providers": [
+          "google"
+        ]
+      },
       "tier": "production",
       "target": "gcp"
+    },
+    "k8s": {
+      "domain": "golaberto.localhost",
+      "effects": {
+        "acquire": {
+          "bridge": "sofascore",
+          "deployed": false
+        }
+      },
+      "identity": {
+        "providers": [
+          "google"
+        ]
+      },
+      "tier": "production",
+      "target": "k8s"
     }
   }
 }

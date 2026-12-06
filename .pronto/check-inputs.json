@@ -6260,7 +6260,7 @@
       },
       "name": "Editor",
       "ir": "Editor",
-      "read": "eager",
+      "read": "lazy",
       "table": "editor",
       "id": "0xdd205e5b35051510",
       "fields": [
@@ -8329,7 +8329,7 @@
           "pk": false,
           "required": true,
           "default": "40",
-          "cel": "this >= 1"
+          "cel": "this >= 0"
         },
         {
           "name": "page",
@@ -8584,6 +8584,22 @@
           "required": true,
           "default": "40",
           "cel": "this >= 1 && this <= 40"
+        },
+        {
+          "name": "since",
+          "ordinal": 32,
+          "retired": false,
+          "type": "string",
+          "pk": false,
+          "required": true,
+          "default": "''",
+          "cel": "this.size() <= 10",
+          "admits": [
+            "aaaaaaaaaa"
+          ],
+          "refuses": [
+            "aaaaaaaaaaa"
+          ]
         }
       ],
       "seed": [],
@@ -8660,7 +8676,7 @@
             "intMin": 0
           },
           "next_offset": {
-            "intMin": 1
+            "intMin": 0
           },
           "page": {
             "intMin": 1
@@ -8687,6 +8703,9 @@
           "page_size": {
             "intMin": 1,
             "intMax": 40
+          },
+          "since": {
+            "sizeMax": 10
           }
         }
       },
@@ -11155,7 +11174,7 @@
           }
         }
       },
-      "read": "eager",
+      "read": "lazy",
       "uniques": [],
       "validations": {}
     },
@@ -13245,7 +13264,7 @@
       ],
       "seed": [],
       "level": "replicated",
-      "read": "eager",
+      "read": "lazy",
       "server": true,
       "writers": [
         {
@@ -13270,6 +13289,86 @@
           ]
         }
       ],
+      "cel": {
+        "checks": {},
+        "enums": {},
+        "bounds": {}
+      },
+      "uniques": [],
+      "validations": {}
+    },
+    "TeamFixtureDay": {
+      "name": "TeamFixtureDay",
+      "ir": "TeamFixtureDay",
+      "id": "0xea5f47fecadb57ee",
+      "table": "team_fixture_day",
+      "access": {
+        "scope": "public"
+      },
+      "durability": "server",
+      "fields": [
+        {
+          "name": "id",
+          "ordinal": 1,
+          "retired": false,
+          "type": "string",
+          "pk": true,
+          "required": true
+        },
+        {
+          "name": "team_id",
+          "ordinal": 2,
+          "retired": false,
+          "type": "uuid",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "category",
+          "ordinal": 3,
+          "retired": false,
+          "type": "string",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "side",
+          "ordinal": 4,
+          "retired": false,
+          "type": "string",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "day",
+          "ordinal": 5,
+          "retired": false,
+          "type": "date",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "games_before",
+          "ordinal": 6,
+          "retired": false,
+          "type": "int32",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "games",
+          "ordinal": 7,
+          "retired": false,
+          "type": "int32",
+          "pk": false,
+          "required": true
+        }
+      ],
+      "seed": [],
+      "level": "replicated",
+      "read": "lazy",
+      "server": true,
+      "writers": [],
       "cel": {
         "checks": {},
         "enums": {},

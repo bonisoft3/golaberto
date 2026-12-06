@@ -11,7 +11,7 @@ services:
         golaberto-airlock-upgrade: service:golaberto-airlock-upgrade
         golaberto-timer-check: service:golaberto-timer-check
         libraries_mecha-compute-image: >-
-          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-compute:0.44.0@sha256:abf547b19ef4b64490e05d4dddb91362f7c26e3b3ec5224a14055ff79f00e779}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-compute-image}
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-compute:0.47.0@sha256:72d2b2e4c56735e964187b1aa915323f6d177b0fe65dc46688c8e68f1b7e45e3}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-compute-image}
       context: ".."
       dockerfile: .bayt/Dockerfile.compute
       target: compute

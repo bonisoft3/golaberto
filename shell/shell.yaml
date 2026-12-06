@@ -120,13 +120,20 @@ access:
     scope: public
   championship_attendance:
     scope: public
+  team_fixture_day:
+    scope: public
 app: golaberto
 auth:
   required: false
   service: /auth
   self:
     route: usuario
+  providers:
+    - google
   mode: passkey
+endowments:
+  shell/handlers/fixture-start.js:
+    - Intl
 floors:
   touch: 24
 hostDom:
@@ -234,6 +241,7 @@ read:
   home_feed: lazy
   team_game: lazy
   comment: lazy
+  editor: lazy
   player_stat: lazy
   team_comment: lazy
   team_campaign_point: lazy
@@ -242,6 +250,7 @@ read:
   user_biography: lazy
   game_change: lazy
   community_access: lazy
+  phase_clone: lazy
   match_recent_result: lazy
   match_probability: lazy
   user_directory: lazy
@@ -249,6 +258,7 @@ read:
   match_lineup: lazy
   match_location: lazy
   user_avatar: lazy
+  user_pending_upload: lazy
   team_odds_progress: lazy
   phase_directory: lazy
   player_directory: lazy
@@ -256,6 +266,7 @@ read:
   game_archive: lazy
   player_appearance: lazy
   championship_attendance: lazy
+  team_fixture_day: lazy
 seed:
   games_view:
     - id: games
@@ -985,6 +996,7 @@ routes:
     files:
       adapters: []
       handlers:
+        - shell/handlers/fixture-start.js
         - shell/handlers/page-value.js
         - shell/handlers/search-key.js
         - shell/handlers/team-rating-series.js
@@ -2014,6 +2026,7 @@ tables:
   - team_chance
   - team_comment
   - team_directory
+  - team_fixture_day
   - team_game
   - team_group
   - team_odds_progress
@@ -3849,6 +3862,7 @@ schema:
       - defaulted: true
         name: app_user_id
         ref: app_user
+        subject: true
         type: uuid
         required: true
       - bounds:
@@ -4279,6 +4293,7 @@ schema:
       - defaulted: true
         name: app_user_id
         ref: app_user
+        subject: true
         type: uuid
         required: true
       - bounds:
@@ -4519,7 +4534,7 @@ schema:
         type: int32
         required: true
       - bounds:
-          intMin: 1
+          intMin: 0
         default: 40
         defaulted: true
         name: next_offset
@@ -4700,6 +4715,13 @@ schema:
         name: page_size
         type: int32
         required: true
+      - bounds:
+          sizeMax: 10
+        default: ''
+        defaulted: true
+        name: since
+        type: string
+        required: true
   user_biography:
     durability: server
     fields:
@@ -4711,6 +4733,7 @@ schema:
       - defaulted: true
         name: app_user_id
         ref: app_user
+        subject: true
         type: uuid
         required: true
         unique: true
@@ -4811,6 +4834,7 @@ schema:
       - defaulted: true
         name: app_user_id
         ref: app_user
+        subject: true
         type: uuid
         required: true
       - name: source_phase_id
@@ -4851,6 +4875,7 @@ schema:
       - defaulted: true
         name: app_user_id
         ref: app_user
+        subject: true
         type: uuid
         required: true
       - name: target_player_id
@@ -5493,6 +5518,7 @@ schema:
         name: id
         pk: true
         ref: app_user
+        subject: true
         type: uuid
         required: true
       - name: avatar_key
@@ -6008,6 +6034,31 @@ schema:
       - name: team_logo_key
         type: string
         required: false
+  team_fixture_day:
+    durability: server
+    fields:
+      - name: id
+        pk: true
+        type: string
+        required: true
+      - name: team_id
+        type: uuid
+        required: true
+      - name: category
+        type: string
+        required: true
+      - name: side
+        type: string
+        required: true
+      - name: day
+        type: date
+        required: true
+      - name: games_before
+        type: int32
+        required: true
+      - name: games
+        type: int32
+        required: true
 types:
   types:
     string:

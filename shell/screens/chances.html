@@ -35,8 +35,8 @@
                     <div class="rows" data-live="team_chance" data-select="*,team(slug,logo_key),group:group_id(slug)" data-filter="group_id=eq.{group_id}" data-order="rank.asc" data-empty="">
                       <template data-item>
                         <div class="row" role="row">
-                          <span class="pos" role="cell" data-text="{rank}"></span><span class="name" role="rowheader"><a data-route="equipe" data-param-slug="{team.slug}"><span class="archive-icon" data-text="{team_id}|{team_name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team_name}"></span></a></span><span class="pts" role="cell" data-text="{points}"></span>
-                          <span class="cells" data-live="zone_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="first.asc,last.asc" data-empty=""><template data-item><span class="pct" role="cell" data-zone="{color}" style="--zone-source: {color}" data-band="{band}"><span aria-hidden="true" data-text="{percent}{msg.chart_locale}compact-percent{outside_percent}" data-text-format="position-odds"></span><span class="visually-hidden"><span class="exact" data-text="{percent}{msg.chart_locale}exact-number{outside_percent}" data-text-format="position-odds"></span>%</span><span class="reach" data-reach="{reach}" title="{msg[reach]}" aria-hidden="true"></span><span class="visually-hidden" data-text="{msg[reach]}"></span></span></template></span>
+                          <span class="pos" role="cell" data-text="{rank}"></span><span class="name" role="rowheader"><a title="{team_name}" data-route="equipe" data-param-slug="{team.slug}"><span class="archive-icon" data-text="{team_id}|{team_name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team_name}"></span></a></span><span class="pts" role="cell" data-text="{points}"></span>
+                          <span class="cells" data-live="zone_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="first.asc,last.asc" data-empty=""><template data-item><span class="pct" role="cell" data-zone="{color}" style="--zone-source: {color}; --odds: {percent}"><span aria-hidden="true" data-text="{percent}{msg.chart_locale}compact-percent{outside_percent}" data-text-format="position-odds"></span><span class="visually-hidden"><span class="exact" data-text="{percent}{msg.chart_locale}exact-number{outside_percent}" data-text-format="position-odds"></span>%</span><span class="reach" data-reach="{reach}" title="{msg[reach]}" aria-hidden="true"></span><span class="visually-hidden" data-text="{msg[reach]}"></span></span></template></span>
                         </div>
                       </template>
                     </div>
@@ -47,24 +47,20 @@
                   <div class="grid-table heat" role="table">
                     <div class="row head" role="row">
                       <span class="pos" role="columnheader">#</span><span class="name" role="columnheader" data-text="{msg.col_team}"></span>
-                      <span class="cells" data-live="position_chance" data-filter="group_id=eq.{group_id}&current=is.true" data-order="position.asc" data-empty=""><template data-item><span class="at" role="columnheader" data-text="{position}"></span></template></span>
+                      <span class="cells" data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="position.asc" data-empty=""><template data-item><span class="at" role="columnheader" data-text="{position}"></span></template></span>
                     </div>
                     <div class="rows" data-live="team_chance" data-select="*,team(slug,logo_key),group:group_id(slug)" data-filter="group_id=eq.{group_id}" data-order="rank.asc" data-empty="">
                       <template data-item>
                         <div class="row" role="row">
-                          <span class="pos" role="cell" data-text="{rank}"></span><span class="name" role="rowheader"><a data-route="equipe" data-param-slug="{team.slug}"><span class="archive-icon" data-text="{team_id}|{team_name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team_name}"></span></a></span>
-                          <span class="cells" data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="position.asc" data-empty=""><template data-item><span class="heat-cell" role="cell" data-band="{band}" data-current="{current}" title="{percent}%"><span class="visually-hidden"><span class="exact" data-text="{percent}{msg.chart_locale}exact-number" data-text-format="position-odds"></span>%</span><span class="reach" data-reach="{reach}" title="{msg[reach]}" aria-hidden="true"></span><span class="visually-hidden" data-text="{msg[reach]}"></span></span></template></span>
+                          <span class="pos" role="cell" data-text="{rank}"></span><span class="name" role="rowheader"><a title="{team_name}" data-route="equipe" data-param-slug="{team.slug}"><span class="archive-icon" data-text="{team_id}|{team_name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team_name}"></span></a></span>
+                          <span class="cells" data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="position.asc" data-empty=""><template data-item><span class="heat-cell" role="cell" style="--odds: {percent}" data-band="{band}" data-current="{current}" aria-current="{current}" title="{percent}%"><span aria-hidden="true" data-text="{percent}{msg.chart_locale}compact-percent" data-text-format="position-odds"></span><span class="visually-hidden"><span class="exact" data-text="{percent}{msg.chart_locale}exact-number" data-text-format="position-odds"></span>%</span><span class="reach" data-reach="{reach}" title="{msg[reach]}" aria-hidden="true"></span><span class="visually-hidden" data-text="{msg[reach]}"></span></span></template></span>
                         </div>
                       </template>
                     </div>
                   </div>
                 </div>
                 <ul class="heat-legend">
-                  <li data-band="0"><i></i><span data-text="{msg.heat_0}"></span></li>
-                  <li data-band="1"><i></i><span data-text="{msg.heat_1}"></span></li>
-                  <li data-band="2"><i></i><span data-text="{msg.heat_2}"></span></li>
-                  <li data-band="3"><i></i><span data-text="{msg.heat_3}"></span></li>
-                  <li data-band="4"><i></i><span data-text="{msg.heat_4}"></span></li>
+                  <li>0% <i class="heat-scale" aria-hidden="true"></i> 100%</li>
                   <li><i class="current"></i><span data-text="{msg.heat_current}"></span></li>
                   <li><span class="reach" data-reach="reachable" aria-hidden="true"></span><span data-text="{msg.reachable}"></span></li>
                   <li><span class="reach" data-reach="undecided" aria-hidden="true"></span><span data-text="{msg.undecided}"></span></li>

@@ -7,8 +7,7 @@ import (
 
 // App defines the release specification for the golaberto web appliance.
 App: schema.#ReleaseSpec & {
-	name:      "golaberto"
-
+	name: *"golaberto" | string
 	image: {
 		tag:        "latest"
 	}

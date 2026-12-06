@@ -178,6 +178,9 @@
     },
     "championship_attendance": {
       "scope": "public"
+    },
+    "team_fixture_day": {
+      "scope": "public"
     }
   },
   "app": "golaberto",
@@ -187,7 +190,15 @@
     "self": {
       "route": "usuario"
     },
+    "providers": [
+      "google"
+    ],
     "mode": "passkey"
+  },
+  "endowments": {
+    "shell/handlers/fixture-start.js": [
+      "Intl"
+    ]
   },
   "floors": {
     "touch": 24
@@ -345,6 +356,7 @@
     "home_feed": "lazy",
     "team_game": "lazy",
     "comment": "lazy",
+    "editor": "lazy",
     "player_stat": "lazy",
     "team_comment": "lazy",
     "team_campaign_point": "lazy",
@@ -353,6 +365,7 @@
     "user_biography": "lazy",
     "game_change": "lazy",
     "community_access": "lazy",
+    "phase_clone": "lazy",
     "match_recent_result": "lazy",
     "match_probability": "lazy",
     "user_directory": "lazy",
@@ -360,13 +373,15 @@
     "match_lineup": "lazy",
     "match_location": "lazy",
     "user_avatar": "lazy",
+    "user_pending_upload": "lazy",
     "team_odds_progress": "lazy",
     "phase_directory": "lazy",
     "player_directory": "lazy",
     "matches_start": "lazy",
     "game_archive": "lazy",
     "player_appearance": "lazy",
-    "championship_attendance": "lazy"
+    "championship_attendance": "lazy",
+    "team_fixture_day": "lazy"
   },
   "seed": {
     "games_view": [
@@ -1264,6 +1279,7 @@
       "files": {
         "adapters": [],
         "handlers": [
+          "shell/handlers/fixture-start.js",
           "shell/handlers/page-value.js",
           "shell/handlers/search-key.js",
           "shell/handlers/team-rating-series.js"
@@ -2517,6 +2533,7 @@
     "team_chance",
     "team_comment",
     "team_directory",
+    "team_fixture_day",
     "team_game",
     "team_group",
     "team_odds_progress",
@@ -5288,6 +5305,7 @@
           "defaulted": true,
           "name": "app_user_id",
           "ref": "app_user",
+          "subject": true,
           "type": "uuid",
           "required": true
         },
@@ -5925,6 +5943,7 @@
           "defaulted": true,
           "name": "app_user_id",
           "ref": "app_user",
+          "subject": true,
           "type": "uuid",
           "required": true
         },
@@ -6294,7 +6313,7 @@
         },
         {
           "bounds": {
-            "intMin": 1
+            "intMin": 0
           },
           "default": 40,
           "defaulted": true,
@@ -6543,6 +6562,16 @@
           "name": "page_size",
           "type": "int32",
           "required": true
+        },
+        {
+          "bounds": {
+            "sizeMax": 10
+          },
+          "default": "",
+          "defaulted": true,
+          "name": "since",
+          "type": "string",
+          "required": true
         }
       ]
     },
@@ -6560,6 +6589,7 @@
           "defaulted": true,
           "name": "app_user_id",
           "ref": "app_user",
+          "subject": true,
           "type": "uuid",
           "required": true,
           "unique": true
@@ -6717,6 +6747,7 @@
           "defaulted": true,
           "name": "app_user_id",
           "ref": "app_user",
+          "subject": true,
           "type": "uuid",
           "required": true
         },
@@ -6778,6 +6809,7 @@
           "defaulted": true,
           "name": "app_user_id",
           "ref": "app_user",
+          "subject": true,
           "type": "uuid",
           "required": true
         },
@@ -7774,6 +7806,7 @@
           "name": "id",
           "pk": true,
           "ref": "app_user",
+          "subject": true,
           "type": "uuid",
           "required": true
         },
@@ -8621,6 +8654,47 @@
           "name": "team_logo_key",
           "type": "string",
           "required": false
+        }
+      ]
+    },
+    "team_fixture_day": {
+      "durability": "server",
+      "fields": [
+        {
+          "name": "id",
+          "pk": true,
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "team_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "side",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "games_before",
+          "type": "int32",
+          "required": true
+        },
+        {
+          "name": "games",
+          "type": "int32",
+          "required": true
         }
       ]
     }

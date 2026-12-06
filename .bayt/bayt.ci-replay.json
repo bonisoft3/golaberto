@@ -278,6 +278,7 @@
           "services/database/pgroll/20261126_z_engine_ses.json",
           "services/database/pgroll/20261121_after_timers.json",
           "services/database/pgroll/20261130_ses_engines.json",
+          "services/database/pgroll/20261209_cached_engines.json",
           "services/database/pgroll/20261121_sofa_request_seeds.json",
           "services/database/pgroll/014_home_championships.json",
           "services/database/pgroll/015_home_performance.json",
@@ -322,6 +323,7 @@
           "services/database/pgroll/042_team_odds_progress.json",
           "services/database/pgroll/043_queued_odds_refresh.json",
           "services/database/pgroll/050_portable_projections.json",
+          "services/database/pgroll/20261207_account_projection_lock.json",
           "services/database/pgroll/051_rating_indexes.json",
           "services/database/pgroll/20261206_resumed_stints.json",
           "services/database/pgroll/20261109_1_sofascore_sync.json",
@@ -335,12 +337,14 @@
           "services/database/pgroll/20261111_sofascore_lock_order.json",
           "services/database/pgroll/20261112_sofascore_event_schedule.json",
           "services/database/pgroll/20261203_z1_sofascore_fixture_dedupe.json",
+          "services/database/pgroll/20261208_team_fixture_day_read.json",
           "services/database/pgroll/20261204_zone_chance_outside.json",
           "services/database/pgroll/20261205_clinched_zone_history.json",
           "services/database/pgroll/20261203_odds_history_result.json",
           "services/database/pgroll/20261203_odds_history_input.json",
           "services/database/pgroll/20261203_rating_request.json",
-          "services/database/pgroll/20261203_rating_publication.json"
+          "services/database/pgroll/20261203_rating_publication.json",
+          "services/database/pgroll/20261207_team_fixture_day.json"
         ],
         "exclude": []
       },
@@ -467,6 +471,7 @@
               "services/database/pgroll/20261126_z_engine_ses.json",
               "services/database/pgroll/20261121_after_timers.json",
               "services/database/pgroll/20261130_ses_engines.json",
+              "services/database/pgroll/20261209_cached_engines.json",
               "services/database/pgroll/20261121_sofa_request_seeds.json",
               "services/database/pgroll/014_home_championships.json",
               "services/database/pgroll/015_home_performance.json",
@@ -511,6 +516,7 @@
               "services/database/pgroll/042_team_odds_progress.json",
               "services/database/pgroll/043_queued_odds_refresh.json",
               "services/database/pgroll/050_portable_projections.json",
+              "services/database/pgroll/20261207_account_projection_lock.json",
               "services/database/pgroll/051_rating_indexes.json",
               "services/database/pgroll/20261206_resumed_stints.json",
               "services/database/pgroll/20261109_1_sofascore_sync.json",
@@ -524,12 +530,14 @@
               "services/database/pgroll/20261111_sofascore_lock_order.json",
               "services/database/pgroll/20261112_sofascore_event_schedule.json",
               "services/database/pgroll/20261203_z1_sofascore_fixture_dedupe.json",
+              "services/database/pgroll/20261208_team_fixture_day_read.json",
               "services/database/pgroll/20261204_zone_chance_outside.json",
               "services/database/pgroll/20261205_clinched_zone_history.json",
               "services/database/pgroll/20261203_odds_history_result.json",
               "services/database/pgroll/20261203_odds_history_input.json",
               "services/database/pgroll/20261203_rating_request.json",
-              "services/database/pgroll/20261203_rating_publication.json"
+              "services/database/pgroll/20261203_rating_publication.json",
+              "services/database/pgroll/20261207_team_fixture_day.json"
             ],
             "exclude": []
           }

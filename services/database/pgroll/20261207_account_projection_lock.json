@@ -1,0 +1,10 @@
+{
+  "operations": [
+    {
+      "sql": {
+        "up": "CREATE OR REPLACE TRIGGER team_projection_write_turn\nBEFORE UPDATE OR DELETE ON public.app_user\nFOR EACH STATEMENT EXECUTE FUNCTION public.take_team_projection_write_turn();",
+        "onComplete": true
+      }
+    }
+  ]
+}

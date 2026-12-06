@@ -338,6 +338,9 @@ services:
         path: ../shell/handlers/editing-uuid.js
         target: /srv/shell/handlers/editing-uuid.js
       - action: rebuild
+        path: ../shell/handlers/fixture-start.js
+        target: /srv/shell/handlers/fixture-start.js
+      - action: rebuild
         path: ../shell/handlers/geography-selection.js
         target: /srv/shell/handlers/geography-selection.js
       - action: rebuild

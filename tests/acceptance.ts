@@ -304,12 +304,18 @@ test("test-chances: the 2026 Série A's chances lead with Flamengo, near golaber
   }
   // A compact figure such as 99,3..9% once reached screen readers, and a
   // check parsing it read a near-certain chance as 99.39.
-  const spoken: [string | null, boolean][] = await page.$$eval(".zone-odds .rows .pct", (cells: Element[]) =>
-    cells.map((cell) => [
-      cell.querySelector('[data-text-format="position-odds"]')?.getAttribute("aria-hidden") ?? null,
-      cell.querySelector(".visually-hidden .exact") !== null,
-    ]));
-  assert(spoken.length > 0 && spoken.every(([hidden, exact]) => hidden === "true" && exact), "every compact chance is drawn only, its exact value said");
+  const percentages = page.locator(".chances-tables .rows :is(.pct, .heat-cell)");
+  assert(await percentages.evaluateAll((cells: Element[]) => cells.length > 0 && cells.every(cell => {
+    const figure = cell.querySelector(':scope > [aria-hidden="true"][data-text-format="position-odds"]');
+    return figure?.textContent?.includes("%") && figure.getBoundingClientRect().width > 1
+      && cell.querySelector(".visually-hidden .exact") !== null;
+  })), "every zone and finishing position shows a percentage and exposes its exact value to screen readers");
+  assertEquals(await page.locator(".heat .at").allTextContents(), Array.from({ length: 20 }, (_, i) => String(i + 1)));
+  for (const selector of [".zone-odds .rows .pct", ".heat .rows .heat-cell"]) {
+    const colors = await page.locator(selector).evaluateAll((cells: Element[]) =>
+      new Set(cells.map(cell => getComputedStyle(cell).backgroundColor)).size);
+    assert(colors > 20, `${selector} must shade probabilities continuously`);
+  }
 });
 
 test("test-chances-reach: in the 2026 Série A every chance that shows 0 says whether it can still happen, marked * when it can and unmarked when the points rule it out", async () => {
@@ -1316,6 +1322,90 @@ test("test-team-page: a team's profile shows facts, championships and deduplicat
       return [0, 1, 2, 3, 4, 6, 7, 15, 16].map((column) => cells[column]);
     }).find((cells) => cells[0] === "K. Viveros"));
   assertEquals(viveros, ["K. Viveros", "fw", "26", "26", "0", "2.286", "18", "6", "0"]);
+});
+
+// The list opens a week before the reader's own today, so the expected window
+// is drawn in the zone the page runs in; one far from UTC and from the
+// server's shows the day is the reader's.
+test("test-team-page: unplayed games page in both directions from each filtered seven-day window", async () => {
+  const zone = "Pacific/Kiritimati";
+  const guest = await (await fetch(`${internalBase}/auth/guest`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
+  const days = await fetch(`${internalBase}/crud/team_fixture_day?team_id=eq.${ATHLETICO}&limit=1`, { headers: { Authorization: `Bearer ${guest.token}` } });
+  assert(days.ok, `a guest reads the fixture days, got ${days.status}: ${await days.text()}`);
+  const page = await newPage({ timeZone: zone });
+  await visit(page, `/pt-br/equipe/${ATHLETICO}`);
+  const section = '.shell-screen:not([hidden]):not([data-served]) [id^="team-fixtures-"]';
+  const fixtures = page.locator(section);
+  const rows = await query(`SELECT game.slug, t.side, t.category_key, t.day < ((now() - interval '7 days') AT TIME ZONE '${zone}')::date
+    FROM team_game t JOIN game ON game.id = t.game_id
+    WHERE t.team_id = '${ATHLETICO}' AND t.played IS FALSE AND t.fixture_available IS TRUE
+      AND t.side IS NOT NULL AND t.category_key IS NOT NULL AND t.phase_key IS NOT NULL
+    ORDER BY t.day, t.kickoff, t.id`);
+  const games = rows ? rows.split("\n").map((row) => row.split("|")) : [];
+  const category = games.find(([, , category]) => category !== "professional")?.[2];
+  const selections = [["*", "*"], ["*", "home"], ["*", "away"], ["professional", "away"]];
+  if (category) selections.push([category, "*"]);
+  for (const [category, side] of selections) {
+    await fixtures.locator("#team-upcoming-category").selectOption(category);
+    await fixtures.locator("#team-upcoming-side").selectOption(side);
+    const filtered = games.filter(([, venue, key]) => (side === "*" || venue === side) && (category === "*" || category === key));
+    const start = filtered.filter(([, , , older]) => older === "t").length;
+    const expectPage = async (offset: number, end: number) => {
+      const slugs = filtered.slice(offset, end).map(([slug]) => slug);
+      await page.waitForFunction(({ section, offset, slugs }: { section: string; offset: number; slugs: string[] }) => {
+        const el = document.querySelector(section);
+        const list = el?.querySelector(".team-games");
+        return list && el?.querySelector(".archive-pager")?.getAttribute("data-page-offset") === String(offset)
+          && JSON.stringify(Array.from(list.querySelectorAll(".game-row"), (row) => row.getAttribute("data-param-slug"))) === JSON.stringify(slugs);
+      }, { section, offset, slugs });
+    };
+    await expectPage(start, start + 40);
+    const offsets = [start];
+    while (offsets.at(-1)! > 0) {
+      const end = offsets.at(-1)!;
+      offsets.push(Math.max(0, end - 40));
+      await fixtures.locator("#team-upcoming-previous").click();
+      await expectPage(offsets.at(-1)!, end);
+    }
+    assertEquals(await fixtures.locator("#team-upcoming-previous").isVisible(), false);
+    for (let i = offsets.length - 2; i >= 0; i--) {
+      await fixtures.locator("#team-upcoming-next").click();
+      await expectPage(offsets[i], i === 0 ? start + 40 : offsets[i - 1]);
+    }
+    if (filtered.length > start + 40) {
+      await fixtures.locator("#team-upcoming-next").click();
+      await expectPage(start + 40, start + 80);
+      await fixtures.locator("#team-upcoming-previous").click();
+      await expectPage(start, start + 40);
+    }
+  }
+});
+
+test("test-team-page: crest outlines follow the contrast of the title band and fixture rows", async () => {
+  const page = await newPage({ dark: false });
+  const source = "https://d24oxbyqb2c11t.cloudfront.net/contrast-test/";
+  await page.route(source + "*", (route: import("npm:playwright@1.65.1").Route) => {
+    const fill = new URL(route.request().url()).pathname.endsWith("/black") ? "black" : "white";
+    return route.fulfill({ contentType: "image/svg+xml", body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" fill="${fill}" shape-rendering="crispEdges"/></svg>` });
+  });
+  await visit(page, `/equipe/${ATHLETICO}`);
+  const screen = page.locator('.shell-screen:not([hidden]):not([data-served])');
+  const title = screen.locator(".band [data-text-format=\"team-badge\"] img");
+  const row = screen.locator(".team-games .team-badge img").first();
+  for (const [badge, color, outlined] of [[title, "white", false], [title, "black", true], [row, "white", true], [row, "black", false]] as const) {
+    await badge.evaluate(async (img: HTMLImageElement, url: string) => {
+      // A renderer can attach an image after its load event has already fired.
+      const next = new Image(img.width, img.height);
+      next.src = url;
+      await next.decode();
+      img.replaceWith(next);
+    }, source + color);
+    const actual = await badge.screenshot();
+    const original = await badge.screenshot({ style: '[data-text-format="team-badge"] > img { filter: none !important; }' });
+    assertEquals(!actual.equals(original), outlined, color);
+  }
+  await page.emulateMedia({ colorScheme: "dark" });
+  assert(!(await row.screenshot()).equals(await row.screenshot({ style: ".team-games img { filter: none !important; }" })));
 });
 
 test("test-player-page: a player's page shows their season and their games", async () => {

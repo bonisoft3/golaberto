@@ -3226,6 +3226,11 @@
         "name": "page_size",
         "type": "int32",
         "retired": false
+      },
+      "32": {
+        "name": "since",
+        "type": "string",
+        "retired": false
       }
     }
   },
@@ -5385,6 +5390,46 @@
       "4": {
         "name": "expires_at",
         "type": "timestamp",
+        "retired": false
+      }
+    }
+  },
+  "0xea5f47fecadb57ee": {
+    "name": "team_fixture_day",
+    "fields": {
+      "1": {
+        "name": "id",
+        "type": "string",
+        "retired": false
+      },
+      "2": {
+        "name": "team_id",
+        "type": "uuid",
+        "retired": false
+      },
+      "3": {
+        "name": "category",
+        "type": "string",
+        "retired": false
+      },
+      "4": {
+        "name": "side",
+        "type": "string",
+        "retired": false
+      },
+      "5": {
+        "name": "day",
+        "type": "date",
+        "retired": false
+      },
+      "6": {
+        "name": "games_before",
+        "type": "int32",
+        "retired": false
+      },
+      "7": {
+        "name": "games",
+        "type": "int32",
         "retired": false
       }
     }

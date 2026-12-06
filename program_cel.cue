@@ -1058,7 +1058,7 @@ code: state: entities: {
 	ArchivePage: {
 		seed: [...{
 			offset?: >=0
-			next_offset?: >=1
+			next_offset?: >=0
 			page?: >=1
 			state?: ("browsing")
 			q?: strings.MaxRunes(80)
@@ -1072,6 +1072,7 @@ code: state: entities: {
 			date_to?: strings.MaxRunes(10)
 			page_origin?: >=0
 			page_size?: >=1 & <=40
+			since?: strings.MaxRunes(10)
 		}]
 		cel: {
 			enums: {
@@ -1083,7 +1084,7 @@ code: state: entities: {
 			}
 			bounds: {
 				offset: {intMin: 0}
-				next_offset: {intMin: 1}
+				next_offset: {intMin: 0}
 				page: {intMin: 1}
 				q: {sizeMax: 80}
 				q_key: {sizeMax: 160}
@@ -1092,6 +1093,7 @@ code: state: entities: {
 				date_to: {sizeMax: 10}
 				page_origin: {intMin: 0}
 				page_size: {intMin: 1, intMax: 40}
+				since: {sizeMax: 10}
 			}
 		}
 	}

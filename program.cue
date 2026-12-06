@@ -29,6 +29,9 @@ _engineSes: string @embed(file="migrations/20261126_z_engine_ses.sql", type=text
 // The sofa engines over SES 2.3.0; 20261126_z_engine_ses keeps the bytes a
 // database ran.
 _sesEngines:  string @embed(file="migrations/20261130_ses_engines.sql", type=text)
+// The sofa engines that build their compartment once a connection;
+// 20261130_ses_engines keeps the bytes a database ran.
+_cachedEngines: string @embed(file="migrations/20261209_cached_engines.sql", type=text)
 _sofaRequestSeeds: string @embed(file="migrations/20261121_sofa_request_seeds.sql", type=text)
 _matchesStartUpgrade: strings.Replace(strings.Replace(_matchesStartSql, "\nBEGIN;\n", "\n", -1), "\nCOMMIT;\n", "\n", -1)
 
@@ -1260,7 +1263,7 @@ code: pronto.#App & {
 				{ordinal: 1, name: "id", type: "string", pk: true},
 				{ordinal: 2, name: "owner_id", type: "uuid"},
 				{ordinal: 3, name: "offset", type: "int32", default: "0", cel: "this >= 0"},
-				{ordinal: 4, name: "next_offset", type: "int32", default: "40", cel: "this >= 1"},
+				{ordinal: 4, name: "next_offset", type: "int32", default: "40", cel: "this >= 0"},
 				{ordinal: 5, name: "page", type: "int32", default: "1", cel: "this >= 1"},
 				{ordinal: 6, name: "state", type: "string", default: "'browsing'", cel: "this in ['browsing']"},
 				{ordinal: 7, name: "q", type: "string", default: "''", cel: "this.size() <= 80"},
@@ -1288,6 +1291,7 @@ code: pronto.#App & {
 				{ordinal: 29, name: "series_json", type: "string", default: "'{}'"},
 				{ordinal: 30, name: "page_origin", type: "int32", default: "0", cel: "this >= 0"},
 				{ordinal: 31, name: "page_size", type: "int32", default: "40", cel: "this >= 1 && this <= 40"},
+				{ordinal: 32, name: "since", type: "string", default: "''", cel: "this.size() <= 10", admits: [strings.Repeat("a", 10)], refuses: [strings.Repeat("a", 11)]},
 			]
 		}
 	}
@@ -1428,6 +1432,7 @@ code: pronto.#App & {
 	state: migrations: "20261126_z_engine_ses": {operations: [{sql: {up: _engineSes, onComplete: true}}]}
 	state: migrations: "20261121_after_timers":            {operations: [{sql: {up: _afterTimers, onComplete: true}}]}
 	state: migrations: "20261130_ses_engines":             {operations: [{sql: {up: _sesEngines, onComplete: true}}]}
+	state: migrations: "20261209_cached_engines":          {operations: [{sql: {up: _cachedEngines, onComplete: true}}]}
 	state: migrations: "20261121_sofa_request_seeds":      {operations: [{sql: {up: _sofaRequestSeeds, onComplete: true}}]}
 	state: migrations: "014_home_championships":           {operations: [{sql: {up: _homeChampionshipsUpgrade, onComplete: true}}]}
 	state: migrations: "015_home_performance":             {operations: [{sql: {up: _homePerformanceUpgrade, onComplete: true}}]}
@@ -1880,6 +1885,8 @@ code: pronto.#App & {
 		}
 		ir: sha256: "25a5a02d5aa396d41d48c7b5489df04383e636934baf919d82853876a5723a32"
 		targets: ["docker", "k8s", "gcp"]
+		// The local stack on kind, whose gateway serves <name>.localhost.
+		deployments: k8s: {target: "k8s", tier: "production", domain: "golaberto.localhost", name: "golaberto"}
 		decisions: {
 			"decision-team-page-split":           {}
 			"decision-favicon":                   {}

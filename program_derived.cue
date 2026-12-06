@@ -13,6 +13,7 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js"], adapters: []}
 	}
 	arbitros: {
@@ -25,6 +26,7 @@ code: surface: screens: {
 		charts: [
 			{table: "directory_filter", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 	arquivo: {
@@ -38,6 +40,7 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/archive-round.js", "shell/handlers/archive-week.js", "shell/handlers/page-value.js"], adapters: []}
 	}
 	"arquivo-campeonato": {
@@ -53,6 +56,7 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/archive-round.js", "shell/handlers/archive-week.js", "shell/handlers/page-value.js"], adapters: []}
 	}
 	campeonato: {
@@ -67,6 +71,7 @@ code: surface: screens: {
 		]
 		writes: []
 		charts: []
+		controls: []
 		files: {handlers: [], adapters: []}
 	}
 	"campeonato-jogadores": {
@@ -85,6 +90,7 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js", "shell/handlers/parity-minutes.js", "shell/handlers/player-csv-fold.js", "shell/handlers/player-csv-seed.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 	campeonatos: {
@@ -98,6 +104,7 @@ code: surface: screens: {
 		charts: [
 			{table: "catalog_filter", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 	chances: {
@@ -108,11 +115,12 @@ code: surface: screens: {
 			{table: "zone", kind: "live", nested: true, lists: [0,2], route: "view", clauses: [{"col":"group_id","op":"eq"}], embeds: [], orders: ["first","last"]},
 			{table: "team_chance", kind: "live", nested: true, lists: [0,2], route: "view", clauses: [{"col":"group_id","op":"eq"}], embeds: ["team","group_id"], orders: ["rank"]},
 			{table: "zone_chance", kind: "live", nested: true, lists: [0,2,4], route: "view", clauses: [{"col":"group_id","op":"eq"},{"col":"team_id","op":"eq"}], embeds: [], orders: ["first","last"]},
-			{table: "position_chance", kind: "live", nested: true, lists: [0,2], route: "snapshot", clauses: [{"col":"group_id","op":"eq"},{"col":"current","op":"true"}], embeds: [], orders: ["position"]},
+			{table: "position_chance", kind: "live", nested: true, lists: [0,2], route: "view", clauses: [{"col":"group_id","op":"eq"},{"col":"team_id","op":"eq"}], embeds: [], orders: ["position"]},
 			{table: "position_chance", kind: "live", nested: true, lists: [0,2,4], route: "view", clauses: [{"col":"group_id","op":"eq"},{"col":"team_id","op":"eq"}], embeds: [], orders: ["position"]},
 		]
 		writes: []
 		charts: []
+		controls: []
 		files: {handlers: [], adapters: []}
 	}
 	editar: {
@@ -135,6 +143,7 @@ code: surface: screens: {
 		charts: [
 			{table: "game_edit", field: "state", writes: [{"table":"goal","op":"create"},{"table":"game","op":"update"},{"table":"goal","op":"delete"}]},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/both-scored.js", "shell/handlers/count-or-null.js", "shell/handlers/row-id.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 	"editar-arbitro": {
@@ -147,6 +156,10 @@ code: surface: screens: {
 			{table: "referee", op: "delete"},
 		]
 		charts: []
+		controls: [
+			{table: "referee", name: "name", type: "text", required: true, maxlength: 80},
+			{table: "referee", name: "location", type: "text", required: false, maxlength: 80},
+		]
 		files: {handlers: [], adapters: ["shell/handlers/editing-text.js"]}
 	}
 	"editar-competicao": {
@@ -187,6 +200,43 @@ code: surface: screens: {
 			{table: "editing_choice", field: "state", writes: []},
 			{table: "editing_choice", field: "state", writes: []},
 		]
+		controls: [
+			{table: "championship", name: "name", type: "text", required: true, maxlength: 120},
+			{table: "championship", name: "region", type: "select", required: true},
+			{table: "championship", name: "region_name", type: "text", required: true, maxlength: 60},
+			{table: "championship", name: "begins", type: "date", required: true},
+			{table: "championship", name: "ends", type: "date", required: true},
+			{table: "championship", name: "point_win", type: "number", required: true, min: 0, max: 9, step: 1},
+			{table: "championship", name: "point_draw", type: "number", required: true, min: 0, max: 9, step: 1},
+			{table: "championship", name: "point_loss", type: "number", required: true, min: 0, max: 9, step: 1},
+			{table: "championship", name: "show_country", type: "checkbox", required: false},
+			{table: "championship", name: "featured", type: "checkbox", required: false},
+			{table: "championship", name: "category_id", type: "select", required: false},
+			{table: "phase", name: "championship_id", type: "hidden", required: false},
+			{table: "phase", name: "name", type: "text", required: true, maxlength: 60},
+			{table: "phase", name: "position", type: "number", required: true, min: 0, step: 1},
+			{table: "phase", name: "sort", type: "text", required: true, maxlength: 160},
+			{table: "phase", name: "bonus_points", type: "number", required: true, min: 0, max: 9, step: 1},
+			{table: "phase", name: "bonus_points_threshold", type: "number", required: true, min: 0, max: 99, step: 1},
+			{table: "phase_clone", name: "source_phase_id", type: "hidden", required: false},
+			{table: "phase_clone", name: "name", type: "hidden", required: false},
+			{table: "phase_clone", name: "begins", type: "hidden", required: false},
+			{table: "phase_clone", name: "ends", type: "hidden", required: false},
+			{table: "stage_group", name: "phase_id", type: "hidden", required: false},
+			{table: "stage_group", name: "name", type: "text", required: true, maxlength: 40},
+			{table: "stage_group", name: "position", type: "number", required: true, min: 0, step: 1},
+			{table: "team_group", name: "group_id", type: "hidden", required: false},
+			{table: "team_group", name: "team_id", type: "select", required: true},
+			{table: "team_group", name: "add_sub", type: "number", required: true, min: -99, max: 99, step: 1},
+			{table: "team_group", name: "bias", type: "number", required: true, min: -99, max: 99, step: 1},
+			{table: "team_group", name: "comment", type: "text", required: false, maxlength: 1000},
+			{table: "zone", name: "group_id", type: "hidden", required: false},
+			{table: "zone", name: "name", type: "text", required: true, maxlength: 120},
+			{table: "zone", name: "color", type: "text", required: true, maxlength: 16},
+			{table: "zone", name: "first", type: "number", required: true, min: 1, max: 1000, step: 1},
+			{table: "zone", name: "last", type: "number", required: true, min: 1, max: 1000, step: 1},
+			{table: "zone", name: "positions", type: "text", required: false, maxlength: 4999},
+		]
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/editing-choice-event.js", "shell/handlers/search-key.js"], adapters: ["shell/handlers/editing-integer.js", "shell/handlers/editing-text.js", "shell/handlers/editing-uuid.js"]}
 	}
 	"editar-equipe": {
@@ -207,6 +257,18 @@ code: surface: screens: {
 		charts: [
 			{table: "editing_choice", field: "state", writes: []},
 		]
+		controls: [
+			{table: "team", name: "logo_key", type: "file", required: false},
+			{table: "team", name: "name", type: "text", required: true, maxlength: 60},
+			{table: "team", name: "full_name", type: "text", required: false, maxlength: 160},
+			{table: "team", name: "city", type: "text", required: false, maxlength: 80},
+			{table: "team", name: "country", type: "text", required: true, maxlength: 60},
+			{table: "team", name: "foundation", type: "date", required: false},
+			{table: "team", name: "team_type", type: "select", required: true},
+			{table: "team", name: "stadium_id", type: "select", required: false},
+			{table: "team", name: "logo_key", type: "text", required: false},
+			{table: "stadium", name: "name", type: "text", required: true, maxlength: 80},
+		]
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/editing-choice-event.js", "shell/handlers/search-key.js"], adapters: ["shell/handlers/editing-text.js", "shell/handlers/editing-uuid.js"]}
 	}
 	"editar-estadio": {
@@ -219,6 +281,12 @@ code: surface: screens: {
 			{table: "stadium", op: "delete"},
 		]
 		charts: []
+		controls: [
+			{table: "stadium", name: "name", type: "text", required: true, maxlength: 80},
+			{table: "stadium", name: "full_name", type: "text", required: false, maxlength: 160},
+			{table: "stadium", name: "city", type: "text", required: false, maxlength: 80},
+			{table: "stadium", name: "country", type: "text", required: false, maxlength: 60},
+		]
 		files: {handlers: [], adapters: ["shell/handlers/editing-text.js"]}
 	}
 	"editar-jogador": {
@@ -236,6 +304,16 @@ code: surface: screens: {
 		]
 		charts: [
 			{table: "editing_choice", field: "state", writes: []},
+		]
+		controls: [
+			{table: "player", name: "name", type: "text", required: true, maxlength: 60},
+			{table: "player", name: "full_name", type: "text", required: false, maxlength: 160},
+			{table: "player", name: "birth", type: "date", required: false},
+			{table: "player", name: "country", type: "text", required: false, maxlength: 60},
+			{table: "player", name: "height", type: "number", required: false, min: 100, max: 230, step: 1},
+			{table: "player", name: "position", type: "select", required: false},
+			{table: "player_merge", name: "target_player_id", type: "hidden", required: false},
+			{table: "player_merge", name: "source_player_id", type: "select", required: true},
 		]
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/editing-choice-event.js", "shell/handlers/search-key.js"], adapters: ["shell/handlers/editing-integer.js", "shell/handlers/editing-text.js", "shell/handlers/editing-uuid.js"]}
 	}
@@ -267,6 +345,28 @@ code: surface: screens: {
 			{table: "editing_choice", field: "state", writes: []},
 			{table: "editing_choice", field: "state", writes: []},
 		]
+		controls: [
+			{table: "game", name: "home_score", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "away_score", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "played", type: "checkbox", required: false},
+			{table: "game", name: "round", type: "number", required: false, min: 1, step: 1},
+			{table: "game", name: "day", type: "date", required: true},
+			{table: "game", name: "kickoff", type: "datetime-local", required: false},
+			{table: "game", name: "home_field", type: "select", required: true},
+			{table: "game", name: "home_aet", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "away_aet", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "home_pen", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "away_pen", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "attendance", type: "number", required: false, min: 0, max: 250000, step: 1},
+			{table: "game", name: "phase_id", type: "select", required: true},
+			{table: "game", name: "home_id", type: "select", required: true},
+			{table: "game", name: "away_id", type: "select", required: true},
+			{table: "game", name: "stadium_id", type: "select", required: false},
+			{table: "game", name: "referee_id", type: "select", required: false},
+			{table: "stadium", name: "name", type: "text", required: true, maxlength: 80},
+			{table: "referee", name: "name", type: "text", required: true, maxlength: 80},
+			{table: "referee", name: "location", type: "text", required: false, maxlength: 80},
+		]
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/count-or-null.js", "shell/handlers/editing-choice-event.js", "shell/handlers/editing-played.js", "shell/handlers/search-key.js"], adapters: ["shell/handlers/editing-integer.js", "shell/handlers/editing-text.js", "shell/handlers/editing-timestamp.js", "shell/handlers/editing-uuid.js"]}
 	}
 	equipe: {
@@ -279,9 +379,12 @@ code: surface: screens: {
 			{table: "archive_page", kind: "named", nested: true, lists: [0], route: "view", clauses: [{"col":"id","op":"eq"}], embeds: [], orders: []},
 			{table: "team_rating", kind: "live", nested: true, lists: [0], route: "server", embeds: [], limit: 40, orders: ["measure_date","id"]},
 			{table: "team_rating", kind: "live", nested: true, lists: [0], route: "server", embeds: [], limit: 1, orders: ["measure_date","id"]},
+			{table: "team_fixture_day", kind: "named", nested: true, lists: [0], route: "view", clauses: [{"col":"team_id","op":"eq"},{"col":"category","op":"eq"},{"col":"side","op":"eq"}], embeds: [], orders: ["day"]},
 			{table: "category", kind: "live", nested: true, lists: [0], route: "view", clauses: [{"col":"id","op":"notnull"}], embeds: [], limit: 40, orders: ["name"]},
-			{table: "team_game", kind: "live", nested: true, lists: [0], route: "server", embeds: ["game_id","championship","opponent_id"], limit: 40, orders: ["day","kickoff","id"]},
+			{table: "archive_page", kind: "live", nested: true, lists: [0], route: "view", clauses: [{"col":"id","op":"eq"},{"col":"since","op":"neq"}], embeds: [], orders: []},
+			{table: "team_game", kind: "live", nested: true, lists: [0], route: "server", embeds: ["game_id","championship","opponent_id"], orders: ["day","kickoff","id"]},
 			{table: "team_game", kind: "live", nested: true, lists: [0], route: "server", embeds: [], limit: 1, orders: ["day","kickoff","id"]},
+			{table: "team_game", kind: "live", nested: true, lists: [0], route: "server", embeds: ["game_id","championship","opponent_id"], limit: 40, orders: ["day","kickoff","id"]},
 			{table: "team_championship", kind: "live", nested: true, lists: [0], route: "server", embeds: ["team","championship"], limit: 40, orders: ["status","begins","championship_id"]},
 			{table: "team_championship", kind: "live", nested: true, lists: [0], route: "server", embeds: [], limit: 1, orders: ["status","begins","championship_id"]},
 			{table: "team_championship", kind: "live", nested: true, lists: [0], route: "server", embeds: ["team","championship"], limit: 40, orders: ["begins","championship_id"]},
@@ -290,7 +393,7 @@ code: surface: screens: {
 			{table: "team_player_history", kind: "live", nested: true, lists: [0], route: "server", embeds: [], limit: 1, orders: ["player_name","player_id"]},
 			{table: "team_comment_draft", kind: "live", nested: true, lists: [0], route: "view", clauses: [{"col":"id","op":"eq"}], embeds: [], orders: []},
 			{table: "team_comment", kind: "live", nested: true, lists: [0], route: "server", embeds: ["app_user"], limit: 40, orders: ["created_at","id"]},
-			{table: "community_access", kind: "live", nested: true, lists: [0,18], route: "view", clauses: [{"col":"kind","op":"eq"},{"col":"record_id","op":"eq"}], embeds: [], limit: 1, orders: []},
+			{table: "community_access", kind: "live", nested: true, lists: [0,21], route: "view", clauses: [{"col":"kind","op":"eq"},{"col":"record_id","op":"eq"}], embeds: [], limit: 1, orders: []},
 			{table: "team_comment", kind: "live", nested: true, lists: [0], route: "server", embeds: [], limit: 1, orders: ["created_at","id"]},
 		]
 		writes: [
@@ -310,7 +413,8 @@ code: surface: screens: {
 			{table: "team_comment_draft", field: "state", writes: [{"table":"team_comment","op":"create"}]},
 			{table: "archive_page", field: "state", writes: []},
 		]
-		files: {handlers: ["shell/handlers/page-value.js", "shell/handlers/search-key.js", "shell/handlers/team-rating-series.js"], adapters: []}
+		controls: []
+		files: {handlers: ["shell/handlers/fixture-start.js", "shell/handlers/page-value.js", "shell/handlers/search-key.js", "shell/handlers/team-rating-series.js"], adapters: []}
 	}
 	"equipe-campeonato": {
 		reads: [
@@ -365,6 +469,7 @@ code: surface: screens: {
 			{table: "archive_page", field: "state", writes: []},
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/chart-compare.js", "shell/handlers/chart-position-bound.js", "shell/handlers/odds-progress-point.js", "shell/handlers/odds-progress-snapshot.js", "shell/handlers/odds-progress-zone.js", "shell/handlers/page-value.js", "shell/handlers/position-odds-control.js", "shell/handlers/position-odds-fold.js", "shell/handlers/position-odds-source.js", "shell/handlers/search-key.js", "shell/handlers/team-chart-context.js", "shell/handlers/team-chart-fold.js", "shell/handlers/team-chart-seed.js"], adapters: []}
 	}
 	equipes: {
@@ -382,6 +487,7 @@ code: surface: screens: {
 		charts: [
 			{table: "directory_filter", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/country-option.js", "shell/handlers/geography-selection.js", "shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 	"escalacao-jogo": {
@@ -409,6 +515,17 @@ code: surface: screens: {
 			{table: "archive_page", field: "state", writes: []},
 			{table: "editing_choice", field: "state", writes: []},
 		]
+		controls: [
+			{table: "player_game", name: "game_id", type: "hidden", required: false},
+			{table: "player_game", name: "side", type: "select", required: true},
+			{table: "player_game", name: "on_minute", type: "number", required: true, min: 0, max: 130, step: 1},
+			{table: "player_game", name: "off_minute", type: "number", required: false, min: 0, max: 130, step: 1},
+			{table: "player_game", name: "yellow", type: "checkbox", required: false},
+			{table: "player_game", name: "red", type: "checkbox", required: false},
+			{table: "player_game", name: "bench", type: "checkbox", required: false},
+			{table: "player_game", name: "player_id", type: "select", required: true},
+			{table: "player", name: "name", type: "text", required: true, maxlength: 60},
+		]
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/editing-choice-event.js", "shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: ["shell/handlers/editing-integer.js", "shell/handlers/editing-text.js", "shell/handlers/editing-uuid.js"]}
 	}
 	estadio: {
@@ -423,6 +540,7 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js"], adapters: []}
 	}
 	estadios: {
@@ -435,6 +553,7 @@ code: surface: screens: {
 		charts: [
 			{table: "directory_filter", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 	gerenciar: {
@@ -460,6 +579,7 @@ code: surface: screens: {
 			{table: "archive_page", field: "state", writes: []},
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 	"gerenciar-competicoes": {
@@ -473,6 +593,7 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 	"gols-jogo": {
@@ -500,6 +621,16 @@ code: surface: screens: {
 			{table: "archive_page", field: "state", writes: []},
 			{table: "editing_choice", field: "state", writes: []},
 		]
+		controls: [
+			{table: "goal", name: "game_id", type: "hidden", required: false},
+			{table: "goal", name: "side", type: "select", required: true},
+			{table: "goal", name: "minute", type: "number", required: false, min: 0, max: 130, step: 1},
+			{table: "goal", name: "penalty", type: "checkbox", required: false},
+			{table: "goal", name: "own_goal", type: "checkbox", required: false},
+			{table: "goal", name: "aet", type: "checkbox", required: false},
+			{table: "goal", name: "player_id", type: "select", required: true},
+			{table: "player", name: "name", type: "text", required: true, maxlength: 60},
+		]
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/editing-choice-event.js", "shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: ["shell/handlers/editing-integer.js", "shell/handlers/editing-text.js", "shell/handlers/editing-uuid.js"]}
 	}
 	"historico-jogo": {
@@ -513,6 +644,7 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js"], adapters: []}
 	}
 	"inscricoes-jogador": {
@@ -545,6 +677,11 @@ code: surface: screens: {
 			{table: "editing_choice", field: "state", writes: []},
 			{table: "editing_choice", field: "state", writes: []},
 		]
+		controls: [
+			{table: "team_player", name: "player_id", type: "hidden", required: false},
+			{table: "team_player", name: "championship_id", type: "select", required: true},
+			{table: "team_player", name: "team_id", type: "select", required: true},
+		]
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/editing-choice-event.js", "shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: ["shell/handlers/editing-uuid.js"]}
 	}
 	jogador: {
@@ -570,6 +707,7 @@ code: surface: screens: {
 			{table: "archive_page", field: "state", writes: []},
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js", "shell/handlers/parity-minutes.js", "shell/handlers/player-csv-fold.js", "shell/handlers/player-csv-seed.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 	"jogador-campeonato": {
@@ -585,6 +723,7 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js"], adapters: []}
 	}
 	jogadores: {
@@ -597,6 +736,7 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 	jogo: {
@@ -636,6 +776,7 @@ code: surface: screens: {
 			{table: "comment_draft", field: "state", writes: [{"table":"comment","op":"create"}]},
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/match-probability-event-control.js", "shell/handlers/match-probability-event-edit.js", "shell/handlers/match-probability-event-fold.js", "shell/handlers/match-probability-seed.js", "shell/handlers/page-value.js"], adapters: []}
 	}
 	jogos: {
@@ -653,6 +794,7 @@ code: surface: screens: {
 			{table: "archive_page", field: "state", writes: []},
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js"], adapters: []}
 	}
 	"nova-competicao": {
@@ -668,6 +810,19 @@ code: surface: screens: {
 		charts: [
 			{table: "editing_choice", field: "state", writes: []},
 		]
+		controls: [
+			{table: "championship", name: "name", type: "text", required: true, maxlength: 120},
+			{table: "championship", name: "region", type: "select", required: true},
+			{table: "championship", name: "region_name", type: "text", required: true, maxlength: 60},
+			{table: "championship", name: "begins", type: "date", required: true},
+			{table: "championship", name: "ends", type: "date", required: true},
+			{table: "championship", name: "point_win", type: "number", required: true, min: 0, max: 9, step: 1},
+			{table: "championship", name: "point_draw", type: "number", required: true, min: 0, max: 9, step: 1},
+			{table: "championship", name: "point_loss", type: "number", required: true, min: 0, max: 9, step: 1},
+			{table: "championship", name: "show_country", type: "checkbox", required: false},
+			{table: "championship", name: "featured", type: "checkbox", required: false},
+			{table: "championship", name: "category_id", type: "select", required: false},
+		]
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/editing-choice-event.js", "shell/handlers/search-key.js"], adapters: ["shell/handlers/editing-integer.js", "shell/handlers/editing-text.js", "shell/handlers/editing-uuid.js"]}
 	}
 	"novo-arbitro": {
@@ -678,6 +833,10 @@ code: surface: screens: {
 			{table: "referee", op: "create"},
 		]
 		charts: []
+		controls: [
+			{table: "referee", name: "name", type: "text", required: true, maxlength: 80},
+			{table: "referee", name: "location", type: "text", required: false, maxlength: 80},
+		]
 		files: {handlers: [], adapters: ["shell/handlers/editing-text.js"]}
 	}
 	"novo-equipe": {
@@ -696,6 +855,17 @@ code: surface: screens: {
 		charts: [
 			{table: "editing_choice", field: "state", writes: []},
 		]
+		controls: [
+			{table: "team", name: "logo_key", type: "file", required: false},
+			{table: "team", name: "name", type: "text", required: true, maxlength: 60},
+			{table: "team", name: "full_name", type: "text", required: false, maxlength: 160},
+			{table: "team", name: "city", type: "text", required: false, maxlength: 80},
+			{table: "team", name: "country", type: "text", required: true, maxlength: 60},
+			{table: "team", name: "foundation", type: "date", required: false},
+			{table: "team", name: "team_type", type: "select", required: true},
+			{table: "team", name: "stadium_id", type: "select", required: false},
+			{table: "stadium", name: "name", type: "text", required: true, maxlength: 80},
+		]
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/editing-choice-event.js", "shell/handlers/search-key.js"], adapters: ["shell/handlers/editing-text.js", "shell/handlers/editing-uuid.js"]}
 	}
 	"novo-estadio": {
@@ -706,6 +876,12 @@ code: surface: screens: {
 			{table: "stadium", op: "create"},
 		]
 		charts: []
+		controls: [
+			{table: "stadium", name: "name", type: "text", required: true, maxlength: 80},
+			{table: "stadium", name: "full_name", type: "text", required: false, maxlength: 160},
+			{table: "stadium", name: "city", type: "text", required: false, maxlength: 80},
+			{table: "stadium", name: "country", type: "text", required: false, maxlength: 60},
+		]
 		files: {handlers: [], adapters: ["shell/handlers/editing-text.js"]}
 	}
 	"novo-jogador": {
@@ -716,6 +892,14 @@ code: surface: screens: {
 			{table: "player", op: "create"},
 		]
 		charts: []
+		controls: [
+			{table: "player", name: "name", type: "text", required: true, maxlength: 60},
+			{table: "player", name: "full_name", type: "text", required: false, maxlength: 160},
+			{table: "player", name: "birth", type: "date", required: false},
+			{table: "player", name: "country", type: "text", required: false, maxlength: 60},
+			{table: "player", name: "height", type: "number", required: false, min: 100, max: 230, step: 1},
+			{table: "player", name: "position", type: "select", required: false},
+		]
 		files: {handlers: [], adapters: ["shell/handlers/editing-integer.js", "shell/handlers/editing-text.js"]}
 	}
 	"novo-jogo": {
@@ -744,6 +928,28 @@ code: surface: screens: {
 			{table: "editing_choice", field: "state", writes: []},
 			{table: "editing_choice", field: "state", writes: []},
 		]
+		controls: [
+			{table: "game", name: "home_score", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "away_score", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "played", type: "checkbox", required: false},
+			{table: "game", name: "round", type: "number", required: false, min: 1, step: 1},
+			{table: "game", name: "day", type: "date", required: true},
+			{table: "game", name: "kickoff", type: "datetime-local", required: false},
+			{table: "game", name: "home_field", type: "select", required: true},
+			{table: "game", name: "home_aet", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "away_aet", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "home_pen", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "away_pen", type: "number", required: false, min: 0, max: 99, step: 1},
+			{table: "game", name: "attendance", type: "number", required: false, min: 0, max: 250000, step: 1},
+			{table: "game", name: "phase_id", type: "select", required: true},
+			{table: "game", name: "home_id", type: "select", required: true},
+			{table: "game", name: "away_id", type: "select", required: true},
+			{table: "game", name: "stadium_id", type: "select", required: false},
+			{table: "game", name: "referee_id", type: "select", required: false},
+			{table: "stadium", name: "name", type: "text", required: true, maxlength: 80},
+			{table: "referee", name: "name", type: "text", required: true, maxlength: 80},
+			{table: "referee", name: "location", type: "text", required: false, maxlength: 80},
+		]
 		files: {handlers: ["shell/handlers/blank-null.js", "shell/handlers/count-or-null.js", "shell/handlers/editing-choice-event.js", "shell/handlers/editing-played.js", "shell/handlers/search-key.js"], adapters: ["shell/handlers/editing-integer.js", "shell/handlers/editing-text.js", "shell/handlers/editing-timestamp.js", "shell/handlers/editing-uuid.js"]}
 	}
 	principal: {
@@ -760,6 +966,7 @@ code: surface: screens: {
 		]
 		writes: []
 		charts: []
+		controls: []
 		files: {handlers: [], adapters: []}
 	}
 	publico: {
@@ -776,6 +983,7 @@ code: surface: screens: {
 			{table: "archive_page", field: "state", writes: []},
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js"], adapters: []}
 	}
 	usuario: {
@@ -802,6 +1010,13 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: [
+			{table: "user_biography", name: "display_name", type: "text", required: false, maxlength: 100},
+			{table: "user_biography", name: "location", type: "text", required: false, maxlength: 100},
+			{table: "user_biography", name: "about_me", type: "textarea", required: false, maxlength: 2000},
+			{table: "user_avatar", name: "id", type: "hidden", required: false},
+			{table: "user_avatar", name: "avatar_key", type: "file", required: true},
+		]
 		files: {handlers: ["shell/handlers/page-value.js"], adapters: ["shell/handlers/editing-text.js"]}
 	}
 	usuarios: {
@@ -814,6 +1029,7 @@ code: surface: screens: {
 		charts: [
 			{table: "archive_page", field: "state", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/page-value.js", "shell/handlers/search-key.js"], adapters: []}
 	}
 }
@@ -835,6 +1051,7 @@ _irNotes: {
 	"decision-game-day": "A game's day is a date; its kickoff is an instant, when known. Upstream keeps one datetime and a has_time flag, and renders an hourless game's instant in the reader's zone, which moves a game stored as midnight UTC to the previous day for every reader west of Greenwich. A date has no zone to be read in; the instant exists only when there is one. The two can disagree when both are typed, so the editing turn's form derives the day from the kickoff and the ground's zone rather than asking for both"
 	"decision-game-lists": "Every list of games is one row, written once. A game in a list reads the same on the games page and in championship match archives: when, which championship, who, the score. It is one CUE fragment (#GameList), its teams' and championship's names embedded in the read rather than looked up per row, so a forty-game list is one query"
 	"decision-generated-names": "A championship's season and full name are generated columns. Every page names championships as upstream's full_name does — region, name, season. Generated at the store, the spelling is one expression and no screen assembles it. The category suffix upstream appends is not in it, because a generated column cannot read another table; the pages show the category beside the name instead"
+	"decision-google-sign-in": "Google and passkeys share the terminal’s Sign in menu. The production release uses the shared Pronto identity broker for Google. The device option uses Golaberto’s existing relying party. Editor grants belong to the Golaberto account ID, and signing in with a matching email grants no access to another account"
 	"decision-guest-reading": "Every reader is a guest the moment they arrive. A public row is readable by the signed-in role, and the terminal, with the auth plane on and sign-in not required, mints a guest for every reader silently: no gate, no ceremony, no screen. So the archive reads like a website to someone who never signs in, and the accounts the comments turn needs are the same identity, promoted by a passkey, rather than a second system. The cost is a row per reader: every new tab mints a guest, nothing reaps them, and a crawler that runs scripts mints one per visit. The alternative — public readable by the anonymous role, a guest minted only at the first write — would need the platform to grant anon, which it does not; the comments turn, which gives a guest something to keep, owns reaping the ones that never wrote"
 	"decision-hatches": "Escape hatches: authenticated native media. The app media container adapts the existing blob upstream with authenticated immutable uploads and SQL-owned attachments (hatch-native-media). Public reads expose only attached normalized image styles. The existing Wasm odds module remains upstream's odds-rust (decision-chances)"
 	"decision-head-to-head": "Head to head is the mini-league's points. Upstream's head key builds a sub-table among the teams level on points and compares them within it. Here the key is the points each earned in games against the others level with it plus its add_sub, which is that sub-table's first criterion, and, as upstream, it separates no one in a group of two or when every team is level; two teams level on it fall through to the next key of the ladder, where upstream would continue within the sub-table. No 2026 table in the archive's sample needs the difference"

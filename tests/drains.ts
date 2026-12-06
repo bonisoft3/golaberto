@@ -142,7 +142,7 @@ Deno.test("championship writers take the projection turn before locking source r
   }
 });
 
-Deno.test("user deletion takes the projection turn before locking attribution parents", async () => {
+Deno.test("a guest can join during a team projection and deletion waits before locking attribution parents", async () => {
   const connect = () => postgres(Deno.env.get("DATABASE_URL")!, { max: 1, fetch_types: false });
   const holder = connect();
   const deleter = connect();
@@ -151,11 +151,15 @@ Deno.test("user deletion takes the projection turn before locking attribution pa
   let deleting = false;
   let pending: Promise<unknown> | undefined;
   try {
-    await holder`INSERT INTO app_user(id, handle) VALUES (${user}, ${`projection-${user}`})`;
     const [{ pid }] = await deleter`SELECT pg_backend_pid() AS pid`;
     await holder`BEGIN`;
     held = true;
     await holder`SELECT pg_advisory_xact_lock(715030, 1)`;
+    await deleter.begin(async (account) => {
+      await account`SET LOCAL statement_timeout = '3s'`;
+      const [created] = await account`INSERT INTO app_user(id, handle) VALUES (${user}, ${`projection-${user}`}) RETURNING id`;
+      assertEquals(created.id, user);
+    });
     await deleter`BEGIN`;
     deleting = true;
     pending = deleter`DELETE FROM app_user WHERE id = ${user}`.execute();

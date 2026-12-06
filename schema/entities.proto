@@ -44,6 +44,7 @@ message ArchivePage {
   optional string series_json = 29 [json_name = "series_json"];
   optional int32 page_origin = 30 [json_name = "page_origin"];
   optional int32 page_size = 31 [json_name = "page_size"];
+  optional string since = 32 [json_name = "since"];
 }
 
 message CatalogFilter {
@@ -1040,6 +1041,16 @@ message TeamDirectory {
   optional string country_search_key = 14 [json_name = "country_search_key"];
   optional string region_search_key = 15 [json_name = "region_search_key"];
   optional string team_type = 16 [json_name = "team_type"];
+}
+
+message TeamFixtureDay {
+  optional string id = 1 [json_name = "id"];
+  optional string team_id = 2 [json_name = "team_id"];
+  optional string category = 3 [json_name = "category"];
+  optional string side = 4 [json_name = "side"];
+  optional string day = 5 [json_name = "day"];
+  optional int32 games_before = 6 [json_name = "games_before"];
+  optional int32 games = 7 [json_name = "games"];
 }
 
 message TeamGame {

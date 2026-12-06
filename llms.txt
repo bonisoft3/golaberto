@@ -85,3 +85,4 @@ Publicly accessible web application.
 - `GameArchive`: domain entity
 - `PlayerAppearance`: domain entity
 - `ChampionshipAttendance`: domain entity
+- `TeamFixtureDay`: domain entity

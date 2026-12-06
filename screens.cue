@@ -149,15 +149,19 @@ _championshipStandingsCells: (#StandingsCells & {championship_param: "{param.cha
 	start:    *{offset: 0, next_offset: 40, page: 1} | {offset: _, next_offset: _, page: _}
 	emptyRow: *{} | {[string]: _}
 	events:   *{} | {[string]: _}
+	// The attributes of a fold that states where the list opens: the rows and
+	// their pager wait for that row, so neither shows the page it is about to leave.
+	opening:  *"" | string
 	_seed:    [if P.seed {#" data-on-mutation="player-csv-seed" data-mutation-writes="archive_page" data-read-stored="archive_page?id=eq.{id}""#}, ""][0]
+	_arrows:  (#PageArrows & {key: P.key, table: P.table, filter: P.filter, order: P.order, select: P.probeSelect, probe: P.probe}).out
+	_window:  [if P.opening != "" {"<div data-live=\"archive_page\" data-filter=\"id=eq.{id}&amp;since=neq.\" data-empty=\"\">\n\(P.content)\n\(P._arrows)\n</div>"}, "\(P.content)\n\(P._arrows)"][0]
 	_empty:   json.Marshal({id: "\(P.key)-\(P.owner)\(P.scope)", owner_id: P.owner, state: "browsing"} & P.start & P.emptyRow)
 	_machine: json.Marshal({field: "state", initial: "browsing", states: browsing: on: (#PageActions & {key: P.key, anchored: P.anchored}).out & P.events})
 	out: """
-		<div class="paged-read" data-live="archive_page" data-filter="id=eq.\(P.key)-\(P.owner)\(P.scope)" data-machine='\(P._machine)' data-empty-row='\(P._empty)'\(P._seed)>
+		<div class="paged-read" data-live="archive_page" data-filter="id=eq.\(P.key)-\(P.owner)\(P.scope)" data-machine='\(P._machine)' data-empty-row='\(P._empty)'\(P._seed)\(P.opening)>
 		  <div class="page-window">
 		\(P.controls)
-		\(P.content)
-		\((#PageArrows & {key: P.key, table: P.table, filter: P.filter, order: P.order, select: P.probeSelect, probe: P.probe}).out)
+		\(P._window)
 		  </div>
 		</div>
 		"""
@@ -496,6 +500,13 @@ _editarMarkup: """
 // reach, and the reach said in words.
 _reachMark: "<span class=\"reach\" data-reach=\"{reach}\" title=\"{msg[reach]}\" aria-hidden=\"true\"></span><span class=\"visually-hidden\" data-text=\"{msg[reach]}\"></span>"
 
+#ChanceFigure: {
+	outside: *"" | string
+	out: """
+		<span aria-hidden="true" data-text="{percent}\u001f{msg.chart_locale}\u001fcompact-percent\(outside)" data-text-format="position-odds"></span><span class="visually-hidden"><span class="exact" data-text="{percent}\u001f{msg.chart_locale}\u001fexact-number\(outside)" data-text-format="position-odds"></span>%</span>\(_reachMark)
+		"""
+}
+
 // A group's chances (ir decision-chances): its zones as columns and the final
 // positions as a heat map. Rows are grids rather than table rows: a row's
 // cells for zones or positions are a list of its own, which takes its
@@ -528,8 +539,8 @@ _chancesMarkup: """
 	                    <div class="rows" data-live="team_chance" data-select="*,team(slug,logo_key),group:group_id(slug)" data-filter="group_id=eq.{group_id}" data-order="rank.asc" data-empty="">
 	                      <template data-item>
 	                        <div class="row" role="row">
-	                          <span class="pos" role="cell" data-text="{rank}"></span><span class="name" role="rowheader"><a data-route="equipe" data-param-slug="{team.slug}"><span class="archive-icon" data-text="{team_id}|{team_name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team_name}"></span></a></span><span class="pts" role="cell" data-text="{points}"></span>
-	                          <span class="cells" data-live="zone_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="first.asc,last.asc" data-empty=""><template data-item><span class="pct" role="cell" data-zone="{color}" style="--zone-source: {color}" data-band="{band}"><span aria-hidden="true" data-text="{percent}\u001f{msg.chart_locale}\u001fcompact-percent\u001f{outside_percent}" data-text-format="position-odds"></span><span class="visually-hidden"><span class="exact" data-text="{percent}\u001f{msg.chart_locale}\u001fexact-number\u001f{outside_percent}" data-text-format="position-odds"></span>%</span>\(_reachMark)</span></template></span>
+	                          <span class="pos" role="cell" data-text="{rank}"></span><span class="name" role="rowheader"><a title="{team_name}" data-route="equipe" data-param-slug="{team.slug}"><span class="archive-icon" data-text="{team_id}|{team_name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team_name}"></span></a></span><span class="pts" role="cell" data-text="{points}"></span>
+	                          <span class="cells" data-live="zone_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="first.asc,last.asc" data-empty=""><template data-item><span class="pct" role="cell" data-zone="{color}" style="--zone-source: {color}; --odds: {percent}">\((#ChanceFigure & {outside: "\u001f{outside_percent}"}).out)</span></template></span>
 	                        </div>
 	                      </template>
 	                    </div>
@@ -540,24 +551,20 @@ _chancesMarkup: """
 	                  <div class="grid-table heat" role="table">
 	                    <div class="row head" role="row">
 	                      <span class="pos" role="columnheader">#</span><span class="name" role="columnheader" data-text="{msg.col_team}"></span>
-	                      <span class="cells" data-live="position_chance" data-filter="group_id=eq.{group_id}&current=is.true" data-order="position.asc" data-empty=""><template data-item><span class="at" role="columnheader" data-text="{position}"></span></template></span>
+	                      <span class="cells" data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="position.asc" data-empty=""><template data-item><span class="at" role="columnheader" data-text="{position}"></span></template></span>
 	                    </div>
 	                    <div class="rows" data-live="team_chance" data-select="*,team(slug,logo_key),group:group_id(slug)" data-filter="group_id=eq.{group_id}" data-order="rank.asc" data-empty="">
 	                      <template data-item>
 	                        <div class="row" role="row">
-	                          <span class="pos" role="cell" data-text="{rank}"></span><span class="name" role="rowheader"><a data-route="equipe" data-param-slug="{team.slug}"><span class="archive-icon" data-text="{team_id}|{team_name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team_name}"></span></a></span>
-	                          <span class="cells" data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="position.asc" data-empty=""><template data-item><span class="heat-cell" role="cell" data-band="{band}" data-current="{current}" title="{percent}%"><span class="visually-hidden"><span class="exact" data-text="{percent}\u001f{msg.chart_locale}\u001fexact-number" data-text-format="position-odds"></span>%</span>\(_reachMark)</span></template></span>
+	                          <span class="pos" role="cell" data-text="{rank}"></span><span class="name" role="rowheader"><a title="{team_name}" data-route="equipe" data-param-slug="{team.slug}"><span class="archive-icon" data-text="{team_id}|{team_name}|{team.logo_key}" data-text-format="team-badge"></span><span data-text="{team_name}"></span></a></span>
+	                          <span class="cells" data-live="position_chance" data-filter="group_id=eq.{group_id}&team_id=eq.{team_id}" data-order="position.asc" data-empty=""><template data-item><span class="heat-cell" role="cell" style="--odds: {percent}" data-band="{band}" data-current="{current}" aria-current="{current}" title="{percent}%">\(#ChanceFigure.out)</span></template></span>
 	                        </div>
 	                      </template>
 	                    </div>
 	                  </div>
 	                </div>
 	                <ul class="heat-legend">
-	                  <li data-band="0"><i></i><span data-text="{msg.heat_0}"></span></li>
-	                  <li data-band="1"><i></i><span data-text="{msg.heat_1}"></span></li>
-	                  <li data-band="2"><i></i><span data-text="{msg.heat_2}"></span></li>
-	                  <li data-band="3"><i></i><span data-text="{msg.heat_3}"></span></li>
-	                  <li data-band="4"><i></i><span data-text="{msg.heat_4}"></span></li>
+	                  <li>0% <i class="heat-scale" aria-hidden="true"></i> 100%</li>
 	                  <li><i class="current"></i><span data-text="{msg.heat_current}"></span></li>
 	                  <li><span class="reach" data-reach="reachable" aria-hidden="true"></span><span data-text="{msg.reachable}"></span></li>
 	                  <li><span class="reach" data-reach="undecided" aria-hidden="true"></span><span data-text="{msg.undecided}"></span></li>
@@ -1115,7 +1122,12 @@ _teamRosterTotalCells: strings.Join([for c in _teamRosterColumns {[
 			"""}, ""][0])
 		</div>
 		"""
-	out: (#PagedRead & {key: G.key, owner: [if G.scoped {"{team_id}"}, "{id}"][0], scope: [if G.scoped {"-championship-{championship_id}"}, ""][0], table: "team_game", filter: G._filter, order: G._order, emptyRow: {category: "*", side: "*", phase: "*", if G.scoped {championship_id: "{championship_id}"}}, events: {for f in [if !G.scoped {"category"}, "side", if G.scoped {"phase"}] {("change@\(G.key)-\(f)"): assign: {(f): {type: "event", params: field: "value"}, offset: 0, next_offset: 40, page: 1}}}, controls: G._controls, content: [if G.scoped {(#TeamChampionshipGames & {filter: G._filter + "&offset={offset}&limit=40", order: G._order, empty: [if G.played {"{msg.games_none_results}"}, "{msg.games_none_upcoming}"][0], played: G.played}).out}, (#TeamGames & {filter: G._filter + "&offset={offset}&limit=40", order: G._order, empty: [if G.played {"{msg.games_none_results}"}, "{msg.games_none_upcoming}"][0], played: G.played}).out][0]}).out
+	// A team's own unplayed fixtures open a week before the reader's today;
+	// a filter's change has the fold choose again.
+	_opens:  !G.played && !G.scoped
+	_limit:  [if G._opens {"{page_size}"}, "40"][0]
+	_reset:  [if G._opens {{since: ""}}, {offset: 0, next_offset: 40, page: 1}][0]
+	out: (#PagedRead & {key: G.key, owner: [if G.scoped {"{team_id}"}, "{id}"][0], scope: [if G.scoped {"-championship-{championship_id}"}, ""][0], table: "team_game", filter: G._filter, order: G._order, anchored: G._opens, if G._opens {opening: #" data-on-mutation="fixture-start" data-mutation-writes="archive_page" data-read-stored="archive_page?id=eq.{id}" data-read-days="team_fixture_day?team_id=eq.{owner_id}&amp;category=eq.{category}&amp;side=eq.{side}&amp;order=day.asc""#}, emptyRow: {category: "*", side: "*", phase: "*", if G.scoped {championship_id: "{championship_id}"}}, events: {for f in [if !G.scoped {"category"}, "side", if G.scoped {"phase"}] {("change@\(G.key)-\(f)"): assign: {(f): {type: "event", params: field: "value"}} & G._reset}}, controls: G._controls, content: [if G.scoped {(#TeamChampionshipGames & {filter: G._filter + "&offset={offset}&limit=40", order: G._order, empty: [if G.played {"{msg.games_none_results}"}, "{msg.games_none_upcoming}"][0], played: G.played}).out}, (#TeamGames & {filter: G._filter + "&offset={offset}&limit=" + G._limit, order: G._order, empty: [if G.played {"{msg.games_none_results}"}, "{msg.games_none_upcoming}"][0], played: G.played}).out][0]}).out
 }
 
 _teamCommentMachine: json.Marshal({field: "state", initial: "writing", on: refused: target: "refused", states: {writing: on: {"input@team-comment-body": _type, "click@team-comment-post": {target: "sending", effect: {op: "create", entity: "team_comment", values: {team_id: "{id}", body: "{body}"}}}}, sending: on: sync_ack: {target: "writing", assign: body: ""}, refused: on: {"input@team-comment-body": _type & {target: "writing"}, "click@team-comment-post": {target: "sending", effect: {op: "create", entity: "team_comment", values: {team_id: "{id}", body: "{body}"}}}}}})

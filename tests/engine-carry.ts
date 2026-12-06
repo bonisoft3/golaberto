@@ -23,9 +23,14 @@ Deno.test("the actors step and carries are the released ones and the newest carr
   assert.equal(await digest(timers), "6a64924add51d531bd28338db09bea3af688f45e2e6031202fffdddc2fad69bd");
   const prior = await Deno.readTextFile(new URL("../migrations/20261126_z_engine_ses.sql", import.meta.url));
   assert.equal(await digest(prior), "427e6a988c857baba753fcb573b5800e9fa4df6538551e397a6bc96e661e95ad");
-  const name = "20261130_ses_engines";
-  // Must append after the prior SES carry and user-directory migration.
-  assert.ok(name > "20261126_z_engine_ses", "a new carry must append to the deployed migration order");
+  const ses2 = await Deno.readTextFile(new URL("../migrations/20261130_ses_engines.sql", import.meta.url));
+  assert.equal(await digest(ses2), "8649de0bd10304bb2bc2996ff89b7067acfe66fbc973d9c6800be1ef030043d7");
+  const name = "20261209_cached_engines";
+  assert.ok(name > "20261208_team_fixture_day_read", "a new carry must append after 20261208_team_fixture_day_read");
+  for await (const entry of Deno.readDir(new URL("../services/database/pgroll", import.meta.url))) {
+    if (!entry.isFile || !entry.name.endsWith(".json") || entry.name === `${name}.json`) continue;
+    assert.ok(`${name}.json` > entry.name, `a new carry must sort after every emitted pgroll migration (${entry.name})`);
+  }
   const carry = await Deno.readTextFile(new URL(`../migrations/${name}.sql`, import.meta.url));
   const emitted = JSON.parse(await Deno.readTextFile(new URL(`../services/database/pgroll/${name}.json`, import.meta.url)));
   assert.equal(emitted.operations[0].sql.up, carry, "the carry must be included in the deployment");

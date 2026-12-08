@@ -1,0 +1,51 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/jogo/:slug/placar/editar",
+  "paths": {
+    "pt-BR": "/jogo/:slug/placar/editar",
+    "es-AR": "/partido/:slug/marcador/editar",
+    "en-US": "/match/:slug/score/edit",
+    "it-IT": "/partita/:slug/punteggio/modifica",
+    "de-DE": "/spiel/:slug/spielstand/bearbeiten",
+    "fr-FR": "/match/:slug/score/modifier"
+  },
+  "screen": "editar",
+  "nav": {
+    "label": "Editar jogo",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/blank-null.js",
+      "shell/handlers/both-scored.js",
+      "shell/handlers/count-or-null.js",
+      "shell/handlers/row-id.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css"
+    ],
+    "html": "shell/screens/editar.html",
+    "css": "shell/screens/editar.css"
+  },
+  "slug": "route_game",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "saving",
+    "refused",
+    "gone",
+    "populated-dark"
+  ]
+}

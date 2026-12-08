@@ -1,0 +1,41 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "category",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "side",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "day",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "games_before",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "games",
+      "type": "int32",
+      "required": true
+    }
+  ]
+}

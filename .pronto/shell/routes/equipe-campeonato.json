@@ -1,0 +1,64 @@
+{
+  "hatches": [
+    "team-campaign-tooltip"
+  ],
+  "keep": 3,
+  "path": "/campeonato/:championship/equipe/:slug",
+  "paths": {
+    "pt-BR": "/campeonato/:championship/equipe/:slug",
+    "es-AR": "/campeonato/:championship/equipo/:slug",
+    "en-US": "/championship/:championship/team/:slug",
+    "it-IT": "/campionato/:championship/squadra/:slug",
+    "de-DE": "/wettbewerb/:championship/mannschaft/:slug",
+    "fr-FR": "/championnat/:championship/equipe/:slug"
+  },
+  "screen": "equipe-campeonato",
+  "nav": {
+    "label": "Equipe no campeonato",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/chart-compare.js",
+      "shell/handlers/chart-position-bound.js",
+      "shell/handlers/odds-progress-point.js",
+      "shell/handlers/odds-progress-snapshot.js",
+      "shell/handlers/odds-progress-zone.js",
+      "shell/handlers/page-value.js",
+      "shell/handlers/position-odds-control.js",
+      "shell/handlers/position-odds-fold.js",
+      "shell/handlers/position-odds-source.js",
+      "shell/handlers/search-key.js",
+      "shell/handlers/team-chart-context.js",
+      "shell/handlers/team-chart-fold.js",
+      "shell/handlers/team-chart-seed.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js",
+      "shell/renderers/team-chart.js",
+      "shell/renderers/team-location.js",
+      "shell/renderers/odds-progress.js",
+      "shell/renderers/position-odds.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
+    "html": "shell/screens/equipe-campeonato.html",
+    "css": "shell/screens/equipe-campeonato.css"
+  },
+  "slug": "route_championship",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "empty",
+    "populated-dark"
+  ]
+}

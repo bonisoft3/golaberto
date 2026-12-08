@@ -1,17 +1,36 @@
 import { assert, assertEquals } from "jsr:@std/assert@1.0.11";
 import { fixturePath } from "./addresses.ts";
 
-const config = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
+const shellRoot = new URL("../.pronto/shell/", import.meta.url);
+const indexConfig = JSON.parse(await Deno.readTextFile(new URL("index.json", shellRoot))) as {
+  routeOrder?: string[];
+  i18n: { default: string; locales: Record<string, unknown> };
+};
+const routeNames = indexConfig.routeOrder
+  ? indexConfig.routeOrder.map((name) => `${name}.json`)
+  : await Array.fromAsync(Deno.readDir(new URL("routes/", shellRoot)))
+      .then((entries) => entries.filter((e) => e.isFile && e.name.endsWith(".json")).map((e) => e.name).sort());
+const config = {
+  ...indexConfig,
+  routes: await Promise.all(routeNames.map(async (name) =>
+    JSON.parse(await Deno.readTextFile(new URL(`routes/${name}`, shellRoot))) as {
+      screen: string;
+      path: string;
+      paths?: Record<string, string>;
+    }
+  )),
+};
 
 Deno.test("every navigable route declares an address in every site language", () => {
   assertEquals(config.routes.filter((route: { path: string; paths?: unknown }) => route.path !== "/" && !route.paths), []);
   const locales = Object.keys(config.i18n.locales).sort();
   for (const route of config.routes) {
     if (route.path === "/") continue;
-    assertEquals(Object.keys(route.paths).sort(), locales, route.screen);
-    assertEquals(route.paths[config.i18n.default], route.path, route.screen);
+    const paths = route.paths!;
+    assertEquals(Object.keys(paths).sort(), locales, route.screen);
+    assertEquals(paths[config.i18n.default], route.path, route.screen);
     const parameters = (route.path.match(/:\w+/g) ?? []).sort();
-    for (const [locale, pattern] of Object.entries(route.paths)) {
+    for (const [locale, pattern] of Object.entries(paths)) {
       assert(typeof pattern === "string");
       assertEquals((pattern.match(/:\w+/g) ?? []).sort(), parameters, `${route.screen}: ${locale}`);
       assert(pattern.split("/").every(segment => !segment || /^:\w+$|^[a-z0-9]+(-[a-z0-9]+)*$/.test(segment)), pattern);
@@ -22,7 +41,7 @@ Deno.test("every navigable route declares an address in every site language", ()
 Deno.test("context, collection actions and record actions use one resource hierarchy", () => {
   assert(!config.routes.some((route: { screen: string }) => route.screen === "campeonato-equipes"));
   for (const locale of Object.keys(config.i18n.locales)) {
-    const at = (name: string): string => config.routes.find((route: { screen: string }) => route.screen === name).paths[locale];
+    const at = (name: string): string => config.routes.find((route) => route.screen === name)!.paths![locale];
     const championship = at("campeonato");
     for (const name of ["arquivo-campeonato", "campeonato-jogadores", "publico", "editar-competicao"]) {
       assert(at(name).startsWith(championship + "/"), `${locale}: ${name}`);

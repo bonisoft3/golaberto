@@ -13,7 +13,7 @@ Deno.test("community profile ownership and history also execute in the standalon
 			),
 		);
 		const shell = JSON.parse(
-			await Deno.readTextFile(new URL("shell/shell.json", app)),
+			await Deno.readTextFile(new URL(".pronto/shell/index.json", app)),
 		) as { migrations: string[] };
 		for (
 			// The schema alone, in initdb filename order: a seed writes rows, the

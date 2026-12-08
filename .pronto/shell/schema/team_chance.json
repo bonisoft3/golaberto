@@ -1,0 +1,49 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "group_id",
+      "ref": "stage_group",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "rank",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "points",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "played",
+      "type": "int32",
+      "required": true
+    }
+  ]
+}

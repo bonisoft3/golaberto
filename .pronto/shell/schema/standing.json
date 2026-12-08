@@ -1,0 +1,154 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "group_id",
+      "ref": "stage_group",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "position",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "points",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "played",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "wins",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "draws",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "losses",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "goals_for",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "goals_against",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "goal_diff",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "w",
+        "d",
+        "l"
+      ],
+      "name": "form1",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "w",
+        "d",
+        "l"
+      ],
+      "name": "form2",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "w",
+        "d",
+        "l"
+      ],
+      "name": "form3",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "w",
+        "d",
+        "l"
+      ],
+      "name": "form4",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "w",
+        "d",
+        "l"
+      ],
+      "name": "form5",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "zone",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

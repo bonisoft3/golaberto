@@ -1,0 +1,52 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/campeonato/:slug/editar",
+  "paths": {
+    "pt-BR": "/campeonato/:slug/editar",
+    "es-AR": "/campeonato/:slug/editar",
+    "en-US": "/championship/:slug/edit",
+    "it-IT": "/campionato/:slug/modifica",
+    "de-DE": "/wettbewerb/:slug/bearbeiten",
+    "fr-FR": "/championnat/:slug/modifier"
+  },
+  "screen": "editar-competicao",
+  "nav": {
+    "label": "Edit championship",
+    "strip": false
+  },
+  "files": {
+    "adapters": [
+      "shell/handlers/editing-integer.js",
+      "shell/handlers/editing-text.js",
+      "shell/handlers/editing-uuid.js"
+    ],
+    "handlers": [
+      "shell/handlers/blank-null.js",
+      "shell/handlers/editing-choice-event.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/zone-positions.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/editing.css",
+      "shell/shared/competition.css"
+    ],
+    "html": "shell/screens/editar-competicao.html",
+    "css": "shell/screens/editar-competicao.css"
+  },
+  "slug": "route_championship",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

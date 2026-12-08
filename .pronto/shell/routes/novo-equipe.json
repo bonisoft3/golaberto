@@ -1,0 +1,52 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/equipes/novo",
+  "paths": {
+    "pt-BR": "/equipes/novo",
+    "es-AR": "/equipos/nuevo",
+    "en-US": "/teams/new",
+    "it-IT": "/squadre/nuovo",
+    "de-DE": "/mannschaften/neu",
+    "fr-FR": "/equipes/nouveau"
+  },
+  "screen": "novo-equipe",
+  "nav": {
+    "label": "novo-equipe",
+    "strip": false
+  },
+  "files": {
+    "adapters": [
+      "shell/handlers/editing-text.js",
+      "shell/handlers/editing-uuid.js"
+    ],
+    "handlers": [
+      "shell/handlers/blank-null.js",
+      "shell/handlers/editing-choice-event.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/media-image.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "html": "shell/screens/novo-equipe.html",
+    "css": "shell/screens/novo-equipe.css"
+  },
+  "slug": "route_teams",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

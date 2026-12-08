@@ -1,0 +1,63 @@
+{
+  "keep": 3,
+  "path": "/jogo/:slug",
+  "paths": {
+    "pt-BR": "/jogo/:slug",
+    "es-AR": "/partido/:slug",
+    "en-US": "/match/:slug",
+    "it-IT": "/partita/:slug",
+    "de-DE": "/spiel/:slug",
+    "fr-FR": "/match/:slug"
+  },
+  "screen": "jogo",
+  "nav": {
+    "label": "Jogo",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/match-probability-event-control.js",
+      "shell/handlers/match-probability-event-edit.js",
+      "shell/handlers/match-probability-event-fold.js",
+      "shell/handlers/match-probability-seed.js",
+      "shell/handlers/page-value.js"
+    ],
+    "renderers": [
+      "shell/renderers/appearance-off.js",
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js",
+      "shell/renderers/match-context-map.js",
+      "shell/renderers/match-probability.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css",
+      "shell/shared/match-context.css",
+      "shell/shared/match-probability.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "html": "shell/screens/jogo.html",
+    "css": "shell/screens/jogo.css"
+  },
+  "slug": "route_game",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "scheduled",
+    "gone",
+    "sending",
+    "refused",
+    "populated-dark",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success"
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 120
+      },
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "category_id",
+      "ref": "category",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "default": "national",
+      "defaulted": true,
+      "enum": [
+        "world",
+        "continental",
+        "national"
+      ],
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 60
+      },
+      "name": "region_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "begins",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "ends",
+      "type": "date",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 9
+      },
+      "default": 3,
+      "defaulted": true,
+      "name": "point_win",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 9
+      },
+      "default": 1,
+      "defaulted": true,
+      "name": "point_draw",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 9
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "point_loss",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "default": false,
+      "defaulted": true,
+      "name": "show_country",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "season",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "full_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": false,
+      "defaulted": true,
+      "name": "featured",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "search_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "search_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "regex": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "slug",
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    }
+  ]
+}

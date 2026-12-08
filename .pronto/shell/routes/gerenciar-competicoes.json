@@ -1,0 +1,44 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/gerenciar/campeonatos",
+  "paths": {
+    "pt-BR": "/gerenciar/campeonatos",
+    "es-AR": "/administrar/campeonatos",
+    "en-US": "/manage/championships",
+    "it-IT": "/gestisci/campionati",
+    "de-DE": "/verwalten/wettbewerbe",
+    "fr-FR": "/gerer/championnats"
+  },
+  "screen": "gerenciar-competicoes",
+  "nav": {
+    "label": "Manage championships",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js",
+      "shell/handlers/search-key.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/editing.css",
+      "shell/shared/competition.css"
+    ],
+    "html": "shell/screens/gerenciar-competicoes.html",
+    "css": "shell/screens/gerenciar-competicoes.css"
+  },
+  "slug": "route_manage",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

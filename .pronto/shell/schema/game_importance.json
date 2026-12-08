@@ -1,0 +1,28 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "ref": "game",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "home",
+      "type": "double",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "away",
+      "type": "double",
+      "required": false
+    }
+  ]
+}

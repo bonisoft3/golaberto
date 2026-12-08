@@ -1,0 +1,286 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "player_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "game_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "side",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "on_minute",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "off_minute",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "yellow",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "red",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "bench",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "day",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "day_display",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "kickoff",
+      "type": "timestamp",
+      "required": false
+    },
+    {
+      "name": "kickoff_local",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "played",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "played_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "game_slug",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "phase_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "phase_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "championship_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "championship_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "championship_slug",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "category_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "category_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "round",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "round_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "week",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "week_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "team_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "team_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "team_slug",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "home_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "away_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "home_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "away_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "home_country",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "away_country",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "show_country",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "home_score",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "away_score",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "home_aet",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "away_aet",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "home_pen",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "away_pen",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "minutes",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "off_rating",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "def_rating",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "contribution",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "contribution_per90",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "goals",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "penalties",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "own_goals",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "goals_per90",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "home_logo_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "away_logo_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "additional_on",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "additional_off",
+      "type": "int32",
+      "required": false
+    }
+  ]
+}

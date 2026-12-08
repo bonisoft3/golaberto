@@ -1,0 +1,98 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "ready",
+      "defaulted": true,
+      "enum": [
+        "ready"
+      ],
+      "name": "state",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "0",
+      "defaulted": true,
+      "name": "minute",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "5",
+      "defaulted": true,
+      "name": "added_time",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 2147483646
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "event_sequence",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 80
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "next_event_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 20
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "event_count",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 4000
+      },
+      "default": "[]",
+      "defaulted": true,
+      "name": "events_json",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "payload_json",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "home_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "away_name",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

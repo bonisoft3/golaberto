@@ -1,0 +1,56 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/jogo/:slug/editar",
+  "paths": {
+    "pt-BR": "/jogo/:slug/editar",
+    "es-AR": "/partido/:slug/editar",
+    "en-US": "/match/:slug/edit",
+    "it-IT": "/partita/:slug/modifica",
+    "de-DE": "/spiel/:slug/bearbeiten",
+    "fr-FR": "/match/:slug/modifier"
+  },
+  "screen": "editar-jogo",
+  "nav": {
+    "label": "editar-jogo",
+    "strip": false
+  },
+  "files": {
+    "adapters": [
+      "shell/handlers/editing-integer.js",
+      "shell/handlers/editing-text.js",
+      "shell/handlers/editing-timestamp.js",
+      "shell/handlers/editing-uuid.js"
+    ],
+    "handlers": [
+      "shell/handlers/blank-null.js",
+      "shell/handlers/count-or-null.js",
+      "shell/handlers/editing-choice-event.js",
+      "shell/handlers/editing-played.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/media-image.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "html": "shell/screens/editar-jogo.html",
+    "css": "shell/screens/editar-jogo.css"
+  },
+  "slug": "route_game",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

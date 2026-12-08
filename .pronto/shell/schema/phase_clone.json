@@ -1,0 +1,62 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "app_user_id",
+      "ref": "app_user",
+      "subject": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "source_phase_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "target_championship_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "target_phase_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 120
+      },
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "begins",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "ends",
+      "type": "date",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "created_at",
+      "type": "timestamp",
+      "required": true
+    }
+  ]
+}

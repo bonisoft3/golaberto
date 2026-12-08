@@ -1,0 +1,47 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/arbitros/novo",
+  "paths": {
+    "pt-BR": "/arbitros/novo",
+    "es-AR": "/arbitros/nuevo",
+    "en-US": "/referees/new",
+    "it-IT": "/arbitri/nuovo",
+    "de-DE": "/unparteiische/neu",
+    "fr-FR": "/arbitres/nouveau"
+  },
+  "screen": "novo-arbitro",
+  "nav": {
+    "label": "novo-arbitro",
+    "strip": false
+  },
+  "files": {
+    "adapters": [
+      "shell/handlers/editing-text.js"
+    ],
+    "handlers": [],
+    "renderers": [
+      "shell/renderers/media-image.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "html": "shell/screens/novo-arbitro.html",
+    "css": "shell/screens/novo-arbitro.css"
+  },
+  "slug": "route_referees",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

@@ -57,5 +57,4 @@ COPY --from=golaberto-crud_bayt /monorepo /monorepo
 COPY --from=golaberto-conduit_bayt /monorepo /monorepo
 COPY --from=golaberto-database_bayt /monorepo /monorepo
 COPY --from=golaberto-migrate_bayt /monorepo /monorepo
-COPY --from=golaberto-airlock-upgrade_bayt /monorepo /monorepo
 COPY --from=golaberto-timer-check_bayt /monorepo /monorepo

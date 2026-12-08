@@ -1,0 +1,88 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 16
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 80
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "q",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "enum": [
+        "",
+        "world",
+        "continental",
+        "national"
+      ],
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "browsing",
+      "defaulted": true,
+      "enum": [
+        "browsing"
+      ],
+      "name": "state",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "offset",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "default": 40,
+      "defaulted": true,
+      "name": "next_offset",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "default": 1,
+      "defaulted": true,
+      "name": "page",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 160
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "q_key",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

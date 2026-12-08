@@ -1,0 +1,52 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "championship_id",
+      "ref": "championship",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "player_id",
+      "ref": "player",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    }
+  ],
+  "uniques": [
+    {
+      "name": "uq_team_player",
+      "cols": [
+        "championship_id",
+        "team_id",
+        "player_id"
+      ]
+    }
+  ]
+}

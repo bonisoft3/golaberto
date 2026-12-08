@@ -1,0 +1,51 @@
+{
+  "keep": 0,
+  "path": "/campeonato/:championship/equipe/:team/jogador/:slug",
+  "paths": {
+    "pt-BR": "/campeonato/:championship/equipe/:team/jogador/:slug",
+    "es-AR": "/campeonato/:championship/equipo/:team/jugador/:slug",
+    "en-US": "/championship/:championship/team/:team/player/:slug",
+    "it-IT": "/campionato/:championship/squadra/:team/giocatore/:slug",
+    "de-DE": "/wettbewerb/:championship/mannschaft/:team/spieler/:slug",
+    "fr-FR": "/championnat/:championship/equipe/:team/joueur/:slug"
+  },
+  "screen": "jogador-campeonato",
+  "nav": {
+    "label": "Player season",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js"
+    ],
+    "renderers": [
+      "shell/renderers/appearance-off.js",
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js",
+      "shell/renderers/player-csv.js",
+      "shell/renderers/player-rate-per90.js",
+      "shell/renderers/player-position.js",
+      "shell/renderers/player-event-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/catalog.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
+    "html": "shell/screens/jogador-campeonato.html",
+    "css": "shell/screens/jogador-campeonato.css"
+  },
+  "slug": "route_championship",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "populated-dark"
+  ]
+}

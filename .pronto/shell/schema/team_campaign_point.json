@@ -1,0 +1,65 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "group_id",
+      "ref": "stage_group",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "game_id",
+      "ref": "game",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "sequence",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "day",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "points",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "position",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "enum": [
+        "w",
+        "d",
+        "l"
+      ],
+      "name": "result",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

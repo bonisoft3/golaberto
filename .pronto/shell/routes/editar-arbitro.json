@@ -1,0 +1,47 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/arbitro/:slug/editar",
+  "paths": {
+    "pt-BR": "/arbitro/:slug/editar",
+    "es-AR": "/arbitro/:slug/editar",
+    "en-US": "/referee/:slug/edit",
+    "it-IT": "/arbitro/:slug/modifica",
+    "de-DE": "/schiedsrichter/:slug/bearbeiten",
+    "fr-FR": "/arbitre/:slug/modifier"
+  },
+  "screen": "editar-arbitro",
+  "nav": {
+    "label": "editar-arbitro",
+    "strip": false
+  },
+  "files": {
+    "adapters": [
+      "shell/handlers/editing-text.js"
+    ],
+    "handlers": [],
+    "renderers": [
+      "shell/renderers/media-image.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "html": "shell/screens/editar-arbitro.html",
+    "css": "shell/screens/editar-arbitro.css"
+  },
+  "slug": "route_referee",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

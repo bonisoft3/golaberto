@@ -8,6 +8,7 @@
 - [[../journal/2026-11-26-page-budget/README]] — community recovery and ongoing page-budget validation.
 
 - [[statistics]] — RisingWave relations, pure computations and durable publication.
+- [[machine-testing]] — Mecha machine coverage, battery reporting and SQL/PLV8 parity proofs.
 - [[sofascore-sync]] — operate low-traffic SofaScore updates.
 - [[../evidence/sofascore-sync/index.html]] — implementation and pilot verification.
 - [[archive/2026-10-27-sofascore-sync]] — archived SofaScore synchronization decision.

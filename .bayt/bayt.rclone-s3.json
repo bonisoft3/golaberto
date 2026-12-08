@@ -181,8 +181,7 @@
       "upClosure": [
         "./.bayt/compose.rclone-s3.yaml",
         "./.bayt/compose.database.yaml",
-        "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml"
+        "./.bayt/compose.migrate.yaml"
       ]
     },
     "outs": {
@@ -212,8 +211,7 @@
       "upClosure": [
         "./.bayt/compose.rclone-s3.yaml",
         "./.bayt/compose.database.yaml",
-        "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml"
+        "./.bayt/compose.migrate.yaml"
       ]
     },
     "srcs": {
@@ -247,8 +245,7 @@
       "upClosure": [
         "./.bayt/compose.rclone-s3.yaml",
         "./.bayt/compose.database.yaml",
-        "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml"
+        "./.bayt/compose.migrate.yaml"
       ]
     }
   },
@@ -270,8 +267,7 @@
   "upClosure": [
     "./.bayt/compose.rclone-s3.yaml",
     "./.bayt/compose.database.yaml",
-    "./.bayt/compose.migrate.yaml",
-    "./.bayt/compose.airlock-upgrade.yaml"
+    "./.bayt/compose.migrate.yaml"
   ],
   "chainedDeps": [
     {

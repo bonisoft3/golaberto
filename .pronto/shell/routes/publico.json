@@ -1,0 +1,45 @@
+{
+  "keep": 0,
+  "path": "/campeonato/:slug/publico",
+  "paths": {
+    "pt-BR": "/campeonato/:slug/publico",
+    "es-AR": "/campeonato/:slug/asistencia",
+    "en-US": "/championship/:slug/attendance",
+    "it-IT": "/campionato/:slug/presenze",
+    "de-DE": "/wettbewerb/:slug/zuschauer",
+    "fr-FR": "/championnat/:slug/affluence"
+  },
+  "screen": "publico",
+  "nav": {
+    "label": "Attendance",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
+    "html": "shell/screens/publico.html",
+    "css": "shell/screens/publico.css"
+  },
+  "slug": "route_championship",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "populated-dark"
+  ]
+}

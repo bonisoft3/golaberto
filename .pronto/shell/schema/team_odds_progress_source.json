@@ -1,0 +1,35 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "group_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "default": "{}",
+      "defaulted": true,
+      "name": "current_json",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "{}",
+      "defaulted": true,
+      "name": "series_json",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

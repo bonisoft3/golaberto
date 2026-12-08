@@ -1,0 +1,156 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "target_game_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "side",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "game_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "game_slug",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "day",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "day_display",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "kickoff",
+      "type": "timestamp",
+      "required": false
+    },
+    {
+      "name": "kickoff_local",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "championship_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "championship_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "championship_slug",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "show_country",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "home_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "home_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "home_country",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "home_slug",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "away_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "away_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "away_country",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "away_slug",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "home_score",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "away_score",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "home_aet",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "away_aet",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "home_pen",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "away_pen",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "enum": [
+        "w",
+        "d",
+        "l"
+      ],
+      "name": "result",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

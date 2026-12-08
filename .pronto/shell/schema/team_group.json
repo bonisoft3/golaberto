@@ -1,0 +1,75 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "group_id",
+      "ref": "stage_group",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": -99,
+        "intMax": 99
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "add_sub",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": -99,
+        "intMax": 99
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "bias",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 1000
+      },
+      "name": "comment",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    }
+  ],
+  "uniques": [
+    {
+      "name": "uq_team_group",
+      "cols": [
+        "group_id",
+        "team_id"
+      ]
+    }
+  ]
+}

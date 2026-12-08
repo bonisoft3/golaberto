@@ -49,4 +49,3 @@ FROM scratch AS timer-check_bayt
 COPY --from=timer-check_bayt_ctxs /monorepo /monorepo
 COPY --from=golaberto-database_bayt /monorepo /monorepo
 COPY --from=golaberto-migrate_bayt /monorepo /monorepo
-COPY --from=golaberto-airlock-upgrade_bayt /monorepo /monorepo

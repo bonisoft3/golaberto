@@ -5,6 +5,27 @@ include:
   - ./compose.bayt.ports.yaml
   required: false
 services:
+  airlock-mesh:
+    extends:
+      file: ./compose.airlock-mesh.yaml
+      service: golaberto-airlock-mesh
+    profiles:
+    - airlock-mesh
+    scale: 1
+  airlock:
+    extends:
+      file: ./compose.airlock.yaml
+      service: golaberto-airlock
+    profiles:
+    - airlock
+    scale: 1
+  auth:
+    extends:
+      file: ./compose.auth.yaml
+      service: golaberto-auth
+    profiles:
+    - auth
+    scale: 1
   browser:
     extends:
       file: ./compose.browser.yaml
@@ -12,12 +33,67 @@ services:
     profiles:
     - browser
     scale: 1
-  release-docker:
+  build:
     extends:
-      file: ./compose.release-docker.yaml
-      service: golaberto-release-docker
+      file: ./compose.build.yaml
+      service: golaberto-build
     profiles:
-    - release-docker
+    - build
+  caddy:
+    extends:
+      file: ./compose.caddy.yaml
+      service: golaberto-caddy
+    profiles:
+    - caddy
+    scale: 1
+  check-acceptance:
+    extends:
+      file: ./compose.check-acceptance.yaml
+      service: golaberto-check-acceptance
+    profiles:
+    - check-acceptance
+    scale: 1
+  check-constraints:
+    extends:
+      file: ./compose.check-constraints.yaml
+      service: golaberto-check-constraints
+    profiles:
+    - check-constraints
+    scale: 1
+  check-renderer:
+    extends:
+      file: ./compose.check-renderer.yaml
+      service: golaberto-check-renderer
+    profiles:
+    - check-renderer
+    scale: 1
+  check-statistics-live:
+    extends:
+      file: ./compose.check-statistics-live.yaml
+      service: golaberto-check-statistics-live
+    profiles:
+    - check-statistics-live
+    scale: 1
+  ci-acceptance:
+    extends:
+      file: ./compose.ci-acceptance.yaml
+      service: golaberto-ci-acceptance
+    profiles:
+    - ci-acceptance
+    scale: 1
+  ci-constraints:
+    extends:
+      file: ./compose.ci-constraints.yaml
+      service: golaberto-ci-constraints
+    profiles:
+    - ci-constraints
+    scale: 1
+  ci-renderer:
+    extends:
+      file: ./compose.ci-renderer.yaml
+      service: golaberto-ci-renderer
+    profiles:
+    - ci-renderer
     scale: 1
   ci-replay:
     extends:
@@ -25,50 +101,12 @@ services:
       service: golaberto-ci-replay
     profiles:
     - ci-replay
-  setup:
+  ci-statistics-live:
     extends:
-      file: ./compose.setup.yaml
-      service: golaberto-setup
+      file: ./compose.ci-statistics-live.yaml
+      service: golaberto-ci-statistics-live
     profiles:
-    - setup
-    scale: 1
-  lint:
-    extends:
-      file: ./compose.lint.yaml
-      service: golaberto-lint
-    profiles:
-    - lint
-  generate:
-    extends:
-      file: ./compose.generate.yaml
-      service: golaberto-generate
-    profiles:
-    - generate
-  build:
-    extends:
-      file: ./compose.build.yaml
-      service: golaberto-build
-    profiles:
-    - build
-  test:
-    extends:
-      file: ./compose.test.yaml
-      service: golaberto-test
-    profiles:
-    - test
-  launch:
-    extends:
-      file: ./compose.launch.yaml
-      service: golaberto-launch
-    profiles:
-    - launch
-    scale: 1
-  integrate:
-    extends:
-      file: ./compose.integrate.yaml
-      service: golaberto-integrate
-    profiles:
-    - integrate
+    - ci-statistics-live
     scale: 1
   ci-visual:
     extends:
@@ -84,61 +122,12 @@ services:
     profiles:
     - ci
     scale: 1
-  airlock:
+  clock:
     extends:
-      file: ./compose.airlock.yaml
-      service: golaberto-airlock
+      file: ./compose.clock.yaml
+      service: golaberto-clock
     profiles:
-    - airlock
-    scale: 1
-  database:
-    extends:
-      file: ./compose.database.yaml
-      service: golaberto-database
-    profiles:
-    - database
-    scale: 1
-  migrate:
-    extends:
-      file: ./compose.migrate.yaml
-      service: golaberto-migrate
-    profiles:
-    - migrate
-    scale: 1
-  airlock-upgrade:
-    extends:
-      file: ./compose.airlock-upgrade.yaml
-      service: golaberto-airlock-upgrade
-    profiles:
-    - airlock-upgrade
-    scale: 1
-  timer-check:
-    extends:
-      file: ./compose.timer-check.yaml
-      service: golaberto-timer-check
-    profiles:
-    - timer-check
-    scale: 1
-  auth:
-    extends:
-      file: ./compose.auth.yaml
-      service: golaberto-auth
-    profiles:
-    - auth
-    scale: 1
-  mesh-events:
-    extends:
-      file: ./compose.mesh-events.yaml
-      service: golaberto-mesh-events
-    profiles:
-    - mesh-events
-    scale: 1
-  conduit:
-    extends:
-      file: ./compose.conduit.yaml
-      service: golaberto-conduit
-    profiles:
-    - conduit
+    - clock
     scale: 1
   compute:
     extends:
@@ -147,103 +136,115 @@ services:
     profiles:
     - compute
     scale: 1
-  ticker:
+  conduit:
     extends:
-      file: ./compose.ticker.yaml
-      service: golaberto-ticker
+      file: ./compose.conduit.yaml
+      service: golaberto-conduit
     profiles:
-    - ticker
+    - conduit
     scale: 1
-  clock:
+  crud:
     extends:
-      file: ./compose.clock.yaml
-      service: golaberto-clock
+      file: ./compose.crud.yaml
+      service: golaberto-crud
     profiles:
-    - clock
+    - crud
     scale: 1
-  airlock-mesh:
+  database:
     extends:
-      file: ./compose.airlock-mesh.yaml
-      service: golaberto-airlock-mesh
+      file: ./compose.database.yaml
+      service: golaberto-database
     profiles:
-    - airlock-mesh
+    - database
     scale: 1
-  check-renderer:
+  electric:
     extends:
-      file: ./compose.check-renderer.yaml
-      service: golaberto-check-renderer
+      file: ./compose.electric.yaml
+      service: golaberto-electric
     profiles:
-    - check-renderer
+    - electric
     scale: 1
-  ci-renderer:
+  generate:
     extends:
-      file: ./compose.ci-renderer.yaml
-      service: golaberto-ci-renderer
+      file: ./compose.generate.yaml
+      service: golaberto-generate
     profiles:
-    - ci-renderer
+    - generate
+  integrate:
+    extends:
+      file: ./compose.integrate.yaml
+      service: golaberto-integrate
+    profiles:
+    - integrate
     scale: 1
-  check-acceptance:
+  launch:
     extends:
-      file: ./compose.check-acceptance.yaml
-      service: golaberto-check-acceptance
+      file: ./compose.launch.yaml
+      service: golaberto-launch
     profiles:
-    - check-acceptance
+    - launch
     scale: 1
-  ci-acceptance:
+  lint:
     extends:
-      file: ./compose.ci-acceptance.yaml
-      service: golaberto-ci-acceptance
+      file: ./compose.lint.yaml
+      service: golaberto-lint
     profiles:
-    - ci-acceptance
+    - lint
+  mesh-events:
+    extends:
+      file: ./compose.mesh-events.yaml
+      service: golaberto-mesh-events
+    profiles:
+    - mesh-events
     scale: 1
-  check-constraints:
+  migrate:
     extends:
-      file: ./compose.check-constraints.yaml
-      service: golaberto-check-constraints
+      file: ./compose.migrate.yaml
+      service: golaberto-migrate
     profiles:
-    - check-constraints
+    - migrate
     scale: 1
-  ci-constraints:
+  rclone-s3:
     extends:
-      file: ./compose.ci-constraints.yaml
-      service: golaberto-ci-constraints
+      file: ./compose.rclone-s3.yaml
+      service: golaberto-rclone-s3
     profiles:
-    - ci-constraints
+    - rclone-s3
     scale: 1
-  check-statistics-live:
+  redis:
     extends:
-      file: ./compose.check-statistics-live.yaml
-      service: golaberto-check-statistics-live
+      file: ./compose.redis.yaml
+      service: golaberto-redis
     profiles:
-    - check-statistics-live
+    - redis
     scale: 1
-  ci-statistics-live:
+  release-docker:
     extends:
-      file: ./compose.ci-statistics-live.yaml
-      service: golaberto-ci-statistics-live
+      file: ./compose.release-docker.yaml
+      service: golaberto-release-docker
     profiles:
-    - ci-statistics-live
+    - release-docker
     scale: 1
-  caddy:
+  render:
     extends:
-      file: ./compose.caddy.yaml
-      service: golaberto-caddy
+      file: ./compose.render.yaml
+      service: golaberto-render
     profiles:
-    - caddy
+    - render
     scale: 1
-  sofascore:
+  risingwave:
     extends:
-      file: ./compose.sofascore.yaml
-      service: golaberto-sofascore
+      file: ./compose.risingwave.yaml
+      service: golaberto-risingwave
     profiles:
-    - sofascore
+    - risingwave
     scale: 1
-  sofascore-appliance:
+  served-release:
     extends:
-      file: ./compose.sofascore-appliance.yaml
-      service: golaberto-sofascore-appliance
+      file: ./compose.served-release.yaml
+      service: golaberto-served-release
     profiles:
-    - sofascore-appliance
+    - served-release
     scale: 1
   served-source:
     extends:
@@ -259,47 +260,46 @@ services:
     profiles:
     - served
     scale: 1
-  served-release:
+  setup:
     extends:
-      file: ./compose.served-release.yaml
-      service: golaberto-served-release
+      file: ./compose.setup.yaml
+      service: golaberto-setup
     profiles:
-    - served-release
+    - setup
     scale: 1
-  render:
+  sofascore-appliance:
     extends:
-      file: ./compose.render.yaml
-      service: golaberto-render
+      file: ./compose.sofascore-appliance.yaml
+      service: golaberto-sofascore-appliance
     profiles:
-    - render
+    - sofascore-appliance
     scale: 1
-  rclone-s3:
+  sofascore:
     extends:
-      file: ./compose.rclone-s3.yaml
-      service: golaberto-rclone-s3
+      file: ./compose.sofascore.yaml
+      service: golaberto-sofascore
     profiles:
-    - rclone-s3
+    - sofascore
     scale: 1
-  crud:
+  test:
     extends:
-      file: ./compose.crud.yaml
-      service: golaberto-crud
+      file: ./compose.test.yaml
+      service: golaberto-test
     profiles:
-    - crud
+    - test
+  ticker:
+    extends:
+      file: ./compose.ticker.yaml
+      service: golaberto-ticker
+    profiles:
+    - ticker
     scale: 1
-  electric:
+  timer-check:
     extends:
-      file: ./compose.electric.yaml
-      service: golaberto-electric
+      file: ./compose.timer-check.yaml
+      service: golaberto-timer-check
     profiles:
-    - electric
-    scale: 1
-  redis:
-    extends:
-      file: ./compose.redis.yaml
-      service: golaberto-redis
-    profiles:
-    - redis
+    - timer-check
     scale: 1
   transform:
     extends:
@@ -307,11 +307,4 @@ services:
       service: golaberto-transform
     profiles:
     - transform
-    scale: 1
-  risingwave:
-    extends:
-      file: ./compose.risingwave.yaml
-      service: golaberto-risingwave
-    profiles:
-    - risingwave
     scale: 1

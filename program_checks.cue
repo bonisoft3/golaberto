@@ -9,7 +9,7 @@ loop: surface: checks: "hosted-verification-dom": {
 }
 
 build: checks: "statistics-live": {
-	srcs: ["bayt.json", "shell/shell.json"]
+	srcs: [".pronto/bayt/**", ".pronto/shell/**"]
 	priority: 1
 	browser:  true
 	database: true
@@ -25,10 +25,10 @@ loop: surface: checks: "route-localization": {
 	note: "every site route has all six language addresses and preserves its record parameters"
 }
 
-loop: surface: checks: "engine-carry": {
+loop: surface: checks: "released-migrations": {
 	verb: "test"
-	cmds: ["\(pronto.#Platforms.rule); deno test \(pronto.#Platforms.flags) --unstable-raw-imports --allow-read tests/engine-carry.ts"]
-	note: "the actors step keeps its released bytes and the carry after it holds the engines the rules compile to"
+	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --unstable-raw-imports --allow-read --allow-env tests/released-migrations.ts"]
+	note: "the actors step and the engine migrations keep the bytes a live database ran"
 }
 
 loop: surface: checks: "archive-controls": {

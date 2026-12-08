@@ -1,0 +1,52 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/jogador/:slug/inscricoes/editar",
+  "paths": {
+    "pt-BR": "/jogador/:slug/inscricoes/editar",
+    "es-AR": "/jugador/:slug/inscripciones/editar",
+    "en-US": "/player/:slug/registrations/edit",
+    "it-IT": "/giocatore/:slug/iscrizioni/modifica",
+    "de-DE": "/spieler/:slug/registrierungen/bearbeiten",
+    "fr-FR": "/joueur/:slug/inscriptions/modifier"
+  },
+  "screen": "inscricoes-jogador",
+  "nav": {
+    "label": "inscricoes-jogador",
+    "strip": false
+  },
+  "files": {
+    "adapters": [
+      "shell/handlers/editing-uuid.js"
+    ],
+    "handlers": [
+      "shell/handlers/blank-null.js",
+      "shell/handlers/editing-choice-event.js",
+      "shell/handlers/page-value.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/media-image.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "html": "shell/screens/inscricoes-jogador.html",
+    "css": "shell/screens/inscricoes-jogador.css"
+  },
+  "slug": "route_player",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

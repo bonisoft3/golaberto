@@ -1,0 +1,57 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "group_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "compare_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "default": "points",
+      "defaulted": true,
+      "enum": [
+        "points"
+      ],
+      "name": "metric",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "{}",
+      "defaulted": true,
+      "name": "series_json",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "/jogo/",
+      "defaulted": true,
+      "name": "game_prefix",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "{}",
+      "defaulted": true,
+      "name": "context_json",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

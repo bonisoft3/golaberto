@@ -1,0 +1,131 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "game_id",
+      "ref": "game",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "enum": [
+        "home",
+        "away"
+      ],
+      "name": "side",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "opponent_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "opponent_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "championship_id",
+      "ref": "championship",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "championship_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "day",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "kickoff",
+      "type": "timestamp",
+      "required": false
+    },
+    {
+      "name": "played",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 99
+      },
+      "name": "goals_for",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 99
+      },
+      "name": "goals_against",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "w",
+        "d",
+        "l"
+      ],
+      "name": "result",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "day_display",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "kickoff_local",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "category_id",
+      "ref": "category",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "phase_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "category_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": true,
+      "defaulted": true,
+      "name": "fixture_available",
+      "type": "bool",
+      "required": true
+    }
+  ]
+}

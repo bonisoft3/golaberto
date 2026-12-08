@@ -1,0 +1,22 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 40
+      },
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "unique": true
+    }
+  ]
+}

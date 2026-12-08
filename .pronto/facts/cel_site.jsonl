@@ -1,0 +1,281 @@
+{"entity":"AppUser","col":"handle","cel":"this.size() > 0"}
+{"entity":"Category","col":"name","cel":"this.size() > 0 && this.size() <= 40"}
+{"entity":"Championship","col":"name","cel":"this.size() > 0 && this.size() <= 120"}
+{"entity":"Championship","col":"region","cel":"this in ['world', 'continental', 'national']"}
+{"entity":"Championship","col":"region_name","cel":"this.size() > 0 && this.size() <= 60"}
+{"entity":"Championship","col":"point_win","cel":"this >= 0 && this <= 9"}
+{"entity":"Championship","col":"point_draw","cel":"this >= 0 && this <= 9"}
+{"entity":"Championship","col":"point_loss","cel":"this >= 0 && this <= 9"}
+{"entity":"Championship","col":"slug","cel":"this.matches('^[a-z0-9]+(-[a-z0-9]+)*$')"}
+{"entity":"Championship","col":null,"cel":"this.ends >= this.begins"}
+{"entity":"Phase","col":"name","cel":"this.size() > 0 && this.size() <= 60"}
+{"entity":"Phase","col":"position","cel":"this >= 0"}
+{"entity":"Phase","col":"sort","cel":"this.matches('^(pt|w|gd|gf|name|g_average|gp|g_aet|head|g_away|bias)(,(pt|w|gd|gf|name|g_average|gp|g_aet|head|g_away|bias))*$')"}
+{"entity":"Phase","col":"bonus_points","cel":"this >= 0 && this <= 9"}
+{"entity":"Phase","col":"bonus_points_threshold","cel":"this >= 0 && this < 100"}
+{"entity":"Group","col":"name","cel":"this.size() > 0 && this.size() <= 40"}
+{"entity":"Group","col":"position","cel":"this >= 0"}
+{"entity":"Group","col":"slug","cel":"this.matches('^[a-z0-9]+(-[a-z0-9]+)*$')"}
+{"entity":"Zone","col":"name","cel":"this.size() > 0 && this.size() <= 120"}
+{"entity":"Zone","col":"color","cel":"this in ['champion', 'promotion', 'qualify', 'playoff', 'relegation'] || this.matches('^#[0-9a-fA-F]{6}$')"}
+{"entity":"Zone","col":"first","cel":"this >= 1"}
+{"entity":"Zone","col":"last","cel":"this >= 1"}
+{"entity":"Zone","col":"positions","cel":"this == '' || (this.size() <= 4999 && this.matches('^[1-9][0-9]{0,3}(,[1-9][0-9]{0,3})*$'))"}
+{"entity":"Zone","col":null,"cel":"this.last >= this.first"}
+{"entity":"Stadium","col":"name","cel":"this.size() > 0 && this.size() <= 80"}
+{"entity":"Stadium","col":"full_name","cel":"this.size() <= 160"}
+{"entity":"Stadium","col":"city","cel":"this.size() <= 80"}
+{"entity":"Stadium","col":"country","cel":"this.size() <= 60"}
+{"entity":"Stadium","col":"slug","cel":"this.matches('^[a-z0-9]+(-[a-z0-9]+)*$')"}
+{"entity":"Team","col":"name","cel":"this.size() > 0 && this.size() <= 60"}
+{"entity":"Team","col":"full_name","cel":"this.size() <= 160"}
+{"entity":"Team","col":"city","cel":"this.size() <= 80"}
+{"entity":"Team","col":"country","cel":"this.size() > 0 && this.size() <= 60"}
+{"entity":"Team","col":"team_type","cel":"this in ['club', 'national']"}
+{"entity":"Team","col":"latitude","cel":"this >= -90 && this <= 90"}
+{"entity":"Team","col":"longitude","cel":"this >= -180 && this <= 180"}
+{"entity":"Team","col":"slug","cel":"this.matches('^[a-z0-9]+(-[a-z0-9]+)*$')"}
+{"entity":"TeamChampionship","col":"status","cel":"this in ['current', 'upcoming', 'past']"}
+{"entity":"TeamGroup","col":"add_sub","cel":"this >= -99 && this <= 99"}
+{"entity":"TeamGroup","col":"bias","cel":"this >= -99 && this <= 99"}
+{"entity":"TeamGroup","col":"comment","cel":"this.size() <= 1000"}
+{"entity":"Referee","col":"name","cel":"this.size() > 0 && this.size() <= 80"}
+{"entity":"Referee","col":"location","cel":"this.size() <= 80"}
+{"entity":"Referee","col":"slug","cel":"this.matches('^[a-z0-9]+(-[a-z0-9]+)*$')"}
+{"entity":"TeamDirectory","col":"team_type","cel":"this in ['club', 'national']"}
+{"entity":"Player","col":"name","cel":"this.size() > 0 && this.size() <= 60"}
+{"entity":"Player","col":"full_name","cel":"this.size() <= 160"}
+{"entity":"Player","col":"country","cel":"this.size() <= 60"}
+{"entity":"Player","col":"height","cel":"this >= 100 && this <= 230"}
+{"entity":"Player","col":"position","cel":"this in ['g', 'dr', 'dc', 'dl', 'dm', 'cm', 'am', 'fw']"}
+{"entity":"Player","col":"slug","cel":"this.matches('^[a-z0-9]+(-[a-z0-9]+)*$')"}
+{"entity":"TeamRoster","col":"position","cel":"this in ['', 'g', 'dr', 'dc', 'dl', 'dm', 'cm', 'am', 'fw']"}
+{"entity":"TeamRoster","col":"played","cel":"this >= 0"}
+{"entity":"TeamRoster","col":"started","cel":"this >= 0"}
+{"entity":"TeamRoster","col":"came_on","cel":"this >= 0"}
+{"entity":"TeamRoster","col":"bench","cel":"this >= 0"}
+{"entity":"TeamRoster","col":"minutes","cel":"this >= 0"}
+{"entity":"TeamRoster","col":"goals","cel":"this >= 0"}
+{"entity":"TeamRoster","col":"penalties","cel":"this >= 0"}
+{"entity":"TeamRoster","col":"own_goals","cel":"this >= 0"}
+{"entity":"TeamRoster","col":"yellow","cel":"this >= 0"}
+{"entity":"TeamRoster","col":"red","cel":"this >= 0"}
+{"entity":"TeamPlayerHistory","col":"position","cel":"this in ['', 'g', 'dr', 'dc', 'dl', 'dm', 'cm', 'am', 'fw']"}
+{"entity":"Game","col":"round","cel":"this >= 1"}
+{"entity":"Game","col":"home_field","cel":"this in ['left', 'neutral', 'right']"}
+{"entity":"Game","col":"home_score","cel":"this >= 0 && this < 100"}
+{"entity":"Game","col":"away_score","cel":"this >= 0 && this < 100"}
+{"entity":"Game","col":"home_aet","cel":"this >= 0 && this < 100"}
+{"entity":"Game","col":"away_aet","cel":"this >= 0 && this < 100"}
+{"entity":"Game","col":"home_pen","cel":"this >= 0 && this < 100"}
+{"entity":"Game","col":"away_pen","cel":"this >= 0 && this < 100"}
+{"entity":"Game","col":"attendance","cel":"this >= 0 && this <= 250000"}
+{"entity":"Game","col":"slug","cel":"this.matches('^[a-z0-9]+(-[a-z0-9]+)*$')"}
+{"entity":"Game","col":"sync_status","cel":"this in ['scheduled', 'in_progress', 'finished', 'postponed', 'cancelled', 'abandoned', 'awarded', 'unknown']"}
+{"entity":"Game","col":null,"cel":"this.home_id != this.away_id && this.played == (has(this.home_score) && has(this.away_score)) && has(this.home_score) == has(this.away_score) && has(this.home_aet) == has(this.away_aet) && has(this.home_pen) == has(this.away_pen) && (has(this.home_aet) == false || this.played) && (has(this.home_pen) == false || this.played)"}
+{"entity":"Goal","col":"side","cel":"this in ['home', 'away']"}
+{"entity":"Goal","col":"minute","cel":"this >= 0 && this <= 130"}
+{"entity":"Goal","col":"added_time","cel":"this >= 0"}
+{"entity":"Goal","col":"source_order","cel":"this >= 0"}
+{"entity":"Goal","col":null,"cel":"this.penalty == false || this.own_goal == false"}
+{"entity":"PlayerGame","col":"side","cel":"this in ['home', 'away']"}
+{"entity":"PlayerGame","col":"on_minute","cel":"this >= 0 && this <= 130"}
+{"entity":"PlayerGame","col":"off_minute","cel":"this >= 0 && this <= 130"}
+{"entity":"PlayerGame","col":"additional_on","cel":"this >= 0 && this <= 130"}
+{"entity":"PlayerGame","col":"additional_off","cel":"this >= 0 && this <= 130"}
+{"entity":"PlayerGame","col":null,"cel":"(this.bench == false || (this.on_minute == 0 && has(this.off_minute) == false)) && has(this.additional_on) == has(this.additional_off) && (has(this.additional_on) == false || (this.bench == false && has(this.off_minute) && this.on_minute < this.off_minute && this.off_minute < this.additional_on && this.additional_on < this.additional_off))"}
+{"entity":"Standing","col":"position","cel":"this >= 1"}
+{"entity":"Standing","col":"played","cel":"this >= 0"}
+{"entity":"Standing","col":"wins","cel":"this >= 0"}
+{"entity":"Standing","col":"draws","cel":"this >= 0"}
+{"entity":"Standing","col":"losses","cel":"this >= 0"}
+{"entity":"Standing","col":"goals_for","cel":"this >= 0"}
+{"entity":"Standing","col":"goals_against","cel":"this >= 0"}
+{"entity":"Standing","col":"form1","cel":"this in ['', 'w', 'd', 'l']"}
+{"entity":"Standing","col":"form2","cel":"this in ['', 'w', 'd', 'l']"}
+{"entity":"Standing","col":"form3","cel":"this in ['', 'w', 'd', 'l']"}
+{"entity":"Standing","col":"form4","cel":"this in ['', 'w', 'd', 'l']"}
+{"entity":"Standing","col":"form5","cel":"this in ['', 'w', 'd', 'l']"}
+{"entity":"Standing","col":"zone","cel":"this in ['', 'champion', 'promotion', 'qualify', 'playoff', 'relegation'] || this.matches('^#[0-9a-fA-F]{6}$')"}
+{"entity":"TeamChance","col":"rank","cel":"this >= 1"}
+{"entity":"TeamChance","col":"played","cel":"this >= 0"}
+{"entity":"ZoneChance","col":"first","cel":"this >= 1"}
+{"entity":"ZoneChance","col":"percent","cel":"this >= 0 && this <= 100.5"}
+{"entity":"ZoneChance","col":"color","cel":"this in ['champion', 'promotion', 'qualify', 'playoff', 'relegation'] || this.matches('^#[0-9a-fA-F]{6}$')"}
+{"entity":"ZoneChance","col":"band","cel":"this >= 0 && this <= 4"}
+{"entity":"ZoneChance","col":"last","cel":"this >= 1"}
+{"entity":"ZoneChance","col":"reach","cel":"this in ['', 'impossible', 'reachable', 'undecided']"}
+{"entity":"ZoneChance","col":"outside_percent","cel":"this >= 0 && this <= 100"}
+{"entity":"PositionChance","col":"position","cel":"this >= 1"}
+{"entity":"PositionChance","col":"percent","cel":"this >= 0 && this <= 100.5"}
+{"entity":"PositionChance","col":"band","cel":"this >= 0 && this <= 4"}
+{"entity":"PositionChance","col":"reach","cel":"this in ['', 'impossible', 'reachable', 'undecided']"}
+{"entity":"GameImportance","col":"home","cel":"this >= 0"}
+{"entity":"GameImportance","col":"away","cel":"this >= 0"}
+{"entity":"TeamRating","col":"rating","cel":"this >= 0 && this <= 100"}
+{"entity":"GameCard","col":"round","cel":"this >= 1"}
+{"entity":"GameCard","col":"home_score","cel":"this >= 0 && this < 100"}
+{"entity":"GameCard","col":"away_score","cel":"this >= 0 && this < 100"}
+{"entity":"GameCard","col":"home_aet","cel":"this >= 0 && this < 100"}
+{"entity":"GameCard","col":"away_aet","cel":"this >= 0 && this < 100"}
+{"entity":"GameCard","col":"home_pen","cel":"this >= 0 && this < 100"}
+{"entity":"GameCard","col":"away_pen","cel":"this >= 0 && this < 100"}
+{"entity":"GameCard","col":"attendance","cel":"this >= 0 && this <= 250000"}
+{"entity":"HomeGameCard","col":"round","cel":"this >= 1"}
+{"entity":"HomeGameCard","col":"home_score","cel":"this >= 0 && this < 100"}
+{"entity":"HomeGameCard","col":"away_score","cel":"this >= 0 && this < 100"}
+{"entity":"HomeGameCard","col":"home_aet","cel":"this >= 0 && this < 100"}
+{"entity":"HomeGameCard","col":"away_aet","cel":"this >= 0 && this < 100"}
+{"entity":"HomeGameCard","col":"home_pen","cel":"this >= 0 && this < 100"}
+{"entity":"HomeGameCard","col":"away_pen","cel":"this >= 0 && this < 100"}
+{"entity":"HomeGameCard","col":"attendance","cel":"this >= 0 && this <= 250000"}
+{"entity":"HomeGameCard","col":"home_upcoming_rank","cel":"this >= 0 && this <= 20"}
+{"entity":"HomeGameCard","col":"home_recent_rank","cel":"this >= 0 && this <= 20"}
+{"entity":"MatchesGameCard","col":"round","cel":"this >= 1"}
+{"entity":"MatchesGameCard","col":"home_score","cel":"this >= 0 && this < 100"}
+{"entity":"MatchesGameCard","col":"away_score","cel":"this >= 0 && this < 100"}
+{"entity":"MatchesGameCard","col":"home_aet","cel":"this >= 0 && this < 100"}
+{"entity":"MatchesGameCard","col":"away_aet","cel":"this >= 0 && this < 100"}
+{"entity":"MatchesGameCard","col":"home_pen","cel":"this >= 0 && this < 100"}
+{"entity":"MatchesGameCard","col":"away_pen","cel":"this >= 0 && this < 100"}
+{"entity":"MatchesGameCard","col":"attendance","cel":"this >= 0 && this <= 250000"}
+{"entity":"TeamGame","col":"side","cel":"this in ['home', 'away']"}
+{"entity":"TeamGame","col":"goals_for","cel":"this >= 0 && this < 100"}
+{"entity":"TeamGame","col":"goals_against","cel":"this >= 0 && this < 100"}
+{"entity":"TeamGame","col":"result","cel":"this in ['', 'w', 'd', 'l']"}
+{"entity":"Comment","col":"body","cel":"this.trim().size() > 0 && this.size() <= 1000"}
+{"entity":"CommentDraft","col":"body","cel":"this.size() <= 1000"}
+{"entity":"CommentDraft","col":"state","cel":"this in ['writing', 'sending', 'refused']"}
+{"entity":"GameEdit","col":"state","cel":"this in ['editing', 'saving', 'refused']"}
+{"entity":"GameEdit","col":"stadium_q","cel":"this.size() <= 80"}
+{"entity":"GameEdit","col":"referee_q","cel":"this.size() <= 80"}
+{"entity":"GameEdit","col":"stadium_q_key","cel":"this.size() <= 160"}
+{"entity":"GameEdit","col":"referee_q_key","cel":"this.size() <= 160"}
+{"entity":"PlayerStat","col":"position","cel":"this in ['', 'g', 'dr', 'dc', 'dl', 'dm', 'cm', 'am', 'fw']"}
+{"entity":"PlayerStat","col":"played","cel":"this >= 0"}
+{"entity":"PlayerStat","col":"started","cel":"this >= 0"}
+{"entity":"PlayerStat","col":"came_on","cel":"this >= 0"}
+{"entity":"PlayerStat","col":"bench","cel":"this >= 0"}
+{"entity":"PlayerStat","col":"minutes","cel":"this >= 0"}
+{"entity":"PlayerStat","col":"goals","cel":"this >= 0"}
+{"entity":"PlayerStat","col":"penalties","cel":"this >= 0"}
+{"entity":"PlayerStat","col":"own_goals","cel":"this >= 0"}
+{"entity":"PlayerStat","col":"yellow","cel":"this >= 0"}
+{"entity":"PlayerStat","col":"red","cel":"this >= 0"}
+{"entity":"PhaseRound","col":"current","cel":"this >= 1"}
+{"entity":"PhaseRound","col":"next","cel":"this >= 1"}
+{"entity":"GamesView","col":"id","cel":"this.size() > 0 && this.size() <= 16"}
+{"entity":"GamesView","col":"state","cel":"this in ['upcoming', 'results']"}
+{"entity":"DirectoryFilter","col":"id","cel":"this.size() > 0 && this.size() <= 16"}
+{"entity":"DirectoryFilter","col":"q","cel":"this.size() <= 80"}
+{"entity":"DirectoryFilter","col":"state","cel":"this in ['browsing']"}
+{"entity":"DirectoryFilter","col":"offset","cel":"this >= 0"}
+{"entity":"DirectoryFilter","col":"next_offset","cel":"this >= 1"}
+{"entity":"DirectoryFilter","col":"page","cel":"this >= 1"}
+{"entity":"DirectoryFilter","col":"country","cel":"this.size() <= 60"}
+{"entity":"DirectoryFilter","col":"q_key","cel":"this.size() <= 160"}
+{"entity":"DirectoryFilter","col":"country_key","cel":"this.size() <= 120"}
+{"entity":"DirectoryFilter","col":"region_q","cel":"this.size() <= 80"}
+{"entity":"DirectoryFilter","col":"region_key","cel":"this.size() <= 160"}
+{"entity":"DirectoryFilter","col":"region_selection","cel":"this.size() <= 60"}
+{"entity":"DirectoryFilter","col":"country_selection","cel":"this.size() <= 60"}
+{"entity":"DirectoryFilter","col":"team_type","cel":"this in ['club', 'national']"}
+{"entity":"CatalogFilter","col":"id","cel":"this.size() > 0 && this.size() <= 16"}
+{"entity":"CatalogFilter","col":"q","cel":"this.size() <= 80"}
+{"entity":"CatalogFilter","col":"region","cel":"this in ['', 'world', 'continental', 'national']"}
+{"entity":"CatalogFilter","col":"state","cel":"this in ['browsing']"}
+{"entity":"CatalogFilter","col":"offset","cel":"this >= 0"}
+{"entity":"CatalogFilter","col":"next_offset","cel":"this >= 1"}
+{"entity":"CatalogFilter","col":"page","cel":"this >= 1"}
+{"entity":"CatalogFilter","col":"q_key","cel":"this.size() <= 160"}
+{"entity":"TeamComment","col":"body","cel":"this.trim().size() > 0 && this.size() <= 1000"}
+{"entity":"TeamCommentDraft","col":"body","cel":"this.size() <= 1000"}
+{"entity":"TeamCommentDraft","col":"state","cel":"this in ['writing', 'sending', 'refused']"}
+{"entity":"TeamCampaignPoint","col":"sequence","cel":"this >= 1"}
+{"entity":"TeamCampaignPoint","col":"position","cel":"this >= 1"}
+{"entity":"TeamCampaignPoint","col":"result","cel":"this in ['w', 'd', 'l']"}
+{"entity":"TeamOddsHistory","col":"position","cel":"this >= 1"}
+{"entity":"TeamOddsHistory","col":"percent","cel":"this >= 0 && this <= 100"}
+{"entity":"TeamOddsHistory","col":"source","cel":"this in ['imported', 'computed']"}
+{"entity":"TeamRatingChart","col":"period","cel":"this in ['1m', '3m', '6m', '1y', '5y', 'all']"}
+{"entity":"TeamRosterTotal","col":"played","cel":"this >= 0"}
+{"entity":"TeamRosterTotal","col":"started","cel":"this >= 0"}
+{"entity":"TeamRosterTotal","col":"came_on","cel":"this >= 0"}
+{"entity":"TeamRosterTotal","col":"bench","cel":"this >= 0"}
+{"entity":"TeamRosterTotal","col":"minutes","cel":"this >= 0"}
+{"entity":"TeamRosterTotal","col":"goals","cel":"this >= 0"}
+{"entity":"TeamRosterTotal","col":"penalties","cel":"this >= 0"}
+{"entity":"TeamRosterTotal","col":"own_goals","cel":"this >= 0"}
+{"entity":"TeamRosterTotal","col":"yellow","cel":"this >= 0"}
+{"entity":"TeamRosterTotal","col":"red","cel":"this >= 0"}
+{"entity":"TeamChartState","col":"metric","cel":"this in ['points']"}
+{"entity":"ArchivePage","col":"offset","cel":"this >= 0"}
+{"entity":"ArchivePage","col":"next_offset","cel":"this >= 0"}
+{"entity":"ArchivePage","col":"page","cel":"this >= 1"}
+{"entity":"ArchivePage","col":"state","cel":"this in ['browsing']"}
+{"entity":"ArchivePage","col":"q","cel":"this.size() <= 80"}
+{"entity":"ArchivePage","col":"q_key","cel":"this.size() <= 160"}
+{"entity":"ArchivePage","col":"sort","cel":"this in ['name', 'played', 'minutes', 'goals', 'goals_per90', 'contribution', 'contribution_per90', 'rating']"}
+{"entity":"ArchivePage","col":"period","cel":"this in ['1m', '3m', '6m', '1y', '5y', 'all']"}
+{"entity":"ArchivePage","col":"side","cel":"this in ['*', 'home', 'away']"}
+{"entity":"ArchivePage","col":"minimum_minutes","cel":"this >= 0 && this <= 1000000"}
+{"entity":"ArchivePage","col":"played","cel":"this in ['*', 'true', 'false']"}
+{"entity":"ArchivePage","col":"date_from","cel":"this.size() <= 10"}
+{"entity":"ArchivePage","col":"date_to","cel":"this.size() <= 10"}
+{"entity":"ArchivePage","col":"page_origin","cel":"this >= 0"}
+{"entity":"ArchivePage","col":"page_size","cel":"this >= 1 && this <= 40"}
+{"entity":"ArchivePage","col":"since","cel":"this.size() <= 10"}
+{"entity":"UserBiography","col":"display_name","cel":"this.size() <= 100"}
+{"entity":"UserBiography","col":"location","cel":"this.size() <= 100"}
+{"entity":"UserBiography","col":"about_me","cel":"this.size() <= 2000"}
+{"entity":"GameChange","col":"version","cel":"this > 0"}
+{"entity":"CommunityAccess","col":"kind","cel":"this in ['profile','comment','team_comment']"}
+{"entity":"PhaseClone","col":"name","cel":"this.size() > 0 && this.size() <= 120"}
+{"entity":"PhaseClone","col":null,"cel":"this.ends >= this.begins"}
+{"entity":"PlayerMerge","col":null,"cel":"this.target_player_id != this.source_player_id"}
+{"entity":"EditingChoice","col":"state","cel":"this == 'choosing'"}
+{"entity":"EditingChoice","col":"q","cel":"this.size() <= 80"}
+{"entity":"EditingChoice","col":"q_key","cel":"this.size() <= 160"}
+{"entity":"EditingChoice","col":"home_score","cel":"this >= 0 && this < 100"}
+{"entity":"EditingChoice","col":"away_score","cel":"this >= 0 && this < 100"}
+{"entity":"MatchRecentResult","col":"result","cel":"this in ['w', 'd', 'l']"}
+{"entity":"MatchProbability","col":"rating_status","cel":"this in ['available', 'missing-rating', 'ambiguous-rating']"}
+{"entity":"MatchProbability","col":"timeline_status","cel":"this in ['available', 'missing-rating', 'ambiguous-rating', 'unknown-event-minute', 'event-limit']"}
+{"entity":"MatchProbabilityScenario","col":"state","cel":"this == 'ready'"}
+{"entity":"MatchProbabilityScenario","col":"minute","cel":"this == '' || this.matches('^(0|[1-9]|[1-9][0-9]|1[0-2][0-9]|130)$')"}
+{"entity":"MatchProbabilityScenario","col":"added_time","cel":"this == '' || this.matches('^(0|[1-9]|[1-3][0-9]|40)$')"}
+{"entity":"MatchProbabilityScenario","col":"event_sequence","cel":"this >= 0 && this < 2147483647"}
+{"entity":"MatchProbabilityScenario","col":"next_event_id","cel":"this.size() <= 80"}
+{"entity":"MatchProbabilityScenario","col":"event_count","cel":"this >= 0 && this <= 20"}
+{"entity":"MatchProbabilityScenario","col":"events_json","cel":"this.size() <= 4000"}
+{"entity":"MatchProbabilityScenarioEvent","col":"id","cel":"this.size() > 0 && this.size() <= 80"}
+{"entity":"MatchProbabilityScenarioEvent","col":"state","cel":"this == 'ready'"}
+{"entity":"MatchProbabilityScenarioEvent","col":"sequence","cel":"this >= 1"}
+{"entity":"MatchProbabilityScenarioEvent","col":"kind","cel":"this in ['goal', 'red_card']"}
+{"entity":"MatchProbabilityScenarioEvent","col":"side","cel":"this in ['home', 'away']"}
+{"entity":"MatchProbabilityScenarioEvent","col":"minute","cel":"this >= 0 && this <= 130"}
+{"entity":"OddsHistoryResult","col":"position","cel":"this >= 1"}
+{"entity":"OddsHistoryResult","col":"percent","cel":"this >= 0 && this <= 100"}
+{"entity":"TeamOddsProgressState","col":"state","cel":"this in ['viewing']"}
+{"entity":"TeamOddsProgressState","col":"snapshot_index","cel":"this >= -1 && this <= 359"}
+{"entity":"TeamOddsProgressState","col":"snapshot_last","cel":"this >= 0 && this <= 359"}
+{"entity":"TeamOddsProgressState","col":"pointer_x","cel":"this >= 0 && this <= 1000"}
+{"entity":"TeamOddsProgressState","col":"position_number","cel":"this >= -1 && this <= 10000"}
+{"entity":"TeamOddsProgressState","col":"position_last","cel":"this >= 0 && this <= 10000"}
+{"entity":"TeamOddsProgressState","col":"table_mode","cel":"this in ['current', 'history']"}
+{"entity":"TeamOddsProgressState","col":"range_from","cel":"this.size() <= 12"}
+{"entity":"TeamOddsProgressState","col":"range_to","cel":"this.size() <= 12"}
+{"entity":"Substitution","col":"side","cel":"this in ['home', 'away']"}
+{"entity":"Substitution","col":"minute","cel":"this >= 0 && this <= 130"}
+{"entity":"Substitution","col":"added_time","cel":"this >= 0"}
+{"entity":"Substitution","col":"source_order","cel":"this >= 0"}
+{"entity":"Substitution","col":null,"cel":"this.player_off_id != this.player_on_id"}
+{"entity":"SofaRequest","col":"seq","cel":"this > 0"}
+{"entity":"SofaResourceSeat","col":"id","cel":"this.size() <= 64"}
+{"entity":"SofaResourceSeat","col":"seat","cel":"this.size() <= 16"}
+{"entity":"SofaResourceSeat","col":"phase","cel":"this.size() <= 16"}
+{"entity":"SofaResourceSeat","col":"view","cel":"type(this) == map && size(this) == 9 && has(this.checks) && this.checks == int(this.checks) && this.checks >= 0 && this.checks <= 1000000 && has(this.complete) && type(this.complete) == bool && has(this.complete_checks) && this.complete_checks == int(this.complete_checks) && this.complete_checks >= 0 && this.complete_checks <= 1000000 && has(this.due) && this.due == int(this.due) && this.due >= 0 && this.due <= 9007199254740991 && has(this.failures) && this.failures == int(this.failures) && this.failures >= 0 && this.failures <= 1000000 && has(this.family) && type(this.family) == string && this.family in [\"rounds\", \"round\", \"event\", \"lineups\", \"incidents\"] && has(this.phase) && type(this.phase) == string && this.phase in [\"due\", \"acquiring\", \"idle\", \"backoff\", \"review\", \"done\", \"answered\", \"refused\"] && has(this.settled) && type(this.settled) == bool && has(this.status) && this.status == int(this.status) && this.status >= 0 && this.status <= 999"}
+{"entity":"SofaProviderSeat","col":"id","cel":"this.size() <= 64"}
+{"entity":"SofaProviderSeat","col":"seat","cel":"this.size() <= 16"}
+{"entity":"SofaProviderSeat","col":"phase","cel":"this.size() <= 16"}
+{"entity":"SofaProviderSeat","col":"view","cel":"type(this) == map && size(this) == 3 && has(this.phase) && type(this.phase) == string && this.phase in [\"open\", \"paused\", \"blocked\", \"judged\"] && has(this.reason) && type(this.reason) == string && this.reason.size() <= 32 && has(this.until) && this.until == int(this.until) && this.until >= 0 && this.until <= 9007199254740991"}

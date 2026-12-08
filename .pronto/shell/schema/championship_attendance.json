@@ -1,0 +1,66 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "championship_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "team_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "team_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "team_slug",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "games",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "attendance_count",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "total",
+      "type": "int64",
+      "required": false
+    },
+    {
+      "name": "average",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "minimum",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "maximum",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "team_logo_key",
+      "type": "string",
+      "required": false
+    }
+  ]
+}

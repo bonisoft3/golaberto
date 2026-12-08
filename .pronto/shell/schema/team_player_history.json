@@ -1,0 +1,59 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "player_id",
+      "ref": "player",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "player_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "g",
+        "dr",
+        "dc",
+        "dl",
+        "dm",
+        "cm",
+        "am",
+        "fw"
+      ],
+      "name": "position",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "country",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "is_current",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "search_key",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

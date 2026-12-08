@@ -1,0 +1,173 @@
+{
+  "name": "rclone-s3",
+  "project": "golaberto",
+  "dir": ".",
+  "srcs": {
+    "globs": [
+      "services/media/*.ts",
+      "services/media/deno.json",
+      "services/media/deno.lock"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "public",
+  "activate": "",
+  "cmd": {
+    "builtin": null
+  },
+  "env": {},
+  "deps": [
+    ":database:outs",
+    ":migrate:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "name": "denoland/deno:debian-2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432"
+    },
+    "workdir": "/app",
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "copy": [
+      {
+        "from": null,
+        "srcs": [
+          "services/media/*.ts",
+          "services/media/deno.json",
+          "services/media/deno.lock"
+        ],
+        "dst": "/app/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "epilogue": [
+      "RUN deno cache --frozen main.ts"
+    ],
+    "defaultCopy": null,
+    "healthcheck": null,
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": [
+      "run",
+      "--frozen",
+      "--cached-only",
+      "--allow-env",
+      "--allow-read",
+      "--allow-ffi",
+      "--allow-net=database:5432,0.0.0.0:3900",
+      "main.ts"
+    ]
+  },
+  "compose": {
+    "up": false,
+    "manual": false,
+    "environment": {
+      "DATABASE_URL": "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-golaberto}",
+      "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}"
+    },
+    "ports": [],
+    "volumes": [],
+    "depends_on": {
+      "golaberto-database": {
+        "condition": "service_healthy"
+      },
+      "golaberto-migrate": {
+        "condition": "service_completed_successfully"
+      }
+    },
+    "networks": {
+      "default": {
+        "aliases": [
+          "rclone-s3"
+        ]
+      }
+    },
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "deno",
+        "eval",
+        "const r=await fetch('http://127.0.0.1:3900/health'); if(!r.ok) Deno.exit(1)"
+      ],
+      "interval": "5s",
+      "timeout": "3s",
+      "retries": 5
+    }
+  },
+  "process-compose": {
+    "activate": "mise x --"
+  },
+  "healthcheck": {
+    "template": "http",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 3900,
+    "path": "/health",
+    "url": "http://127.0.0.1:3900/health",
+    "authorization": null,
+    "headers": [],
+    "start_interval": "200ms",
+    "interval": "1s",
+    "timeout": "5s",
+    "retries": 30,
+    "start_period": "30s"
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "^deno run --frozen --allow-env --allow-read --allow-write --allow-ffi --allow-net --config services/media/deno.json services/media/main.ts",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {
+      "DATABASE_URL": [
+        "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@",
+        {
+          "peer": "database",
+          "port": "pg",
+          "part": "addr",
+          "prefix": "",
+          "suffix": ""
+        },
+        "/${POSTGRES_DB:-golaberto}"
+      ],
+      "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}"
+    },
+    "after": {
+      "database": "healthy",
+      "migrate": "completed"
+    },
+    "host": true
+  },
+  "expose": {
+    "http": {
+      "port": 3900,
+      "env": "PORT"
+    }
+  },
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

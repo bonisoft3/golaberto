@@ -12,6 +12,7 @@ import { query } from "./db.ts";
 import { address, fixturePath } from "./addresses.ts";
 import { crudReads } from "./reads.ts";
 import { localhostDoor } from "@bonisoft3/omnishell/test/localhost-door.ts";
+import { loadShell } from "@bonisoft3/omnishell/load-shell.ts";
 
 const { chromium } = await import("npm:playwright@1.65.1");
 const { SignJWT } = await import("jose");
@@ -2192,7 +2193,7 @@ test("test-screen-range: no page scrolls sideways", async () => {
 // What the door answers before any script runs: a document for every public
 // route, rendered on request with its rows, so a reader who has not booted the
 // app yet, and a crawler that never will, is answered with the page.
-const renderedSchema = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url))).schema;
+const renderedSchema = (await loadShell(new URL("../", import.meta.url), { inlineSeed: false }) as { schema: Record<string, { durability?: string }> }).schema;
 const served = async (path: string, language = "pt-BR", buffered = false) => {
   const res = await fetch(`${internalBase}${await fixturePath(path)}`, { headers: { "Accept-Language": language, ...(buffered ? { "Pronto-Render": "buffered" } : {}) }, redirect: "manual" });
   const html = await res.text();

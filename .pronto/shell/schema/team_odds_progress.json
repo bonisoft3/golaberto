@@ -1,0 +1,37 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "group_id",
+      "ref": "stage_group",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "series_json",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "uniques": [
+    {
+      "name": "uq_team_odds_progress_group_team",
+      "cols": [
+        "group_id",
+        "team_id"
+      ]
+    }
+  ]
+}

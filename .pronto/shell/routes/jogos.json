@@ -1,0 +1,44 @@
+{
+  "path": "/jogos",
+  "paths": {
+    "pt-BR": "/jogos",
+    "es-AR": "/partidos",
+    "en-US": "/matches",
+    "it-IT": "/partite",
+    "de-DE": "/spiele",
+    "fr-FR": "/matchs"
+  },
+  "screen": "jogos",
+  "nav": {
+    "key": "nav_games",
+    "label": "Jogos"
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/weekday.js",
+      "shell/renderers/geography-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css"
+    ],
+    "html": "shell/screens/jogos.html",
+    "css": "shell/screens/jogos.css"
+  },
+  "slug": "route_games",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "results",
+    "populated-dark"
+  ]
+}

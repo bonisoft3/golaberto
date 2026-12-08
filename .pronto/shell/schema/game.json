@@ -1,0 +1,190 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "phase_id",
+      "ref": "phase",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "round",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "day",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "kickoff",
+      "type": "timestamp",
+      "required": false
+    },
+    {
+      "name": "home_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "away_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "default": "left",
+      "defaulted": true,
+      "enum": [
+        "left",
+        "neutral",
+        "right"
+      ],
+      "name": "home_field",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": false,
+      "defaulted": true,
+      "name": "played",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 99
+      },
+      "name": "home_score",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 99
+      },
+      "name": "away_score",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 99
+      },
+      "name": "home_aet",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 99
+      },
+      "name": "away_aet",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 99
+      },
+      "name": "home_pen",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 99
+      },
+      "name": "away_pen",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "stadium_id",
+      "ref": "stadium",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "referee_id",
+      "ref": "referee",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 250000
+      },
+      "name": "attendance",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "day_display",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "kickoff_local",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "regex": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "slug",
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "enum": [
+        "scheduled",
+        "in_progress",
+        "finished",
+        "postponed",
+        "cancelled",
+        "abandoned",
+        "awarded",
+        "unknown"
+      ],
+      "name": "sync_status",
+      "type": "string",
+      "required": false
+    }
+  ]
+}

@@ -2,12 +2,17 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { ensureSes, createStore, interpretScreen } from "./platform.ts";
+import { loadShell } from "@bonisoft3/omnishell/load-shell.ts";
 
 await ensureSes();
 
 Deno.test("odds inspection stays local while source changes still refresh the chart", async () => {
   const app = new URL("../", import.meta.url);
-  const config = JSON.parse(await Deno.readTextFile(new URL("shell/shell.json", app)));
+  const config = await loadShell(app, { inlineSeed: false }) as {
+    carriers: unknown;
+    schema: Record<string, unknown>;
+    routes: Array<{ screen: string; files: Record<string, unknown> }>;
+  };
   const markup = await Deno.readTextFile(new URL("shell/screens/equipe-campeonato.html", app));
   const source = parseHTML(markup.slice(markup.indexOf('<div class="team-odds-source"'))).document;
   const chart = source.querySelector(".team-odds-source")!;
@@ -49,7 +54,8 @@ Deno.test("odds inspection stays local while source changes still refresh the ch
       { id: "10000000-0000-4000-8000-000000000004", group_id: group, team_id: team, position: 1, percent: 75, current: true, reach: "" },
       { id: "10000000-0000-4000-8000-000000000005", group_id: group, team_id: team, position: 2, percent: 25, current: false, reach: "" },
     ];
-    const route = config.routes.find((r: any) => r.screen === "equipe-campeonato");
+    const route = config.routes.find((r) => r.screen === "equipe-campeonato");
+    if (!route) throw new Error("missing equipe-campeonato route");
     handle = await interpretScreen(document.getElementById("app"), "http://odds.test/", {
       screen: "odds", files: { ...route.files, html: "chart.html", css: "chart.css", shared: [] },
     }, store, {}, {

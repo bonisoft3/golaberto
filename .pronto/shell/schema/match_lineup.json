@@ -1,0 +1,91 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "game_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "player_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "side",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "on_minute",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "off_minute",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "yellow",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "red",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "bench",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "player_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "position",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "player_slug",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "off_rating",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "def_rating",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "contribution",
+      "type": "double",
+      "required": true
+    },
+    {
+      "name": "additional_on",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "additional_off",
+      "type": "int32",
+      "required": false
+    }
+  ]
+}

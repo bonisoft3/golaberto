@@ -1,0 +1,221 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "phase_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "round",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "day",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "kickoff",
+      "type": "timestamp",
+      "required": false
+    },
+    {
+      "name": "home_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "away_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "home_field",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "played",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "home_score",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "away_score",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "home_aet",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "away_aet",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "home_pen",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "away_pen",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "stadium_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "referee_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "attendance",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "day_display",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "kickoff_local",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "slug",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "championship_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "championship_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "championship_slug",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "phase_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "category_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "category_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "phase_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "round_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "week",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "week_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "show_country",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "home_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "away_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "home_country",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "away_country",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "home_slug",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "away_slug",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "stadium_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "referee_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "home_logo_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "away_logo_key",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "fixture_available",
+      "type": "bool",
+      "required": true
+    }
+  ]
+}

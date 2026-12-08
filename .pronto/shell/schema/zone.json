@@ -1,0 +1,67 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "group_id",
+      "ref": "stage_group",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 120
+      },
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "first",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "last",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "positions",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    }
+  ]
+}

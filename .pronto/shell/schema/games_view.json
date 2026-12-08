@@ -1,0 +1,26 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 16
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "upcoming",
+      "defaulted": true,
+      "enum": [
+        "upcoming",
+        "results"
+      ],
+      "name": "state",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

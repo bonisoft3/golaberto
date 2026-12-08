@@ -1,0 +1,48 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/gerenciar",
+  "paths": {
+    "pt-BR": "/gerenciar",
+    "es-AR": "/administrar",
+    "en-US": "/manage",
+    "it-IT": "/gestisci",
+    "de-DE": "/verwalten",
+    "fr-FR": "/gerer"
+  },
+  "screen": "gerenciar",
+  "nav": {
+    "label": "gerenciar",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/media-image.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "html": "shell/screens/gerenciar.html",
+    "css": "shell/screens/gerenciar.css"
+  },
+  "slug": "route_manage",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

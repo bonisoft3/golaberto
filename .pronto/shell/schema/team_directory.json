@@ -1,0 +1,101 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "city",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "country",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "rating",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "measure_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "search_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "search_country",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "rating_display",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "search_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "country_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "country_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "region_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "country_search_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "region_search_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "club",
+      "defaulted": true,
+      "enum": [
+        "club",
+        "national"
+      ],
+      "name": "team_type",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

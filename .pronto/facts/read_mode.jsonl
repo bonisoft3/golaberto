@@ -1,0 +1,75 @@
+{"entity":"DayTick","table":"day_tick","mode":"eager","reason":"no screen reads it"}
+{"entity":"AppUser","table":"app_user","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Category","table":"category","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Championship","table":"championship","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"HomeChampionship","table":"home_championship","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Phase","table":"phase","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Group","table":"stage_group","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Zone","table":"zone","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Stadium","table":"stadium","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Team","table":"team","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamChampionship","table":"team_championship","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamGroup","table":"team_group","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Referee","table":"referee","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"GeographyRegion","table":"geography_region","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"GeographyCountry","table":"geography_country","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamDirectory","table":"team_directory","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Player","table":"player","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamPlayer","table":"team_player","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamRoster","table":"team_roster","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamPlayerHistory","table":"team_player_history","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Game","table":"game","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Goal","table":"goal","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"PlayerGame","table":"player_game","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Standing","table":"standing","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamChance","table":"team_chance","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"ZoneChance","table":"zone_chance","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"PositionChance","table":"position_chance","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"GameImportance","table":"game_importance","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamRating","table":"team_rating","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"PlayerRating","table":"player_rating","mode":"eager","reason":"no screen reads it"}
+{"entity":"RatingEval","table":"rating_eval","mode":"eager","reason":"no screen reads it"}
+{"entity":"GameCard","table":"game_card","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"HomeGameCard","table":"home_feed","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"MatchesGameCard","table":"matches_game_card","mode":"eager","reason":"no screen reads it"}
+{"entity":"TeamGame","table":"team_game","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Comment","table":"comment","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Editor","table":"editor","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"PlayerStat","table":"player_stat","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"PhaseRound","table":"phase_round","mode":"eager","reason":"no screen reads it"}
+{"entity":"TeamComment","table":"team_comment","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamCampaignPoint","table":"team_campaign_point","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamOddsHistory","table":"team_odds_history","mode":"eager","reason":"no screen reads it"}
+{"entity":"TeamRatingChart","table":"team_rating_chart","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TeamOddsChart","table":"team_odds_chart","mode":"eager","reason":"no screen reads it"}
+{"entity":"TeamRosterTotal","table":"team_roster_total","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"UserBiography","table":"user_biography","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"UserDirectory","table":"user_directory","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"GameChange","table":"game_change","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"CommunityAccess","table":"community_access","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"PhaseClone","table":"phase_clone","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"PlayerMerge","table":"player_merge","mode":"eager","reason":"no screen reads it"}
+{"entity":"MatchRecentResult","table":"match_recent_result","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"MatchHeadToHead","table":"match_head_to_head","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"MatchLineup","table":"match_lineup","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"MatchLocation","table":"match_location","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"MatchProbability","table":"match_probability","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"UserAvatar","table":"user_avatar","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"UserPendingUpload","table":"user_pending_upload","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"OddsHistoryInput","table":"odds_history_input","mode":"eager","reason":"no screen reads it"}
+{"entity":"RatingRequest","table":"rating_request","mode":"eager","reason":"no screen reads it"}
+{"entity":"RatingPublication","table":"rating_publication","mode":"eager","reason":"no screen reads it"}
+{"entity":"OddsHistoryResult","table":"odds_history_result","mode":"eager","reason":"no screen reads it"}
+{"entity":"TeamOddsProgress","table":"team_odds_progress","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"PhaseDirectory","table":"phase_directory","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"PlayerDirectory","table":"player_directory","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"MatchesStart","table":"matches_start","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"GameArchive","table":"game_archive","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"PlayerAppearance","table":"player_appearance","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"ChampionshipAttendance","table":"championship_attendance","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Substitution","table":"substitution","mode":"eager","reason":"no screen reads it"}
+{"entity":"SofaTick","table":"sofa_tick","mode":"eager","reason":"no screen reads it"}
+{"entity":"SofaRequest","table":"sofa_request","mode":"eager","reason":"no screen reads it"}
+{"entity":"SofaResourceSeat","table":"sofa_resource_seat","mode":"eager","reason":"no screen reads it"}
+{"entity":"SofaProviderSeat","table":"sofa_provider_seat","mode":"eager","reason":"no screen reads it"}
+{"entity":"TeamFixtureDay","table":"team_fixture_day","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}

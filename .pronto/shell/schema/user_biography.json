@@ -1,0 +1,51 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "app_user_id",
+      "ref": "app_user",
+      "subject": true,
+      "type": "uuid",
+      "required": true,
+      "unique": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 100
+      },
+      "name": "display_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 100
+      },
+      "name": "location",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 2000
+      },
+      "name": "about_me",
+      "type": "string",
+      "required": false
+    },
+    {
+      "defaulted": true,
+      "name": "updated_at",
+      "type": "timestamp",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "ref": "game",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "game_id",
+      "ref": "game",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "home_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "away_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "available",
+        "missing-rating",
+        "ambiguous-rating"
+      ],
+      "name": "rating_status",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "available",
+        "missing-rating",
+        "ambiguous-rating",
+        "unknown-event-minute",
+        "event-limit"
+      ],
+      "name": "timeline_status",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "payload_json",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

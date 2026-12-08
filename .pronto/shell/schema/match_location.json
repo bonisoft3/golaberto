@@ -1,0 +1,61 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "home_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "home_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "home_latitude",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "home_longitude",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "away_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "away_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "away_latitude",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "away_longitude",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "distance_km",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "map_embed_url",
+      "type": "string",
+      "required": false
+    }
+  ]
+}

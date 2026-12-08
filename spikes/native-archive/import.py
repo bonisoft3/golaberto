@@ -82,7 +82,7 @@ def check_target(container, headers):
             raise ValueError(f'incompatible destination table {table}: missing={sorted(missing)}, required={sorted(required)}')
     ledger = json.loads(psql(container, """SELECT coalesce(json_object_agg(name,migration),'{}') FROM pgroll.migrations
       WHERE schema='public' AND migration_type='pgroll' AND done"""))
-    migrations = HERE.parents[1] / 'services/database/pgroll'
+    migrations = HERE.parents[1] / '.pronto/database/pgroll'
     expected = {p.stem: json.loads(p.read_text()) for p in migrations.glob('*.json')}
     if not expected or ledger != expected or psql(container, "SELECT count(*) FROM pgroll.migrations WHERE schema='public' AND done IS NOT TRUE").strip() != '0':
         raise ValueError('destination pgroll ledger does not match current generated migrations')

@@ -1,0 +1,46 @@
+{
+  "keep": 0,
+  "path": "/estadios",
+  "paths": {
+    "pt-BR": "/estadios",
+    "es-AR": "/estadios",
+    "en-US": "/stadiums",
+    "it-IT": "/stadi",
+    "de-DE": "/stadien",
+    "fr-FR": "/stades"
+  },
+  "screen": "estadios",
+  "nav": {
+    "key": "nav_stadiums",
+    "label": "Estádios"
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/catalog.css"
+    ],
+    "html": "shell/screens/estadios.html",
+    "css": "shell/screens/estadios.css"
+  },
+  "slug": "route_stadiums",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "filtered",
+    "no-match",
+    "populated-dark"
+  ]
+}

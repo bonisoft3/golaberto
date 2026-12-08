@@ -1,0 +1,34 @@
+{
+  "path": "/",
+  "screen": "principal",
+  "nav": {
+    "key": "nav_home",
+    "label": "Principal"
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/weekday.js",
+      "shell/renderers/geography-label.js",
+      "shell/renderers/position-odds.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css"
+    ],
+    "html": "shell/screens/principal.html",
+    "css": "shell/screens/principal.css"
+  },
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "no-games",
+    "populated-dark"
+  ]
+}

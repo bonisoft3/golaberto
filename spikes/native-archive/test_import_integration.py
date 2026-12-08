@@ -48,7 +48,7 @@ class ImportIntegrationTest(unittest.TestCase):
                       "INSERT INTO pgroll.pgroll_version VALUES ('fixture');",
                       'CREATE TABLE public.webauthn_credential(secret text);',
                       "INSERT INTO public.webauthn_credential VALUES ('credential-marker');"]
-        for migration in sorted((HERE.parents[1] / 'services/database/pgroll').glob('*.json')):
+        for migration in sorted((HERE.parents[1] / '.pronto/database/pgroll').glob('*.json')):
             value = json.dumps(json.loads(migration.read_text())).replace("'", "''")
             statements.append(f"INSERT INTO pgroll.migrations VALUES ('public','{migration.stem}','{value}'::jsonb,true,'pgroll');")
         statements.extend(f'CREATE TABLE {table}(id text PRIMARY KEY);' for table in tables)

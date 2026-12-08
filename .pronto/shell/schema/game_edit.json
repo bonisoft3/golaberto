@@ -1,0 +1,113 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "editing",
+      "defaulted": true,
+      "enum": [
+        "editing",
+        "saving",
+        "refused"
+      ],
+      "name": "state",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "played",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "home_score",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "away_score",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "attendance",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "stadium_id",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "referee_id",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "goal_minute",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "name": "goal_player_id",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "home_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "away_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 80
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "stadium_q",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 80
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "referee_q",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 160
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "stadium_q_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 160
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "referee_q_key",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

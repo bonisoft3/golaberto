@@ -1,0 +1,89 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 60
+      },
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 160
+      },
+      "name": "full_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "birth",
+      "type": "date",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 60
+      },
+      "name": "country",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 100,
+        "intMax": 230
+      },
+      "name": "height",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "enum": [
+        "g",
+        "dr",
+        "dc",
+        "dl",
+        "dm",
+        "cm",
+        "am",
+        "fw"
+      ],
+      "name": "position",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "regex": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "slug",
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    }
+  ]
+}

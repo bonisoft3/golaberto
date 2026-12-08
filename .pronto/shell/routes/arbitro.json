@@ -1,0 +1,44 @@
+{
+  "keep": 3,
+  "path": "/arbitro/:slug",
+  "paths": {
+    "pt-BR": "/arbitro/:slug",
+    "es-AR": "/arbitro/:slug",
+    "en-US": "/referee/:slug",
+    "it-IT": "/arbitro/:slug",
+    "de-DE": "/schiedsrichter/:slug",
+    "fr-FR": "/arbitre/:slug"
+  },
+  "screen": "arbitro",
+  "nav": {
+    "label": "Árbitro",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css"
+    ],
+    "html": "shell/screens/arbitro.html",
+    "css": "shell/screens/arbitro.css"
+  },
+  "slug": "route_referee",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "populated-dark"
+  ]
+}

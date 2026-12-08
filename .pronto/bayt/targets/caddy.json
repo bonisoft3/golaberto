@@ -1,0 +1,2297 @@
+{
+  "name": "caddy",
+  "project": "golaberto",
+  "dir": ".",
+  "srcs": {
+    "globs": [
+      ".pronto/docker/Caddyfile"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "activate": "",
+  "cmd": {
+    "builtin": null
+  },
+  "env": {},
+  "deps": [
+    ":crud:outs",
+    ":served:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "name": "caddy:2.11.7-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f"
+    },
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [
+      {
+        "from": null,
+        "srcs": [
+          ".pronto/docker/Caddyfile"
+        ],
+        "dst": "/etc/caddy/Caddyfile",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          ".cert[s]"
+        ],
+        "dst": "/certs/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": {
+          "ref": ":served",
+          "name": "golaberto-served"
+        },
+        "srcs": [
+          "/served/omnishell/"
+        ],
+        "dst": "/omnishell/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": {
+          "ref": ":served",
+          "name": "golaberto-served"
+        },
+        "srcs": [
+          "/served/"
+        ],
+        "dst": "/srv/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": {
+          "ref": ":served",
+          "name": "golaberto-served"
+        },
+        "srcs": [
+          "/served.scripts"
+        ],
+        "dst": "/etc/caddy/release-scripts",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "defaultCopy": {
+      "http200-curl": {
+        "from": {
+          "name": "bonitao/lazybox:0.8.7@sha256:8d791aa3c9b6ee912aac18af698703a899dc007d677fa193489959c55c592bf4"
+        },
+        "name": "http200-curl",
+        "srcs": [
+          "/lazybox/libexec/static-curl"
+        ],
+        "dst": "/usr/local/lib/bayt/http200/curl",
+        "chmod": "755",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      "http200-ca": {
+        "from": {
+          "name": "bonitao/lazybox:0.8.7@sha256:8d791aa3c9b6ee912aac18af698703a899dc007d677fa193489959c55c592bf4"
+        },
+        "name": "http200-ca",
+        "srcs": [
+          "/lazybox/share/ca-certificates/ca-certificates.crt"
+        ],
+        "dst": "/usr/local/lib/bayt/http200/ca.pem",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      "http200-shell": {
+        "from": {
+          "name": "busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223"
+        },
+        "name": "http200-shell",
+        "srcs": [
+          "/bin/busybox"
+        ],
+        "dst": "/usr/local/lib/bayt/http200/busybox",
+        "chmod": "755",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    },
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "/usr/local/lib/bayt/http200/busybox",
+        "sh",
+        "-ec",
+        "export CURL_CA_BUNDLE=\"${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$(\"$@\"); [ \"$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$status\" >&2; exit 1; }",
+        "http200",
+        "/usr/local/lib/bayt/http200/curl",
+        "--disable",
+        "--silent",
+        "--show-error",
+        "--head",
+        "--request",
+        "GET",
+        "--location",
+        "--max-redirs",
+        "9",
+        "--max-time",
+        "5",
+        "--proto",
+        "=http,https",
+        "--proto-redir",
+        "=http,https",
+        "--output",
+        "/dev/null",
+        "--write-out",
+        "%{http_code}",
+        "http://127.0.0.1:8080/health"
+      ],
+      "interval": "5s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "10s"
+    },
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "compose": {
+    "up": false,
+    "manual": false,
+    "build": {
+      "additional_contexts": {
+        "root": ".."
+      },
+      "secrets": [],
+      "args": {}
+    },
+    "environment": {
+      "ORIGIN": "${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT}}",
+      "PRONTO_UPSTREAM_RENDER": "render:8090",
+      "PRONTO_UPSTREAM_RCLONE_S3": "rclone-s3:3900",
+      "ELECTRIC_SECRET": "${ELECTRIC_SECRET:-dev-electric-secret}",
+      "PRONTO_UPSTREAM_CRUD": "crud:3000",
+      "PRONTO_UPSTREAM_ELECTRIC": "electric:3000",
+      "PRONTO_UPSTREAM_AUTH": "auth:9999",
+      "PRONTO_UPSTREAM_TICKER": "ticker:9998"
+    },
+    "ports": [],
+    "volumes": [],
+    "depends_on": {
+      "golaberto-crud": {
+        "condition": "service_healthy"
+      }
+    },
+    "networks": {
+      "default": {
+        "aliases": [
+          "caddy"
+        ]
+      }
+    },
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "/usr/local/lib/bayt/http200/busybox",
+        "sh",
+        "-ec",
+        "export CURL_CA_BUNDLE=\"$${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$$(\"$$@\"); [ \"$$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$$status\" >&2; exit 1; }",
+        "http200",
+        "/usr/local/lib/bayt/http200/curl",
+        "--disable",
+        "--silent",
+        "--show-error",
+        "--head",
+        "--request",
+        "GET",
+        "--location",
+        "--max-redirs",
+        "9",
+        "--max-time",
+        "5",
+        "--proto",
+        "=http,https",
+        "--proto-redir",
+        "=http,https",
+        "--output",
+        "/dev/null",
+        "--write-out",
+        "%{http_code}",
+        "http://127.0.0.1:8080/health"
+      ],
+      "interval": "5s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "10s",
+      "start_interval": "500ms"
+    },
+    "develop": {
+      "watch": [
+        {
+          "action": "sync+restart",
+          "path": "../.pronto/docker/Caddyfile",
+          "target": "/etc/caddy/Caddyfile"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../.certs",
+          "target": "/certs"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/index.html",
+          "target": "/srv/shell/index.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/shell.css",
+          "target": "/srv/shell/shell.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/boot.js",
+          "target": "/srv/shell/boot.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../offline-first-sw.js",
+          "target": "/srv/offline-first-sw.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/index.json",
+          "target": "/srv/.pronto/shell/index.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/app_user.json",
+          "target": "/srv/.pronto/shell/schema/app_user.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/archive_page.json",
+          "target": "/srv/.pronto/shell/schema/archive_page.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/catalog_filter.json",
+          "target": "/srv/.pronto/shell/schema/catalog_filter.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/category.json",
+          "target": "/srv/.pronto/shell/schema/category.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/championship.json",
+          "target": "/srv/.pronto/shell/schema/championship.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/championship_attendance.json",
+          "target": "/srv/.pronto/shell/schema/championship_attendance.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/comment.json",
+          "target": "/srv/.pronto/shell/schema/comment.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/comment_draft.json",
+          "target": "/srv/.pronto/shell/schema/comment_draft.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/community_access.json",
+          "target": "/srv/.pronto/shell/schema/community_access.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/directory_filter.json",
+          "target": "/srv/.pronto/shell/schema/directory_filter.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/editing_choice.json",
+          "target": "/srv/.pronto/shell/schema/editing_choice.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/editor.json",
+          "target": "/srv/.pronto/shell/schema/editor.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/game.json",
+          "target": "/srv/.pronto/shell/schema/game.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/game_archive.json",
+          "target": "/srv/.pronto/shell/schema/game_archive.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/game_card.json",
+          "target": "/srv/.pronto/shell/schema/game_card.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/game_change.json",
+          "target": "/srv/.pronto/shell/schema/game_change.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/game_edit.json",
+          "target": "/srv/.pronto/shell/schema/game_edit.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/game_importance.json",
+          "target": "/srv/.pronto/shell/schema/game_importance.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/games_view.json",
+          "target": "/srv/.pronto/shell/schema/games_view.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/geography_country.json",
+          "target": "/srv/.pronto/shell/schema/geography_country.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/geography_region.json",
+          "target": "/srv/.pronto/shell/schema/geography_region.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/goal.json",
+          "target": "/srv/.pronto/shell/schema/goal.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/home_championship.json",
+          "target": "/srv/.pronto/shell/schema/home_championship.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/home_feed.json",
+          "target": "/srv/.pronto/shell/schema/home_feed.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/match_head_to_head.json",
+          "target": "/srv/.pronto/shell/schema/match_head_to_head.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/match_lineup.json",
+          "target": "/srv/.pronto/shell/schema/match_lineup.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/match_location.json",
+          "target": "/srv/.pronto/shell/schema/match_location.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/match_probability.json",
+          "target": "/srv/.pronto/shell/schema/match_probability.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/match_probability_scenario.json",
+          "target": "/srv/.pronto/shell/schema/match_probability_scenario.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/match_probability_scenario_event.json",
+          "target": "/srv/.pronto/shell/schema/match_probability_scenario_event.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/match_recent_result.json",
+          "target": "/srv/.pronto/shell/schema/match_recent_result.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/matches_start.json",
+          "target": "/srv/.pronto/shell/schema/matches_start.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/phase.json",
+          "target": "/srv/.pronto/shell/schema/phase.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/phase_clone.json",
+          "target": "/srv/.pronto/shell/schema/phase_clone.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/phase_directory.json",
+          "target": "/srv/.pronto/shell/schema/phase_directory.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/player.json",
+          "target": "/srv/.pronto/shell/schema/player.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/player_appearance.json",
+          "target": "/srv/.pronto/shell/schema/player_appearance.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/player_directory.json",
+          "target": "/srv/.pronto/shell/schema/player_directory.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/player_game.json",
+          "target": "/srv/.pronto/shell/schema/player_game.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/player_merge.json",
+          "target": "/srv/.pronto/shell/schema/player_merge.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/player_stat.json",
+          "target": "/srv/.pronto/shell/schema/player_stat.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/position_chance.json",
+          "target": "/srv/.pronto/shell/schema/position_chance.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/referee.json",
+          "target": "/srv/.pronto/shell/schema/referee.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/stadium.json",
+          "target": "/srv/.pronto/shell/schema/stadium.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/stage_group.json",
+          "target": "/srv/.pronto/shell/schema/stage_group.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/standing.json",
+          "target": "/srv/.pronto/shell/schema/standing.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team.json",
+          "target": "/srv/.pronto/shell/schema/team.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_campaign_point.json",
+          "target": "/srv/.pronto/shell/schema/team_campaign_point.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_championship.json",
+          "target": "/srv/.pronto/shell/schema/team_championship.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_chance.json",
+          "target": "/srv/.pronto/shell/schema/team_chance.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_chart_state.json",
+          "target": "/srv/.pronto/shell/schema/team_chart_state.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_comment.json",
+          "target": "/srv/.pronto/shell/schema/team_comment.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_comment_draft.json",
+          "target": "/srv/.pronto/shell/schema/team_comment_draft.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_directory.json",
+          "target": "/srv/.pronto/shell/schema/team_directory.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_fixture_day.json",
+          "target": "/srv/.pronto/shell/schema/team_fixture_day.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_game.json",
+          "target": "/srv/.pronto/shell/schema/team_game.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_group.json",
+          "target": "/srv/.pronto/shell/schema/team_group.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_odds_progress.json",
+          "target": "/srv/.pronto/shell/schema/team_odds_progress.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_odds_progress_source.json",
+          "target": "/srv/.pronto/shell/schema/team_odds_progress_source.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_odds_progress_state.json",
+          "target": "/srv/.pronto/shell/schema/team_odds_progress_state.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_player.json",
+          "target": "/srv/.pronto/shell/schema/team_player.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_player_history.json",
+          "target": "/srv/.pronto/shell/schema/team_player_history.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_rating.json",
+          "target": "/srv/.pronto/shell/schema/team_rating.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_rating_chart.json",
+          "target": "/srv/.pronto/shell/schema/team_rating_chart.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_roster.json",
+          "target": "/srv/.pronto/shell/schema/team_roster.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/team_roster_total.json",
+          "target": "/srv/.pronto/shell/schema/team_roster_total.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/user_avatar.json",
+          "target": "/srv/.pronto/shell/schema/user_avatar.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/user_biography.json",
+          "target": "/srv/.pronto/shell/schema/user_biography.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/user_directory.json",
+          "target": "/srv/.pronto/shell/schema/user_directory.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/user_pending_upload.json",
+          "target": "/srv/.pronto/shell/schema/user_pending_upload.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/zone.json",
+          "target": "/srv/.pronto/shell/schema/zone.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/schema/zone_chance.json",
+          "target": "/srv/.pronto/shell/schema/zone_chance.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/arquivo.json",
+          "target": "/srv/.pronto/shell/routes/arquivo.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/arquivo-campeonato.json",
+          "target": "/srv/.pronto/shell/routes/arquivo-campeonato.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/publico.json",
+          "target": "/srv/.pronto/shell/routes/publico.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/campeonato-jogadores.json",
+          "target": "/srv/.pronto/shell/routes/campeonato-jogadores.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/jogador-campeonato.json",
+          "target": "/srv/.pronto/shell/routes/jogador-campeonato.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/principal.json",
+          "target": "/srv/.pronto/shell/routes/principal.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/campeonatos.json",
+          "target": "/srv/.pronto/shell/routes/campeonatos.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/jogos.json",
+          "target": "/srv/.pronto/shell/routes/jogos.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/jogo.json",
+          "target": "/srv/.pronto/shell/routes/jogo.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/chances.json",
+          "target": "/srv/.pronto/shell/routes/chances.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/editar.json",
+          "target": "/srv/.pronto/shell/routes/editar.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/equipes.json",
+          "target": "/srv/.pronto/shell/routes/equipes.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/jogadores.json",
+          "target": "/srv/.pronto/shell/routes/jogadores.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/estadios.json",
+          "target": "/srv/.pronto/shell/routes/estadios.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/estadio.json",
+          "target": "/srv/.pronto/shell/routes/estadio.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/arbitros.json",
+          "target": "/srv/.pronto/shell/routes/arbitros.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/arbitro.json",
+          "target": "/srv/.pronto/shell/routes/arbitro.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/equipe.json",
+          "target": "/srv/.pronto/shell/routes/equipe.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/equipe-campeonato.json",
+          "target": "/srv/.pronto/shell/routes/equipe-campeonato.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/jogador.json",
+          "target": "/srv/.pronto/shell/routes/jogador.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/campeonato.json",
+          "target": "/srv/.pronto/shell/routes/campeonato.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/editar-competicao.json",
+          "target": "/srv/.pronto/shell/routes/editar-competicao.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/editar-arbitro.json",
+          "target": "/srv/.pronto/shell/routes/editar-arbitro.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/editar-equipe.json",
+          "target": "/srv/.pronto/shell/routes/editar-equipe.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/editar-estadio.json",
+          "target": "/srv/.pronto/shell/routes/editar-estadio.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/editar-jogador.json",
+          "target": "/srv/.pronto/shell/routes/editar-jogador.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/editar-jogo.json",
+          "target": "/srv/.pronto/shell/routes/editar-jogo.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/escalacao-jogo.json",
+          "target": "/srv/.pronto/shell/routes/escalacao-jogo.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/gerenciar.json",
+          "target": "/srv/.pronto/shell/routes/gerenciar.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/gerenciar-competicoes.json",
+          "target": "/srv/.pronto/shell/routes/gerenciar-competicoes.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/gols-jogo.json",
+          "target": "/srv/.pronto/shell/routes/gols-jogo.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/historico-jogo.json",
+          "target": "/srv/.pronto/shell/routes/historico-jogo.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/inscricoes-jogador.json",
+          "target": "/srv/.pronto/shell/routes/inscricoes-jogador.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/nova-competicao.json",
+          "target": "/srv/.pronto/shell/routes/nova-competicao.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/novo-arbitro.json",
+          "target": "/srv/.pronto/shell/routes/novo-arbitro.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/novo-equipe.json",
+          "target": "/srv/.pronto/shell/routes/novo-equipe.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/novo-estadio.json",
+          "target": "/srv/.pronto/shell/routes/novo-estadio.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/novo-jogador.json",
+          "target": "/srv/.pronto/shell/routes/novo-jogador.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/novo-jogo.json",
+          "target": "/srv/.pronto/shell/routes/novo-jogo.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/usuario.json",
+          "target": "/srv/.pronto/shell/routes/usuario.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/routes/usuarios.json",
+          "target": "/srv/.pronto/shell/routes/usuarios.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/seed/catalog_filter.jsonl",
+          "target": "/srv/shell/seed/catalog_filter.jsonl"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/seed/directory_filter.jsonl",
+          "target": "/srv/shell/seed/directory_filter.jsonl"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/shell/seed/games_view.jsonl",
+          "target": "/srv/shell/seed/games_view.jsonl"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/design.css",
+          "target": "/srv/shell/design.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/arquivo.html",
+          "target": "/srv/shell/screens/arquivo.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/arquivo.css",
+          "target": "/srv/shell/screens/arquivo.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/arquivo-campeonato.html",
+          "target": "/srv/shell/screens/arquivo-campeonato.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/arquivo-campeonato.css",
+          "target": "/srv/shell/screens/arquivo-campeonato.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/publico.html",
+          "target": "/srv/shell/screens/publico.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/publico.css",
+          "target": "/srv/shell/screens/publico.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/campeonato-jogadores.html",
+          "target": "/srv/shell/screens/campeonato-jogadores.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/campeonato-jogadores.css",
+          "target": "/srv/shell/screens/campeonato-jogadores.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/jogador-campeonato.html",
+          "target": "/srv/shell/screens/jogador-campeonato.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/jogador-campeonato.css",
+          "target": "/srv/shell/screens/jogador-campeonato.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/principal.html",
+          "target": "/srv/shell/screens/principal.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/principal.css",
+          "target": "/srv/shell/screens/principal.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/campeonatos.html",
+          "target": "/srv/shell/screens/campeonatos.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/campeonatos.css",
+          "target": "/srv/shell/screens/campeonatos.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/jogos.html",
+          "target": "/srv/shell/screens/jogos.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/jogos.css",
+          "target": "/srv/shell/screens/jogos.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/jogo.html",
+          "target": "/srv/shell/screens/jogo.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/jogo.css",
+          "target": "/srv/shell/screens/jogo.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/chances.html",
+          "target": "/srv/shell/screens/chances.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/chances.css",
+          "target": "/srv/shell/screens/chances.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar.html",
+          "target": "/srv/shell/screens/editar.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar.css",
+          "target": "/srv/shell/screens/editar.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/equipes.html",
+          "target": "/srv/shell/screens/equipes.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/equipes.css",
+          "target": "/srv/shell/screens/equipes.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/jogadores.html",
+          "target": "/srv/shell/screens/jogadores.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/jogadores.css",
+          "target": "/srv/shell/screens/jogadores.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/estadios.html",
+          "target": "/srv/shell/screens/estadios.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/estadios.css",
+          "target": "/srv/shell/screens/estadios.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/estadio.html",
+          "target": "/srv/shell/screens/estadio.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/estadio.css",
+          "target": "/srv/shell/screens/estadio.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/arbitros.html",
+          "target": "/srv/shell/screens/arbitros.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/arbitros.css",
+          "target": "/srv/shell/screens/arbitros.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/arbitro.html",
+          "target": "/srv/shell/screens/arbitro.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/arbitro.css",
+          "target": "/srv/shell/screens/arbitro.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/equipe.html",
+          "target": "/srv/shell/screens/equipe.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/equipe.css",
+          "target": "/srv/shell/screens/equipe.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/equipe-campeonato.html",
+          "target": "/srv/shell/screens/equipe-campeonato.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/equipe-campeonato.css",
+          "target": "/srv/shell/screens/equipe-campeonato.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/jogador.html",
+          "target": "/srv/shell/screens/jogador.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/jogador.css",
+          "target": "/srv/shell/screens/jogador.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/campeonato.html",
+          "target": "/srv/shell/screens/campeonato.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/campeonato.css",
+          "target": "/srv/shell/screens/campeonato.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-competicao.html",
+          "target": "/srv/shell/screens/editar-competicao.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-competicao.css",
+          "target": "/srv/shell/screens/editar-competicao.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-arbitro.html",
+          "target": "/srv/shell/screens/editar-arbitro.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-arbitro.css",
+          "target": "/srv/shell/screens/editar-arbitro.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-equipe.html",
+          "target": "/srv/shell/screens/editar-equipe.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-equipe.css",
+          "target": "/srv/shell/screens/editar-equipe.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-estadio.html",
+          "target": "/srv/shell/screens/editar-estadio.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-estadio.css",
+          "target": "/srv/shell/screens/editar-estadio.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-jogador.html",
+          "target": "/srv/shell/screens/editar-jogador.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-jogador.css",
+          "target": "/srv/shell/screens/editar-jogador.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-jogo.html",
+          "target": "/srv/shell/screens/editar-jogo.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/editar-jogo.css",
+          "target": "/srv/shell/screens/editar-jogo.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/escalacao-jogo.html",
+          "target": "/srv/shell/screens/escalacao-jogo.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/escalacao-jogo.css",
+          "target": "/srv/shell/screens/escalacao-jogo.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/gerenciar.html",
+          "target": "/srv/shell/screens/gerenciar.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/gerenciar.css",
+          "target": "/srv/shell/screens/gerenciar.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/gerenciar-competicoes.html",
+          "target": "/srv/shell/screens/gerenciar-competicoes.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/gerenciar-competicoes.css",
+          "target": "/srv/shell/screens/gerenciar-competicoes.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/gols-jogo.html",
+          "target": "/srv/shell/screens/gols-jogo.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/gols-jogo.css",
+          "target": "/srv/shell/screens/gols-jogo.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/historico-jogo.html",
+          "target": "/srv/shell/screens/historico-jogo.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/historico-jogo.css",
+          "target": "/srv/shell/screens/historico-jogo.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/inscricoes-jogador.html",
+          "target": "/srv/shell/screens/inscricoes-jogador.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/inscricoes-jogador.css",
+          "target": "/srv/shell/screens/inscricoes-jogador.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/nova-competicao.html",
+          "target": "/srv/shell/screens/nova-competicao.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/nova-competicao.css",
+          "target": "/srv/shell/screens/nova-competicao.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/novo-arbitro.html",
+          "target": "/srv/shell/screens/novo-arbitro.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/novo-arbitro.css",
+          "target": "/srv/shell/screens/novo-arbitro.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/novo-equipe.html",
+          "target": "/srv/shell/screens/novo-equipe.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/novo-equipe.css",
+          "target": "/srv/shell/screens/novo-equipe.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/novo-estadio.html",
+          "target": "/srv/shell/screens/novo-estadio.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/novo-estadio.css",
+          "target": "/srv/shell/screens/novo-estadio.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/novo-jogador.html",
+          "target": "/srv/shell/screens/novo-jogador.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/novo-jogador.css",
+          "target": "/srv/shell/screens/novo-jogador.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/novo-jogo.html",
+          "target": "/srv/shell/screens/novo-jogo.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/novo-jogo.css",
+          "target": "/srv/shell/screens/novo-jogo.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/usuario.html",
+          "target": "/srv/shell/screens/usuario.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/usuario.css",
+          "target": "/srv/shell/screens/usuario.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/usuarios.html",
+          "target": "/srv/shell/screens/usuarios.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/usuarios.css",
+          "target": "/srv/shell/screens/usuarios.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/archive-round.js",
+          "target": "/srv/shell/handlers/archive-round.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/archive-week.js",
+          "target": "/srv/shell/handlers/archive-week.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/blank-null.js",
+          "target": "/srv/shell/handlers/blank-null.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/both-scored.js",
+          "target": "/srv/shell/handlers/both-scored.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/chart-compare.js",
+          "target": "/srv/shell/handlers/chart-compare.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/chart-position-bound.js",
+          "target": "/srv/shell/handlers/chart-position-bound.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/count-or-null.js",
+          "target": "/srv/shell/handlers/count-or-null.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/country-option.js",
+          "target": "/srv/shell/handlers/country-option.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/editing-choice-event.js",
+          "target": "/srv/shell/handlers/editing-choice-event.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/editing-integer.js",
+          "target": "/srv/shell/handlers/editing-integer.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/editing-played.js",
+          "target": "/srv/shell/handlers/editing-played.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/editing-text.js",
+          "target": "/srv/shell/handlers/editing-text.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/editing-timestamp.js",
+          "target": "/srv/shell/handlers/editing-timestamp.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/editing-uuid.js",
+          "target": "/srv/shell/handlers/editing-uuid.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/fixture-start.js",
+          "target": "/srv/shell/handlers/fixture-start.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/geography-selection.js",
+          "target": "/srv/shell/handlers/geography-selection.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/match-probability-event-control.js",
+          "target": "/srv/shell/handlers/match-probability-event-control.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/match-probability-event-edit.js",
+          "target": "/srv/shell/handlers/match-probability-event-edit.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/match-probability-event-fold.js",
+          "target": "/srv/shell/handlers/match-probability-event-fold.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/match-probability-seed.js",
+          "target": "/srv/shell/handlers/match-probability-seed.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/odds-progress-point.js",
+          "target": "/srv/shell/handlers/odds-progress-point.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/odds-progress-snapshot.js",
+          "target": "/srv/shell/handlers/odds-progress-snapshot.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/odds-progress-zone.js",
+          "target": "/srv/shell/handlers/odds-progress-zone.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/page-value.js",
+          "target": "/srv/shell/handlers/page-value.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/parity-minutes.js",
+          "target": "/srv/shell/handlers/parity-minutes.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/player-csv-fold.js",
+          "target": "/srv/shell/handlers/player-csv-fold.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/player-csv-seed.js",
+          "target": "/srv/shell/handlers/player-csv-seed.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/position-odds-control.js",
+          "target": "/srv/shell/handlers/position-odds-control.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/position-odds-fold.js",
+          "target": "/srv/shell/handlers/position-odds-fold.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/position-odds-source.js",
+          "target": "/srv/shell/handlers/position-odds-source.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/row-id.js",
+          "target": "/srv/shell/handlers/row-id.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/search-key.js",
+          "target": "/srv/shell/handlers/search-key.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/team-chart-context.js",
+          "target": "/srv/shell/handlers/team-chart-context.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/team-chart-fold.js",
+          "target": "/srv/shell/handlers/team-chart-fold.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/team-chart-seed.js",
+          "target": "/srv/shell/handlers/team-chart-seed.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/team-rating-series.js",
+          "target": "/srv/shell/handlers/team-rating-series.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/appearance-off.js",
+          "target": "/srv/shell/renderers/appearance-off.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/community-history.js",
+          "target": "/srv/shell/renderers/community-history.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/country-flag.js",
+          "target": "/srv/shell/renderers/country-flag.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/geography-label.js",
+          "target": "/srv/shell/renderers/geography-label.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/match-context-map.js",
+          "target": "/srv/shell/renderers/match-context-map.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/match-final-score.js",
+          "target": "/srv/shell/renderers/match-final-score.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/match-probability.js",
+          "target": "/srv/shell/renderers/match-probability.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/match-shootout.js",
+          "target": "/srv/shell/renderers/match-shootout.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/media-image.js",
+          "target": "/srv/shell/renderers/media-image.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/odds-progress.js",
+          "target": "/srv/shell/renderers/odds-progress.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/player-csv.js",
+          "target": "/srv/shell/renderers/player-csv.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/player-event-label.js",
+          "target": "/srv/shell/renderers/player-event-label.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/player-height.js",
+          "target": "/srv/shell/renderers/player-height.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/player-position.js",
+          "target": "/srv/shell/renderers/player-position.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/player-rate-per90.js",
+          "target": "/srv/shell/renderers/player-rate-per90.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/position-odds.js",
+          "target": "/srv/shell/renderers/position-odds.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/team-badge.js",
+          "target": "/srv/shell/renderers/team-badge.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/team-chart.js",
+          "target": "/srv/shell/renderers/team-chart.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/team-location.js",
+          "target": "/srv/shell/renderers/team-location.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/weekday.js",
+          "target": "/srv/shell/renderers/weekday.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/renderers/zone-positions.js",
+          "target": "/srv/shell/renderers/zone-positions.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/shared/catalog.css",
+          "target": "/srv/shell/shared/catalog.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/shared/chrome.css",
+          "target": "/srv/shell/shared/chrome.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/shared/community.css",
+          "target": "/srv/shell/shared/community.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/shared/competition.css",
+          "target": "/srv/shell/shared/competition.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/shared/editing.css",
+          "target": "/srv/shell/shared/editing.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/shared/games.css",
+          "target": "/srv/shell/shared/games.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/shared/match-context.css",
+          "target": "/srv/shell/shared/match-context.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/shared/match-probability.css",
+          "target": "/srv/shell/shared/match-probability.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/shared/team.css",
+          "target": "/srv/shell/shared/team.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/hatches/team-campaign-tooltip.js",
+          "target": "/srv/shell/hatches/team-campaign-tooltip.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/hatches/team-match-preview.js",
+          "target": "/srv/shell/hatches/team-match-preview.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../messages/pt-BR.json",
+          "target": "/srv/messages/pt-BR.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../messages/es-AR.json",
+          "target": "/srv/messages/es-AR.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../messages/en-US.json",
+          "target": "/srv/messages/en-US.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../messages/it-IT.json",
+          "target": "/srv/messages/it-IT.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../messages/de-DE.json",
+          "target": "/srv/messages/de-DE.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../messages/fr-FR.json",
+          "target": "/srv/messages/fr-FR.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../branding/favicon.svg",
+          "target": "/srv/shell/favicon.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../branding/favicon.ico",
+          "target": "/srv/shell/favicon.ico"
+        },
+        {
+          "action": "rebuild",
+          "path": "../brief.md",
+          "target": "/srv/docs/brief.md"
+        },
+        {
+          "action": "rebuild",
+          "path": "../brief.html",
+          "target": "/srv/docs/brief.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal.html",
+          "target": "/srv/docs/journal.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../ir.html",
+          "target": "/srv/docs/ir.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/card.css",
+          "target": "/srv/docs/.pronto/ir/card.css"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/cards.js",
+          "target": "/srv/docs/.pronto/ir/cards.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/cards.json",
+          "target": "/srv/docs/.pronto/ir/cards.json"
+        },
+        {
+          "action": "rebuild",
+          "path": "../acceptance.md",
+          "target": "/srv/docs/acceptance.md"
+        },
+        {
+          "action": "rebuild",
+          "path": "../DESIGN.md",
+          "target": "/srv/docs/DESIGN.md"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-app.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-app.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-arbitro.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-arbitro.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-arbitros.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-arbitros.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-arquivo-campeonato.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-arquivo-campeonato.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-arquivo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-arquivo.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-campeonato-jogadores.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-campeonato-jogadores.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-campeonato.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-campeonato.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-campeonatos.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-campeonatos.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-chances.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-chances.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-editar-arbitro.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-arbitro.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-editar-competicao.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-competicao.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-editar-equipe.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-equipe.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-editar-estadio.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-estadio.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-editar-jogador.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-jogador.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-editar-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-jogo.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-editar.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-equipe-campeonato.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-equipe-campeonato.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-equipe.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-equipe.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-equipes.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-equipes.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-escalacao-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-escalacao-jogo.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-estadio.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-estadio.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-estadios.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-estadios.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-gerenciar-competicoes.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-gerenciar-competicoes.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-gerenciar.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-gerenciar.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-gols-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-gols-jogo.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-historico-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-historico-jogo.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-inscricoes-jogador.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-inscricoes-jogador.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-jogador-campeonato.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-jogador-campeonato.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-jogador.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-jogador.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-jogadores.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-jogadores.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-jogo.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-jogos.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-jogos.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-nova-competicao.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-nova-competicao.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-novo-arbitro.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-novo-arbitro.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-novo-equipe.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-novo-equipe.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-novo-estadio.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-novo-estadio.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-novo-jogador.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-novo-jogador.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-novo-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-novo-jogo.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-principal.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-principal.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-publico.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-publico.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-usuario.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-usuario.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-usuarios.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-usuarios.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-16-date-heading-after.png",
+          "target": "/srv/docs/journal/2026-10-16-date-heading-after.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-16-date-heading-before.png",
+          "target": "/srv/docs/journal/2026-10-16-date-heading-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-16-legend-away-first.png",
+          "target": "/srv/docs/journal/2026-10-16-legend-away-first.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-16-matches-after.png",
+          "target": "/srv/docs/journal/2026-10-16-matches-after.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-16-matches-before.png",
+          "target": "/srv/docs/journal/2026-10-16-matches-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-16-pointer-score-events.png",
+          "target": "/srv/docs/journal/2026-10-16-pointer-score-events.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-archive-after.png",
+          "target": "/srv/docs/journal/2026-10-28-archive-after.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-archive-before.png",
+          "target": "/srv/docs/journal/2026-10-28-archive-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-catalog-after.png",
+          "target": "/srv/docs/journal/2026-10-28-catalog-after.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-catalog-before.png",
+          "target": "/srv/docs/journal/2026-10-28-catalog-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-championship-after.png",
+          "target": "/srv/docs/journal/2026-10-28-championship-after.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-championship-before.png",
+          "target": "/srv/docs/journal/2026-10-28-championship-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-match-after.png",
+          "target": "/srv/docs/journal/2026-10-28-match-after.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-match-before.png",
+          "target": "/srv/docs/journal/2026-10-28-match-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-odds-after.png",
+          "target": "/srv/docs/journal/2026-10-28-odds-after.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-odds-before.png",
+          "target": "/srv/docs/journal/2026-10-28-odds-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-team-after.png",
+          "target": "/srv/docs/journal/2026-10-28-team-after.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-10-28-team-before.png",
+          "target": "/srv/docs/journal/2026-10-28-team-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-05-sequence-before.png",
+          "target": "/srv/docs/journal/2026-11-05-sequence-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-05-sequence-exhausted.png",
+          "target": "/srv/docs/journal/2026-11-05-sequence-exhausted.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-07-cloudflare-standings-before.png",
+          "target": "/srv/docs/journal/2026-11-07-cloudflare-standings-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-07-cloudflare-standings-changed.png",
+          "target": "/srv/docs/journal/2026-11-07-cloudflare-standings-changed.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-07-cloudflare-standings-restored.png",
+          "target": "/srv/docs/journal/2026-11-07-cloudflare-standings-restored.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-07-cloudflare-standings.html",
+          "target": "/srv/docs/journal/2026-11-07-cloudflare-standings.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-08-cloudflare-optimized-before.png",
+          "target": "/srv/docs/journal/2026-11-08-cloudflare-optimized-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-08-cloudflare-optimized-changed.png",
+          "target": "/srv/docs/journal/2026-11-08-cloudflare-optimized-changed.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-08-pr-review.html",
+          "target": "/srv/docs/journal/2026-11-08-pr-review.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-08-pr-review.png",
+          "target": "/srv/docs/journal/2026-11-08-pr-review.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-09-bounded-duckdb.html",
+          "target": "/srv/docs/journal/2026-11-09-bounded-duckdb.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-09-cloudflare-home.png",
+          "target": "/srv/docs/journal/2026-11-09-cloudflare-home.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-09-cloudflare-live-before.png",
+          "target": "/srv/docs/journal/2026-11-09-cloudflare-live-before.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-09-cloudflare-live-changed.png",
+          "target": "/srv/docs/journal/2026-11-09-cloudflare-live-changed.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-09-cloudflare-live-restored.png",
+          "target": "/srv/docs/journal/2026-11-09-cloudflare-live-restored.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-09-duckdb-vm-teams.png",
+          "target": "/srv/docs/journal/2026-11-09-duckdb-vm-teams.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-09-duckdb-vm.html",
+          "target": "/srv/docs/journal/2026-11-09-duckdb-vm.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-09-feldera-vm.html",
+          "target": "/srv/docs/journal/2026-11-09-feldera-vm.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-09-vm-teams.png",
+          "target": "/srv/docs/journal/2026-11-09-vm-teams.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-10-bounded-verification.html",
+          "target": "/srv/docs/journal/2026-11-10-bounded-verification.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-10-duckdb-vm-teams.png",
+          "target": "/srv/docs/journal/2026-11-10-duckdb-vm-teams.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-24-history-campaign.png",
+          "target": "/srv/docs/journal/2026-11-24-history-campaign.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-24-history-desktop.png",
+          "target": "/srv/docs/journal/2026-11-24-history-desktop.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-24-history-match.png",
+          "target": "/srv/docs/journal/2026-11-24-history-match.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-24-history-touch.png",
+          "target": "/srv/docs/journal/2026-11-24-history-touch.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-11-24-history.html",
+          "target": "/srv/docs/journal/2026-11-24-history.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-12-02-campaign-touch.png",
+          "target": "/srv/docs/journal/2026-12-02-campaign-touch.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../robots.txt",
+          "target": "/srv/robots.txt"
+        },
+        {
+          "action": "rebuild",
+          "path": "../sitemap.xml",
+          "target": "/srv/sitemap.xml"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/favicon.ico",
+          "target": "/srv/shell/favicon.ico"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/manifest.webmanifest",
+          "target": "/srv/shell/manifest.webmanifest"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/manifest.webmanifest",
+          "target": "/srv/manifest.webmanifest"
+        },
+        {
+          "action": "rebuild",
+          "path": "../llms.txt",
+          "target": "/srv/llms.txt"
+        },
+        {
+          "action": "rebuild",
+          "path": "../llms-full.txt",
+          "target": "/srv/llms-full.txt"
+        }
+      ]
+    }
+  },
+  "process-compose": {
+    "activate": "mise x --"
+  },
+  "healthcheck": {
+    "template": "http200",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 8080,
+    "path": "/health",
+    "url": "http://127.0.0.1:8080/health",
+    "headers": {},
+    "interval": "5s",
+    "start_interval": "500ms",
+    "timeout": "5s",
+    "retries": 30,
+    "start_period": "10s"
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "let origin = ($env.ORIGIN? | default \"\"); let h = ($origin | str replace -r '^https?://' ''); if ($h == $origin) or ($h | is-empty) or ($h !~ '^[A-Za-z0-9.:-]+$') { print -e $\"ORIGIN '($origin)' is no origin: set it to the scheme and host readers reach the door at, as https://app.example\"; exit 1 }; let p = (if ($h | str contains \":\") { $h | split row \":\" | last } else { \"8443\" }); let tls_port = (if (($env.CADDY_TLS_HOST_PORT? | default \"\") != \"\") { $env.CADDY_TLS_HOST_PORT } else { $p }); let work = ($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir); let cdir = ($work | path join $\"caddy-($nu.pid)-(random int 1000..9999)\"); mkdir ($cdir | path join \"data\") ($cdir | path join \"config\"); let env_file = ($cdir | path join \"env\"); let certs = (($env.CADDY_CERT_DIR? | default \".certs\") | path expand | str replace -a (char -u 5c) '/'); let served_dir = ($env.BAYT_LOCAL_SERVED_DIR? | default \"\"); let is_local = (($served_dir != \"\") and (($served_dir | path join \"srv\") | path exists)); let cfg_src = (if $is_local { '.pronto/docker/Caddyfile' } else { ($env.CADDY_CONFIG_FILE? | default (if ('.pronto/docker/Caddyfile' | path exists) { '.pronto/docker/Caddyfile' } else { \"/etc/caddy/Caddyfile\" })) }); mut env_lines = [$\"CADDY_TLS_HOST_PORT=($tls_port)\"]; mut extra_env = { XDG_DATA_HOME: ($env.CADDY_DATA_HOME? | default ($cdir | path join \"data\")), XDG_CONFIG_HOME: ($cdir | path join \"config\"), CADDY_TLS_HOST_PORT: $tls_port }; if $is_local { let served_fwd = ($served_dir | path expand | str replace -a (char -u 5c) '/'); let srv_root = $\"($served_fwd)/srv\"; let omni_root = $\"($served_fwd)/omnishell\"; $env_lines = ($env_lines | append [$\"CADDY_DOOR_PORT=($tls_port)\" $\"PRONTO_SRV_ROOT=($srv_root)\" $\"PRONTO_OMNISHELL_ROOT=($omni_root)\"]); $extra_env = ($extra_env | merge { CADDY_DOOR_PORT: $tls_port, PRONTO_SRV_ROOT: $srv_root, PRONTO_OMNISHELL_ROOT: $omni_root }) }; if (($certs | path join \"localhost.pem\") | path exists) { let tv = $\"($certs)/localhost.pem ($certs)/localhost-key.pem\"; $env_lines = ($env_lines | append $\"CADDY_TLS=($tv)\"); $extra_env = ($extra_env | merge { CADDY_TLS: $tv }) }; let sfile = ($env.CADDY_SCRIPTS_FILE? | default (if (($env.BAYT_LOCAL_SERVED_DIR? | default \"\") != \"\") { ($env.BAYT_LOCAL_SERVED_DIR | path join \"caddy/release-scripts\") } else { \"/etc/caddy/release-scripts\" })); let rel = (if ($sfile | path exists) { open --raw $sfile | str trim } else { \"\" }); $env_lines = ($env_lines | append $\"PRONTO_RELEASE_SCRIPTS=($rel)\"); $extra_env = ($extra_env | merge { PRONTO_RELEASE_SCRIPTS: $rel }); ($env_lines | str join (char nl)) + (char nl) | save -f $env_file; def roots [v: any] { match ($v | describe | str replace -r '<.*' '') { \"record\" => { $v | items {|k, x| if $k == \"root\" and ($x | describe) == \"string\" { [$x] } else { roots $x } } | flatten }, \"list\" | \"table\" => { $v | each {|x| roots $x } | flatten }, _ => [] } }; with-env $extra_env { let adapted = (^caddy adapt --envfile $env_file --config $cfg_src --adapter caddyfile); for r in (roots ($adapted | from json | get -o apps.http) | uniq) { if ($r | path exists) { do { cd $r; glob \"**/*\" --no-dir } | where ($it | path type) == \"file\" and (not ($it | str ends-with \".etag\")) | each {|f| let etag = $\"($f).etag\"; if (not ($etag | path exists)) { let d = (open --raw $f | hash sha256); ((char dquote) + $d + (char dquote)) | save --raw -f $etag } } | ignore } }; exec caddy run --envfile $env_file --config $cfg_src --adapter caddyfile }",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {
+      "ELECTRIC_SECRET": "${ELECTRIC_SECRET:-dev-electric-secret}",
+      "ORIGIN": [
+        "${ORIGIN:-https://",
+        {
+          "port": "door",
+          "part": "addr",
+          "host": "localhost",
+          "prefix": "",
+          "suffix": ""
+        },
+        "}"
+      ],
+      "PRONTO_UPSTREAM_AUTH": {
+        "peer": "auth",
+        "port": "http",
+        "part": "addr",
+        "prefix": "",
+        "suffix": ""
+      },
+      "PRONTO_UPSTREAM_CRUD": {
+        "peer": "crud",
+        "port": "http",
+        "part": "addr",
+        "prefix": "",
+        "suffix": ""
+      },
+      "PRONTO_UPSTREAM_ELECTRIC": {
+        "peer": "electric",
+        "port": "http",
+        "part": "addr",
+        "prefix": "",
+        "suffix": ""
+      },
+      "PRONTO_UPSTREAM_RCLONE_S3": {
+        "peer": "rclone-s3",
+        "port": "http",
+        "part": "addr",
+        "prefix": "",
+        "suffix": ""
+      },
+      "PRONTO_UPSTREAM_RENDER": {
+        "peer": "render",
+        "port": "http",
+        "part": "addr",
+        "prefix": "",
+        "suffix": ""
+      },
+      "PRONTO_UPSTREAM_TICKER": {
+        "peer": "ticker",
+        "port": "http",
+        "part": "addr",
+        "prefix": "",
+        "suffix": ""
+      }
+    },
+    "after": {
+      "crud": "healthy"
+    },
+    "host": true,
+    "dockerfile": {
+      "do": "case \"${ORIGIN#http://}\" in \"$ORIGIN\") h=${ORIGIN#https://};; *) h=${ORIGIN#http://};; esac; case \"$h\" in \"$ORIGIN\"|\"\"|*[!A-Za-z0-9.:-]*) echo \"ORIGIN '$ORIGIN' is no origin: set it to the scheme and host readers reach the door at, as https://app.example\" >&2; exit 1;; esac; : > /etc/caddy/env; case \"$h\" in *:*) _p=${h##*:};; *) _p=8443;; esac; export CADDY_TLS_HOST_PORT=\"${CADDY_TLS_HOST_PORT:-$_p}\"; printf 'CADDY_TLS_HOST_PORT=%s\\n' \"$CADDY_TLS_HOST_PORT\" >> /etc/caddy/env; if [ -f /certs/localhost.pem ]; then export CADDY_TLS='/certs/localhost.pem /certs/localhost-key.pem'; printf 'CADDY_TLS=%s\\n' \"$CADDY_TLS\" >> /etc/caddy/env; fi; PRONTO_RELEASE_SCRIPTS=$(cat /etc/caddy/release-scripts); export PRONTO_RELEASE_SCRIPTS; printf 'PRONTO_RELEASE_SCRIPTS=%s\\n' \"$PRONTO_RELEASE_SCRIPTS\" >> /etc/caddy/env; set -e -o pipefail; roots=$(caddy adapt --envfile /etc/caddy/env --config /etc/caddy/Caddyfile --adapter caddyfile | awk '{ while (match($0, /\"root\":\"[^\"]*\"/)) { print substr($0, RSTART + 8, RLENGTH - 9); $0 = substr($0, RSTART + RLENGTH) } }' | sort -u); if [ -n \"$roots\" ]; then find $roots -type f ! -name '*.etag' -exec sh -c 'set -e; q=$1; shift; for f do h=$(sha256sum < \"$f\"); printf \"$q%s$q\" \"${h%% *}\" > \"$f.etag\"; done' sh '\"' {} +; fi; exec caddy run --envfile /etc/caddy/env --config /etc/caddy/Caddyfile --adapter caddyfile",
+      "shell": "sh"
+    }
+  },
+  "expose": {
+    "http": {
+      "port": 8080,
+      "env": "PORT"
+    },
+    "door": {
+      "port": 8443,
+      "udp": true,
+      "publish": {
+        "environment": "CADDY_TLS_HOST_PORT"
+      }
+    }
+  },
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

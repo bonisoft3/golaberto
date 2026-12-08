@@ -1,0 +1,89 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "group_id",
+      "ref": "stage_group",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "zone_id",
+      "ref": "zone",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "first",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "percent",
+      "type": "double",
+      "required": true
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 4
+      },
+      "name": "band",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "last",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "impossible",
+        "reachable",
+        "undecided"
+      ],
+      "name": "reach",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 100
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "outside_percent",
+      "type": "double",
+      "required": true
+    }
+  ]
+}

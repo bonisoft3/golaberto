@@ -1,0 +1,49 @@
+{
+  "keep": 0,
+  "path": "/usuario/:id",
+  "paths": {
+    "pt-BR": "/usuario/:id",
+    "es-AR": "/usuario/:id",
+    "en-US": "/user/:id",
+    "it-IT": "/utente/:id",
+    "de-DE": "/benutzer/:id",
+    "fr-FR": "/utilisateur/:id"
+  },
+  "screen": "usuario",
+  "nav": {
+    "label": "usuario",
+    "strip": false
+  },
+  "files": {
+    "adapters": [
+      "shell/handlers/editing-text.js"
+    ],
+    "handlers": [
+      "shell/handlers/page-value.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "renderers": [
+      "shell/renderers/community-history.js",
+      "shell/renderers/media-image.js"
+    ],
+    "html": "shell/screens/usuario.html",
+    "css": "shell/screens/usuario.css"
+  },
+  "slug": "route_user",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

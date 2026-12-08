@@ -1,0 +1,47 @@
+{
+  "keep": 0,
+  "path": "/jogo/:slug/historico",
+  "paths": {
+    "pt-BR": "/jogo/:slug/historico",
+    "es-AR": "/partido/:slug/historial",
+    "en-US": "/match/:slug/history",
+    "it-IT": "/partita/:slug/cronologia",
+    "de-DE": "/spiel/:slug/verlauf",
+    "fr-FR": "/match/:slug/historique"
+  },
+  "screen": "historico-jogo",
+  "nav": {
+    "label": "historico-jogo",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "renderers": [
+      "shell/renderers/community-history.js",
+      "shell/renderers/media-image.js"
+    ],
+    "html": "shell/screens/historico-jogo.html",
+    "css": "shell/screens/historico-jogo.css"
+  },
+  "slug": "route_game",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

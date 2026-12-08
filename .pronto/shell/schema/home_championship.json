@@ -1,0 +1,32 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "ref": "championship",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "region_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "full_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "strength",
+      "type": "double",
+      "required": true
+    }
+  ]
+}

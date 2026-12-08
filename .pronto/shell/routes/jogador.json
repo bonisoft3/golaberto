@@ -1,0 +1,56 @@
+{
+  "keep": 3,
+  "path": "/jogador/:slug",
+  "paths": {
+    "pt-BR": "/jogador/:slug",
+    "es-AR": "/jugador/:slug",
+    "en-US": "/player/:slug",
+    "it-IT": "/giocatore/:slug",
+    "de-DE": "/spieler/:slug",
+    "fr-FR": "/joueur/:slug"
+  },
+  "screen": "jogador",
+  "nav": {
+    "label": "Jogador",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js",
+      "shell/handlers/parity-minutes.js",
+      "shell/handlers/player-csv-fold.js",
+      "shell/handlers/player-csv-seed.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/appearance-off.js",
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js",
+      "shell/renderers/player-csv.js",
+      "shell/renderers/player-rate-per90.js",
+      "shell/renderers/player-position.js",
+      "shell/renderers/player-height.js",
+      "shell/renderers/player-event-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
+    "html": "shell/screens/jogador.html",
+    "css": "shell/screens/jogador.css"
+  },
+  "slug": "route_player",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "populated-dark"
+  ],
+  "streamMutationPrefix": true
+}

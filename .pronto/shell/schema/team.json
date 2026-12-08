@@ -1,0 +1,129 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 60
+      },
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 160
+      },
+      "name": "full_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 80
+      },
+      "name": "city",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 60
+      },
+      "name": "country",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "foundation",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "stadium_id",
+      "ref": "stadium",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "default": "club",
+      "defaulted": true,
+      "enum": [
+        "club",
+        "national"
+      ],
+      "name": "team_type",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "foundation_display",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "search_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "search_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": -90,
+        "intMax": 90
+      },
+      "name": "latitude",
+      "type": "double",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": -180,
+        "intMax": 180
+      },
+      "name": "longitude",
+      "type": "double",
+      "required": false
+    },
+    {
+      "bounds": {
+        "regex": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "slug",
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "logo_key",
+      "type": "string",
+      "required": false
+    }
+  ]
+}

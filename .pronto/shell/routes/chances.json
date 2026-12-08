@@ -1,0 +1,44 @@
+{
+  "keep": 3,
+  "path": "/grupo/:slug/chances",
+  "paths": {
+    "pt-BR": "/grupo/:slug/chances",
+    "es-AR": "/grupo/:slug/chances",
+    "en-US": "/group/:slug/chances",
+    "it-IT": "/gruppo/:slug/probabilita",
+    "de-DE": "/gruppe/:slug/chancen",
+    "fr-FR": "/groupe/:slug/chances"
+  },
+  "screen": "chances",
+  "nav": {
+    "label": "Chances",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [],
+    "renderers": [
+      "shell/renderers/zone-positions.js",
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js",
+      "shell/renderers/position-odds.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css"
+    ],
+    "html": "shell/screens/chances.html",
+    "css": "shell/screens/chances.css"
+  },
+  "slug": "route_group",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "populated-dark"
+  ]
+}

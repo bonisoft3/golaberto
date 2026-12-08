@@ -14469,7 +14469,7 @@
   "rawMigrations": [
     {
       "name": "003_rls.sql",
-      "src": "services/database/sql/003_rls.txt"
+      "src": "services/database/sql/003_rls.sql"
     },
     {
       "name": "004_types.sql",

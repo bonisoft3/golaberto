@@ -1,0 +1,36 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "record_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "enum": [
+        "profile",
+        "comment",
+        "team_comment"
+      ],
+      "name": "kind",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "biography_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "avatar_id",
+      "type": "uuid",
+      "required": false
+    }
+  ]
+}

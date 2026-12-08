@@ -23,7 +23,7 @@ services:
     develop:
       watch:
       - action: sync+restart
-        path: ../docker/Caddyfile
+        path: ../.pronto/docker/Caddyfile
         target: /etc/caddy/Caddyfile
       - action: sync+restart
         path: ../.certs
@@ -41,11 +41,356 @@ services:
         path: ../offline-first-sw.js
         target: /srv/offline-first-sw.js
       - action: rebuild
-        path: ../shell/shell.yaml
-        target: /srv/shell/shell.yaml
+        path: ../.pronto/shell/index.json
+        target: /srv/.pronto/shell/index.json
       - action: rebuild
-        path: ../shell/shell.json
-        target: /srv/shell/shell.json
+        path: ../.pronto/shell/schema/app_user.json
+        target: /srv/.pronto/shell/schema/app_user.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/archive_page.json
+        target: /srv/.pronto/shell/schema/archive_page.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/catalog_filter.json
+        target: /srv/.pronto/shell/schema/catalog_filter.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/category.json
+        target: /srv/.pronto/shell/schema/category.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/championship.json
+        target: /srv/.pronto/shell/schema/championship.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/championship_attendance.json
+        target: /srv/.pronto/shell/schema/championship_attendance.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/comment.json
+        target: /srv/.pronto/shell/schema/comment.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/comment_draft.json
+        target: /srv/.pronto/shell/schema/comment_draft.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/community_access.json
+        target: /srv/.pronto/shell/schema/community_access.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/directory_filter.json
+        target: /srv/.pronto/shell/schema/directory_filter.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/editing_choice.json
+        target: /srv/.pronto/shell/schema/editing_choice.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/editor.json
+        target: /srv/.pronto/shell/schema/editor.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/game.json
+        target: /srv/.pronto/shell/schema/game.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/game_archive.json
+        target: /srv/.pronto/shell/schema/game_archive.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/game_card.json
+        target: /srv/.pronto/shell/schema/game_card.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/game_change.json
+        target: /srv/.pronto/shell/schema/game_change.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/game_edit.json
+        target: /srv/.pronto/shell/schema/game_edit.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/game_importance.json
+        target: /srv/.pronto/shell/schema/game_importance.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/games_view.json
+        target: /srv/.pronto/shell/schema/games_view.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/geography_country.json
+        target: /srv/.pronto/shell/schema/geography_country.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/geography_region.json
+        target: /srv/.pronto/shell/schema/geography_region.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/goal.json
+        target: /srv/.pronto/shell/schema/goal.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/home_championship.json
+        target: /srv/.pronto/shell/schema/home_championship.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/home_feed.json
+        target: /srv/.pronto/shell/schema/home_feed.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/match_head_to_head.json
+        target: /srv/.pronto/shell/schema/match_head_to_head.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/match_lineup.json
+        target: /srv/.pronto/shell/schema/match_lineup.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/match_location.json
+        target: /srv/.pronto/shell/schema/match_location.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/match_probability.json
+        target: /srv/.pronto/shell/schema/match_probability.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/match_probability_scenario.json
+        target: /srv/.pronto/shell/schema/match_probability_scenario.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/match_probability_scenario_event.json
+        target: /srv/.pronto/shell/schema/match_probability_scenario_event.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/match_recent_result.json
+        target: /srv/.pronto/shell/schema/match_recent_result.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/matches_start.json
+        target: /srv/.pronto/shell/schema/matches_start.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/phase.json
+        target: /srv/.pronto/shell/schema/phase.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/phase_clone.json
+        target: /srv/.pronto/shell/schema/phase_clone.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/phase_directory.json
+        target: /srv/.pronto/shell/schema/phase_directory.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/player.json
+        target: /srv/.pronto/shell/schema/player.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/player_appearance.json
+        target: /srv/.pronto/shell/schema/player_appearance.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/player_directory.json
+        target: /srv/.pronto/shell/schema/player_directory.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/player_game.json
+        target: /srv/.pronto/shell/schema/player_game.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/player_merge.json
+        target: /srv/.pronto/shell/schema/player_merge.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/player_stat.json
+        target: /srv/.pronto/shell/schema/player_stat.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/position_chance.json
+        target: /srv/.pronto/shell/schema/position_chance.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/referee.json
+        target: /srv/.pronto/shell/schema/referee.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/stadium.json
+        target: /srv/.pronto/shell/schema/stadium.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/stage_group.json
+        target: /srv/.pronto/shell/schema/stage_group.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/standing.json
+        target: /srv/.pronto/shell/schema/standing.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team.json
+        target: /srv/.pronto/shell/schema/team.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_campaign_point.json
+        target: /srv/.pronto/shell/schema/team_campaign_point.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_championship.json
+        target: /srv/.pronto/shell/schema/team_championship.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_chance.json
+        target: /srv/.pronto/shell/schema/team_chance.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_chart_state.json
+        target: /srv/.pronto/shell/schema/team_chart_state.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_comment.json
+        target: /srv/.pronto/shell/schema/team_comment.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_comment_draft.json
+        target: /srv/.pronto/shell/schema/team_comment_draft.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_directory.json
+        target: /srv/.pronto/shell/schema/team_directory.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_fixture_day.json
+        target: /srv/.pronto/shell/schema/team_fixture_day.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_game.json
+        target: /srv/.pronto/shell/schema/team_game.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_group.json
+        target: /srv/.pronto/shell/schema/team_group.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_odds_progress.json
+        target: /srv/.pronto/shell/schema/team_odds_progress.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_odds_progress_source.json
+        target: /srv/.pronto/shell/schema/team_odds_progress_source.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_odds_progress_state.json
+        target: /srv/.pronto/shell/schema/team_odds_progress_state.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_player.json
+        target: /srv/.pronto/shell/schema/team_player.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_player_history.json
+        target: /srv/.pronto/shell/schema/team_player_history.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_rating.json
+        target: /srv/.pronto/shell/schema/team_rating.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_rating_chart.json
+        target: /srv/.pronto/shell/schema/team_rating_chart.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_roster.json
+        target: /srv/.pronto/shell/schema/team_roster.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/team_roster_total.json
+        target: /srv/.pronto/shell/schema/team_roster_total.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/user_avatar.json
+        target: /srv/.pronto/shell/schema/user_avatar.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/user_biography.json
+        target: /srv/.pronto/shell/schema/user_biography.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/user_directory.json
+        target: /srv/.pronto/shell/schema/user_directory.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/user_pending_upload.json
+        target: /srv/.pronto/shell/schema/user_pending_upload.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/zone.json
+        target: /srv/.pronto/shell/schema/zone.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/zone_chance.json
+        target: /srv/.pronto/shell/schema/zone_chance.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/arquivo.json
+        target: /srv/.pronto/shell/routes/arquivo.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/arquivo-campeonato.json
+        target: /srv/.pronto/shell/routes/arquivo-campeonato.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/publico.json
+        target: /srv/.pronto/shell/routes/publico.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/campeonato-jogadores.json
+        target: /srv/.pronto/shell/routes/campeonato-jogadores.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/jogador-campeonato.json
+        target: /srv/.pronto/shell/routes/jogador-campeonato.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/principal.json
+        target: /srv/.pronto/shell/routes/principal.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/campeonatos.json
+        target: /srv/.pronto/shell/routes/campeonatos.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/jogos.json
+        target: /srv/.pronto/shell/routes/jogos.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/jogo.json
+        target: /srv/.pronto/shell/routes/jogo.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/chances.json
+        target: /srv/.pronto/shell/routes/chances.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/editar.json
+        target: /srv/.pronto/shell/routes/editar.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/equipes.json
+        target: /srv/.pronto/shell/routes/equipes.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/jogadores.json
+        target: /srv/.pronto/shell/routes/jogadores.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/estadios.json
+        target: /srv/.pronto/shell/routes/estadios.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/estadio.json
+        target: /srv/.pronto/shell/routes/estadio.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/arbitros.json
+        target: /srv/.pronto/shell/routes/arbitros.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/arbitro.json
+        target: /srv/.pronto/shell/routes/arbitro.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/equipe.json
+        target: /srv/.pronto/shell/routes/equipe.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/equipe-campeonato.json
+        target: /srv/.pronto/shell/routes/equipe-campeonato.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/jogador.json
+        target: /srv/.pronto/shell/routes/jogador.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/campeonato.json
+        target: /srv/.pronto/shell/routes/campeonato.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/editar-competicao.json
+        target: /srv/.pronto/shell/routes/editar-competicao.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/editar-arbitro.json
+        target: /srv/.pronto/shell/routes/editar-arbitro.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/editar-equipe.json
+        target: /srv/.pronto/shell/routes/editar-equipe.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/editar-estadio.json
+        target: /srv/.pronto/shell/routes/editar-estadio.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/editar-jogador.json
+        target: /srv/.pronto/shell/routes/editar-jogador.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/editar-jogo.json
+        target: /srv/.pronto/shell/routes/editar-jogo.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/escalacao-jogo.json
+        target: /srv/.pronto/shell/routes/escalacao-jogo.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/gerenciar.json
+        target: /srv/.pronto/shell/routes/gerenciar.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/gerenciar-competicoes.json
+        target: /srv/.pronto/shell/routes/gerenciar-competicoes.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/gols-jogo.json
+        target: /srv/.pronto/shell/routes/gols-jogo.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/historico-jogo.json
+        target: /srv/.pronto/shell/routes/historico-jogo.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/inscricoes-jogador.json
+        target: /srv/.pronto/shell/routes/inscricoes-jogador.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/nova-competicao.json
+        target: /srv/.pronto/shell/routes/nova-competicao.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/novo-arbitro.json
+        target: /srv/.pronto/shell/routes/novo-arbitro.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/novo-equipe.json
+        target: /srv/.pronto/shell/routes/novo-equipe.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/novo-estadio.json
+        target: /srv/.pronto/shell/routes/novo-estadio.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/novo-jogador.json
+        target: /srv/.pronto/shell/routes/novo-jogador.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/novo-jogo.json
+        target: /srv/.pronto/shell/routes/novo-jogo.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/usuario.json
+        target: /srv/.pronto/shell/routes/usuario.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/usuarios.json
+        target: /srv/.pronto/shell/routes/usuarios.json
+      - action: rebuild
+        path: ../.pronto/shell/seed/catalog_filter.jsonl
+        target: /srv/shell/seed/catalog_filter.jsonl
+      - action: rebuild
+        path: ../.pronto/shell/seed/directory_filter.jsonl
+        target: /srv/shell/seed/directory_filter.jsonl
+      - action: rebuild
+        path: ../.pronto/shell/seed/games_view.jsonl
+        target: /srv/shell/seed/games_view.jsonl
       - action: rebuild
         path: ../shell/design.css
         target: /srv/shell/design.css
@@ -536,8 +881,14 @@ services:
         path: ../ir.html
         target: /srv/docs/ir.html
       - action: rebuild
-        path: ../ir/card.css
-        target: /srv/docs/ir/card.css
+        path: ../.pronto/ir/card.css
+        target: /srv/docs/.pronto/ir/card.css
+      - action: rebuild
+        path: ../.pronto/ir/cards.js
+        target: /srv/docs/.pronto/ir/cards.js
+      - action: rebuild
+        path: ../.pronto/ir/cards.json
+        target: /srv/docs/.pronto/ir/cards.json
       - action: rebuild
         path: ../acceptance.md
         target: /srv/docs/acceptance.md
@@ -545,131 +896,131 @@ services:
         path: ../DESIGN.md
         target: /srv/docs/DESIGN.md
       - action: rebuild
-        path: ../ir/neighbourhood-app.svg
-        target: /srv/docs/ir/neighbourhood-app.svg
+        path: ../.pronto/ir/neighbourhood-app.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-app.svg
       - action: rebuild
-        path: ../ir/neighbourhood-arbitro.svg
-        target: /srv/docs/ir/neighbourhood-arbitro.svg
+        path: ../.pronto/ir/neighbourhood-arbitro.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-arbitro.svg
       - action: rebuild
-        path: ../ir/neighbourhood-arbitros.svg
-        target: /srv/docs/ir/neighbourhood-arbitros.svg
+        path: ../.pronto/ir/neighbourhood-arbitros.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-arbitros.svg
       - action: rebuild
-        path: ../ir/neighbourhood-arquivo-campeonato.svg
-        target: /srv/docs/ir/neighbourhood-arquivo-campeonato.svg
+        path: ../.pronto/ir/neighbourhood-arquivo-campeonato.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-arquivo-campeonato.svg
       - action: rebuild
-        path: ../ir/neighbourhood-arquivo.svg
-        target: /srv/docs/ir/neighbourhood-arquivo.svg
+        path: ../.pronto/ir/neighbourhood-arquivo.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-arquivo.svg
       - action: rebuild
-        path: ../ir/neighbourhood-campeonato-jogadores.svg
-        target: /srv/docs/ir/neighbourhood-campeonato-jogadores.svg
+        path: ../.pronto/ir/neighbourhood-campeonato-jogadores.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-campeonato-jogadores.svg
       - action: rebuild
-        path: ../ir/neighbourhood-campeonato.svg
-        target: /srv/docs/ir/neighbourhood-campeonato.svg
+        path: ../.pronto/ir/neighbourhood-campeonato.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-campeonato.svg
       - action: rebuild
-        path: ../ir/neighbourhood-campeonatos.svg
-        target: /srv/docs/ir/neighbourhood-campeonatos.svg
+        path: ../.pronto/ir/neighbourhood-campeonatos.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-campeonatos.svg
       - action: rebuild
-        path: ../ir/neighbourhood-chances.svg
-        target: /srv/docs/ir/neighbourhood-chances.svg
+        path: ../.pronto/ir/neighbourhood-chances.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-chances.svg
       - action: rebuild
-        path: ../ir/neighbourhood-editar-arbitro.svg
-        target: /srv/docs/ir/neighbourhood-editar-arbitro.svg
+        path: ../.pronto/ir/neighbourhood-editar-arbitro.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-editar-arbitro.svg
       - action: rebuild
-        path: ../ir/neighbourhood-editar-competicao.svg
-        target: /srv/docs/ir/neighbourhood-editar-competicao.svg
+        path: ../.pronto/ir/neighbourhood-editar-competicao.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-editar-competicao.svg
       - action: rebuild
-        path: ../ir/neighbourhood-editar-equipe.svg
-        target: /srv/docs/ir/neighbourhood-editar-equipe.svg
+        path: ../.pronto/ir/neighbourhood-editar-equipe.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-editar-equipe.svg
       - action: rebuild
-        path: ../ir/neighbourhood-editar-estadio.svg
-        target: /srv/docs/ir/neighbourhood-editar-estadio.svg
+        path: ../.pronto/ir/neighbourhood-editar-estadio.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-editar-estadio.svg
       - action: rebuild
-        path: ../ir/neighbourhood-editar-jogador.svg
-        target: /srv/docs/ir/neighbourhood-editar-jogador.svg
+        path: ../.pronto/ir/neighbourhood-editar-jogador.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-editar-jogador.svg
       - action: rebuild
-        path: ../ir/neighbourhood-editar-jogo.svg
-        target: /srv/docs/ir/neighbourhood-editar-jogo.svg
+        path: ../.pronto/ir/neighbourhood-editar-jogo.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-editar-jogo.svg
       - action: rebuild
-        path: ../ir/neighbourhood-editar.svg
-        target: /srv/docs/ir/neighbourhood-editar.svg
+        path: ../.pronto/ir/neighbourhood-editar.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-editar.svg
       - action: rebuild
-        path: ../ir/neighbourhood-equipe-campeonato.svg
-        target: /srv/docs/ir/neighbourhood-equipe-campeonato.svg
+        path: ../.pronto/ir/neighbourhood-equipe-campeonato.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-equipe-campeonato.svg
       - action: rebuild
-        path: ../ir/neighbourhood-equipe.svg
-        target: /srv/docs/ir/neighbourhood-equipe.svg
+        path: ../.pronto/ir/neighbourhood-equipe.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-equipe.svg
       - action: rebuild
-        path: ../ir/neighbourhood-equipes.svg
-        target: /srv/docs/ir/neighbourhood-equipes.svg
+        path: ../.pronto/ir/neighbourhood-equipes.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-equipes.svg
       - action: rebuild
-        path: ../ir/neighbourhood-escalacao-jogo.svg
-        target: /srv/docs/ir/neighbourhood-escalacao-jogo.svg
+        path: ../.pronto/ir/neighbourhood-escalacao-jogo.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-escalacao-jogo.svg
       - action: rebuild
-        path: ../ir/neighbourhood-estadio.svg
-        target: /srv/docs/ir/neighbourhood-estadio.svg
+        path: ../.pronto/ir/neighbourhood-estadio.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-estadio.svg
       - action: rebuild
-        path: ../ir/neighbourhood-estadios.svg
-        target: /srv/docs/ir/neighbourhood-estadios.svg
+        path: ../.pronto/ir/neighbourhood-estadios.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-estadios.svg
       - action: rebuild
-        path: ../ir/neighbourhood-gerenciar-competicoes.svg
-        target: /srv/docs/ir/neighbourhood-gerenciar-competicoes.svg
+        path: ../.pronto/ir/neighbourhood-gerenciar-competicoes.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-gerenciar-competicoes.svg
       - action: rebuild
-        path: ../ir/neighbourhood-gerenciar.svg
-        target: /srv/docs/ir/neighbourhood-gerenciar.svg
+        path: ../.pronto/ir/neighbourhood-gerenciar.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-gerenciar.svg
       - action: rebuild
-        path: ../ir/neighbourhood-gols-jogo.svg
-        target: /srv/docs/ir/neighbourhood-gols-jogo.svg
+        path: ../.pronto/ir/neighbourhood-gols-jogo.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-gols-jogo.svg
       - action: rebuild
-        path: ../ir/neighbourhood-historico-jogo.svg
-        target: /srv/docs/ir/neighbourhood-historico-jogo.svg
+        path: ../.pronto/ir/neighbourhood-historico-jogo.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-historico-jogo.svg
       - action: rebuild
-        path: ../ir/neighbourhood-inscricoes-jogador.svg
-        target: /srv/docs/ir/neighbourhood-inscricoes-jogador.svg
+        path: ../.pronto/ir/neighbourhood-inscricoes-jogador.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-inscricoes-jogador.svg
       - action: rebuild
-        path: ../ir/neighbourhood-jogador-campeonato.svg
-        target: /srv/docs/ir/neighbourhood-jogador-campeonato.svg
+        path: ../.pronto/ir/neighbourhood-jogador-campeonato.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-jogador-campeonato.svg
       - action: rebuild
-        path: ../ir/neighbourhood-jogador.svg
-        target: /srv/docs/ir/neighbourhood-jogador.svg
+        path: ../.pronto/ir/neighbourhood-jogador.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-jogador.svg
       - action: rebuild
-        path: ../ir/neighbourhood-jogadores.svg
-        target: /srv/docs/ir/neighbourhood-jogadores.svg
+        path: ../.pronto/ir/neighbourhood-jogadores.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-jogadores.svg
       - action: rebuild
-        path: ../ir/neighbourhood-jogo.svg
-        target: /srv/docs/ir/neighbourhood-jogo.svg
+        path: ../.pronto/ir/neighbourhood-jogo.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-jogo.svg
       - action: rebuild
-        path: ../ir/neighbourhood-jogos.svg
-        target: /srv/docs/ir/neighbourhood-jogos.svg
+        path: ../.pronto/ir/neighbourhood-jogos.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-jogos.svg
       - action: rebuild
-        path: ../ir/neighbourhood-nova-competicao.svg
-        target: /srv/docs/ir/neighbourhood-nova-competicao.svg
+        path: ../.pronto/ir/neighbourhood-nova-competicao.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-nova-competicao.svg
       - action: rebuild
-        path: ../ir/neighbourhood-novo-arbitro.svg
-        target: /srv/docs/ir/neighbourhood-novo-arbitro.svg
+        path: ../.pronto/ir/neighbourhood-novo-arbitro.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-novo-arbitro.svg
       - action: rebuild
-        path: ../ir/neighbourhood-novo-equipe.svg
-        target: /srv/docs/ir/neighbourhood-novo-equipe.svg
+        path: ../.pronto/ir/neighbourhood-novo-equipe.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-novo-equipe.svg
       - action: rebuild
-        path: ../ir/neighbourhood-novo-estadio.svg
-        target: /srv/docs/ir/neighbourhood-novo-estadio.svg
+        path: ../.pronto/ir/neighbourhood-novo-estadio.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-novo-estadio.svg
       - action: rebuild
-        path: ../ir/neighbourhood-novo-jogador.svg
-        target: /srv/docs/ir/neighbourhood-novo-jogador.svg
+        path: ../.pronto/ir/neighbourhood-novo-jogador.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-novo-jogador.svg
       - action: rebuild
-        path: ../ir/neighbourhood-novo-jogo.svg
-        target: /srv/docs/ir/neighbourhood-novo-jogo.svg
+        path: ../.pronto/ir/neighbourhood-novo-jogo.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-novo-jogo.svg
       - action: rebuild
-        path: ../ir/neighbourhood-principal.svg
-        target: /srv/docs/ir/neighbourhood-principal.svg
+        path: ../.pronto/ir/neighbourhood-principal.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-principal.svg
       - action: rebuild
-        path: ../ir/neighbourhood-publico.svg
-        target: /srv/docs/ir/neighbourhood-publico.svg
+        path: ../.pronto/ir/neighbourhood-publico.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-publico.svg
       - action: rebuild
-        path: ../ir/neighbourhood-usuario.svg
-        target: /srv/docs/ir/neighbourhood-usuario.svg
+        path: ../.pronto/ir/neighbourhood-usuario.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-usuario.svg
       - action: rebuild
-        path: ../ir/neighbourhood-usuarios.svg
-        target: /srv/docs/ir/neighbourhood-usuarios.svg
+        path: ../.pronto/ir/neighbourhood-usuarios.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-usuarios.svg
       - action: rebuild
         path: ../journal/2026-10-16-date-heading-after.png
         target: /srv/docs/journal/2026-10-16-date-heading-after.png

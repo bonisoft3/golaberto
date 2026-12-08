@@ -1,0 +1,81 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "championship_id",
+      "ref": "championship",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 60
+      },
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "position",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "regex": "^(pt|w|gd|gf|name|g_average|gp|g_aet|head|g_away|bias)(,(pt|w|gd|gf|name|g_average|gp|g_aet|head|g_away|bias))*$"
+      },
+      "default": "pt,w,gd,gf,gp,g_away,name",
+      "defaulted": true,
+      "name": "sort",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 9
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "bonus_points",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 99
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "bonus_points_threshold",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    }
+  ]
+}

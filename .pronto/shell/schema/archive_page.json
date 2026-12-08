@@ -1,0 +1,288 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "owner_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "offset",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "default": 40,
+      "defaulted": true,
+      "name": "next_offset",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "default": 1,
+      "defaulted": true,
+      "name": "page",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "default": "browsing",
+      "defaulted": true,
+      "enum": [
+        "browsing"
+      ],
+      "name": "state",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 80
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "q",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 160
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "q_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "name",
+      "defaulted": true,
+      "enum": [
+        "name",
+        "played",
+        "minutes",
+        "goals",
+        "goals_per90",
+        "contribution",
+        "contribution_per90",
+        "rating"
+      ],
+      "name": "sort",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "1y",
+      "defaulted": true,
+      "enum": [
+        "1m",
+        "3m",
+        "6m",
+        "1y",
+        "5y",
+        "all"
+      ],
+      "name": "period",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "*",
+      "defaulted": true,
+      "enum": [
+        "*",
+        "home",
+        "away"
+      ],
+      "name": "side",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "*",
+      "defaulted": true,
+      "name": "phase",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "*",
+      "defaulted": true,
+      "name": "category",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "championship_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "country",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "country_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "*",
+      "defaulted": true,
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "*",
+      "defaulted": true,
+      "name": "position",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 1000000
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "minimum_minutes",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "default": "true",
+      "defaulted": true,
+      "enum": [
+        "*",
+        "true",
+        "false"
+      ],
+      "name": "played",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "default": "*",
+      "defaulted": true,
+      "name": "week",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "week_day",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "*",
+      "defaulted": true,
+      "name": "round",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "name": "round_value",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "[]",
+      "defaulted": true,
+      "name": "csv_rows",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 10
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "date_from",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 10
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "date_to",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "{}",
+      "defaulted": true,
+      "name": "series_json",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "page_origin",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1,
+        "intMax": 40
+      },
+      "default": 40,
+      "defaulted": true,
+      "name": "page_size",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 10
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "since",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

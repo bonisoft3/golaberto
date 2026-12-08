@@ -1,0 +1,19 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "ref": "app_user",
+      "subject": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "avatar_key",
+      "type": "string",
+      "required": false
+    }
+  ]
+}

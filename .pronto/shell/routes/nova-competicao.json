@@ -1,0 +1,49 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/campeonatos/novo",
+  "paths": {
+    "pt-BR": "/campeonatos/novo",
+    "es-AR": "/campeonatos/nuevo",
+    "en-US": "/championships/new",
+    "it-IT": "/campionati/nuovo",
+    "de-DE": "/wettbewerbe/neu",
+    "fr-FR": "/championnats/nouveau"
+  },
+  "screen": "nova-competicao",
+  "nav": {
+    "label": "New championship",
+    "strip": false
+  },
+  "files": {
+    "adapters": [
+      "shell/handlers/editing-integer.js",
+      "shell/handlers/editing-text.js",
+      "shell/handlers/editing-uuid.js"
+    ],
+    "handlers": [
+      "shell/handlers/blank-null.js",
+      "shell/handlers/editing-choice-event.js",
+      "shell/handlers/search-key.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/editing.css",
+      "shell/shared/competition.css"
+    ],
+    "html": "shell/screens/nova-competicao.html",
+    "css": "shell/screens/nova-competicao.css"
+  },
+  "slug": "route_championships",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

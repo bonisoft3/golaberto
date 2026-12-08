@@ -1,0 +1,35 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "enum": [
+        "1m",
+        "3m",
+        "6m",
+        "1y",
+        "5y",
+        "all"
+      ],
+      "name": "period",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "series_json",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

@@ -117,5 +117,4 @@ FROM scratch AS electric_bayt
 COPY --from=electric_bayt_ctxs /monorepo /monorepo
 COPY --from=golaberto-database_bayt /monorepo /monorepo
 COPY --from=golaberto-migrate_bayt /monorepo /monorepo
-COPY --from=golaberto-airlock-upgrade_bayt /monorepo /monorepo
 COPY --from=golaberto-timer-check_bayt /monorepo /monorepo

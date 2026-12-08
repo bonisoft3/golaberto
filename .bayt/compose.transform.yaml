@@ -29,28 +29,28 @@ services:
     develop:
       watch:
       - action: sync+restart
-        path: ../docker/golaberto-rounds.yaml
+        path: ../.pronto/docker/golaberto-rounds.yaml
         target: /pipelines/golaberto-rounds.yaml
       - action: sync+restart
-        path: ../docker/golaberto-team-enrichment.yaml
+        path: ../.pronto/docker/golaberto-team-enrichment.yaml
         target: /pipelines/golaberto-team-enrichment.yaml
       - action: sync+restart
-        path: ../docker/golaberto-team-profiles.yaml
+        path: ../.pronto/docker/golaberto-team-profiles.yaml
         target: /pipelines/golaberto-team-profiles.yaml
       - action: sync+restart
-        path: ../docker/golaberto-team-directory.yaml
+        path: ../.pronto/docker/golaberto-team-directory.yaml
         target: /pipelines/golaberto-team-directory.yaml
       - action: sync+restart
-        path: ../docker/golaberto-matches-games.yaml
+        path: ../.pronto/docker/golaberto-matches-games.yaml
         target: /pipelines/golaberto-matches-games.yaml
       - action: sync+restart
-        path: ../docker/golaberto-recent-championships.yaml
+        path: ../.pronto/docker/golaberto-recent-championships.yaml
         target: /pipelines/golaberto-recent-championships.yaml
       - action: sync+restart
-        path: ../docker/golaberto-odds-history-day.yaml
+        path: ../.pronto/docker/golaberto-odds-history-day.yaml
         target: /pipelines/golaberto-odds-history-day.yaml
       - action: sync+restart
-        path: ../docker/golaberto-sofascore-admission.yaml
+        path: ../.pronto/docker/golaberto-sofascore-admission.yaml
         target: /pipelines/golaberto-sofascore-admission.yaml
     environment:
       CRUD_URL: http://crud:3000

@@ -1,0 +1,46 @@
+{
+  "keep": 0,
+  "path": "/arbitros",
+  "paths": {
+    "pt-BR": "/arbitros",
+    "es-AR": "/arbitros",
+    "en-US": "/referees",
+    "it-IT": "/arbitri",
+    "de-DE": "/unparteiische",
+    "fr-FR": "/arbitres"
+  },
+  "screen": "arbitros",
+  "nav": {
+    "key": "nav_referees",
+    "label": "Árbitros"
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/catalog.css"
+    ],
+    "html": "shell/screens/arbitros.html",
+    "css": "shell/screens/arbitros.css"
+  },
+  "slug": "route_referees",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "filtered",
+    "no-match",
+    "populated-dark"
+  ]
+}

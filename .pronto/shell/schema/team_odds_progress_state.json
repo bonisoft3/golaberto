@@ -1,0 +1,138 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "group_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "default": "viewing",
+      "defaulted": true,
+      "enum": [
+        "viewing"
+      ],
+      "name": "state",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "*",
+      "defaulted": true,
+      "name": "zone_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": -1,
+        "intMax": 359
+      },
+      "default": -1,
+      "defaulted": true,
+      "name": "snapshot_index",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 359
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "snapshot_last",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 1000
+      },
+      "default": 1000,
+      "defaulted": true,
+      "name": "pointer_x",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "default": "{}",
+      "defaulted": true,
+      "name": "series_json",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "{}",
+      "defaulted": true,
+      "name": "current_json",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": -1,
+        "intMax": 10000
+      },
+      "default": -1,
+      "defaulted": true,
+      "name": "position_number",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 10000
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "position_last",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "default": "current",
+      "defaulted": true,
+      "enum": [
+        "current",
+        "history"
+      ],
+      "name": "table_mode",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 12
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "range_from",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 12
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "range_to",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

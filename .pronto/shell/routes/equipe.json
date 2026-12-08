@@ -1,0 +1,58 @@
+{
+  "keep": 3,
+  "path": "/equipe/:slug",
+  "paths": {
+    "pt-BR": "/equipe/:slug",
+    "es-AR": "/equipo/:slug",
+    "en-US": "/team/:slug",
+    "it-IT": "/squadra/:slug",
+    "de-DE": "/mannschaft/:slug",
+    "fr-FR": "/equipe/:slug"
+  },
+  "screen": "equipe",
+  "nav": {
+    "label": "Equipe",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/fixture-start.js",
+      "shell/handlers/page-value.js",
+      "shell/handlers/search-key.js",
+      "shell/handlers/team-rating-series.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js",
+      "shell/renderers/team-chart.js",
+      "shell/renderers/team-location.js",
+      "shell/renderers/media-image.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "html": "shell/screens/equipe.html",
+    "css": "shell/screens/equipe.css"
+  },
+  "slug": "route_team",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "populated-dark",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success"
+  ],
+  "streamMutationPrefix": true
+}

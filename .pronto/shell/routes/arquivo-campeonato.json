@@ -1,0 +1,47 @@
+{
+  "keep": 0,
+  "path": "/campeonato/:slug/jogos",
+  "paths": {
+    "pt-BR": "/campeonato/:slug/jogos",
+    "es-AR": "/campeonato/:slug/partidos",
+    "en-US": "/championship/:slug/matches",
+    "it-IT": "/campionato/:slug/partite",
+    "de-DE": "/wettbewerb/:slug/spiele",
+    "fr-FR": "/championnat/:slug/matchs"
+  },
+  "screen": "arquivo-campeonato",
+  "nav": {
+    "label": "Championship archive",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/archive-round.js",
+      "shell/handlers/archive-week.js",
+      "shell/handlers/page-value.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
+    "html": "shell/screens/arquivo-campeonato.html",
+    "css": "shell/screens/arquivo-campeonato.css"
+  },
+  "slug": "route_championship",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "populated-dark"
+  ]
+}

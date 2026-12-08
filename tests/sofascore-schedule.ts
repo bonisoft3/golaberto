@@ -1,4 +1,7 @@
-import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "sofascore-schedule", host: "reducer", origin: "authored" });
+
+import { assert, assertEquals } from "@std/assert";
 import { executeMecha, type Machine, walk } from "./platform.ts";
 
 // The schedule's machines as pronto emitted them, stepped in the executor
@@ -41,7 +44,7 @@ const fixture = (status: string, kickoff: string | null, day = "2026-10-27") =>
 const fresh = (family: string) => resource.spawn({ family, due: NOW, owed: [] });
 
 // The cadence tools/sofascore/schedule.py set: the expected delays are ScheduleTest's.
-Deno.test("a round is asked again by its soonest owed fixture's distance to kickoff", async () => {
+testCase("a round is asked again by its soonest owed fixture's distance to kickoff", async () => {
   const delay = async (owed: unknown[]) => (await resource.accepted(await fresh("round"), "fetched", answer(owed))).due - NOW;
   assertEquals(await delay([fixture("in_progress", "2026-10-27T11:00:00Z")]), 20 * MINUTE);
   assertEquals(await delay([fixture("scheduled", "2026-10-27T14:00:00Z")]), 2 * HOUR);
@@ -52,7 +55,7 @@ Deno.test("a round is asked again by its soonest owed fixture's distance to kick
   assertEquals(await delay([fixture("scheduled", null, "2026-10-29")]), 4 * HOUR);
 });
 
-Deno.test("an incomplete detail retries at 20 minutes, 2 hours, a day and a week, then goes to review", async () => {
+testCase("an incomplete detail retries at 20 minutes, 2 hours, a day and a week, then goes to review", async () => {
   let state = await fresh("lineups");
   const delays: (number | string)[] = [];
   for (let i = 0; i < 5; i++) {
@@ -63,20 +66,20 @@ Deno.test("an incomplete detail retries at 20 minutes, 2 hours, a day and a week
   assertEquals(state.due, 0);
 });
 
-Deno.test("a complete detail is corrected once the next day, then is done", async () => {
+testCase("a complete detail is corrected once the next day, then is done", async () => {
   let state = await resource.accepted(await fresh("incidents"), "fetched", answer([], { complete: true }));
   assertEquals([state.phase, state.due - NOW], ["idle", DAY]);
   state = await resource.accepted(state, "fetched", answer([], { complete: true }));
   assertEquals([state.phase, state.due], ["done", 0]);
 });
 
-Deno.test("a pair completed by its other half owes only its next-day check", async () => {
+testCase("a pair completed by its other half owes only its next-day check", async () => {
   const state = await resource.accepted(await fresh("lineups"), "paired", {});
   assertEquals([state.phase, state.due - NOW, state.complete_checks], ["idle", DAY, 1]);
   assertEquals((await resource.accepted(state, "fetched", answer([], { complete: true }))).phase, "done");
 });
 
-Deno.test("a failure waits for Retry-After, or backs off from a minute doubling to 4 hours 16 minutes", async () => {
+testCase("a failure waits for Retry-After, or backs off from a minute doubling to 4 hours 16 minutes", async () => {
   const after = async (retry_at: number, failures = 0) => {
     const state = { ...(await fresh("round")), failures };
     return (await resource.accepted(state, "failed", { status: 503, retry_at })).due - NOW;
@@ -88,7 +91,7 @@ Deno.test("a failure waits for Retry-After, or backs off from a minute doubling 
   assertEquals(await after(0, 20), 4 * HOUR + 16 * MINUTE);
 });
 
-Deno.test("five failed fetches send a detail to review, while a round keeps backing off", async () => {
+testCase("five failed fetches send a detail to review, while a round keeps backing off", async () => {
   let detail = await fresh("incidents");
   let round = await fresh("round");
   for (let i = 0; i < 5; i++) {
@@ -100,7 +103,7 @@ Deno.test("five failed fetches send a detail to review, while a round keeps back
   assertEquals((await resource.accepted(round, "fetched", answer([fixture("scheduled", "2026-11-16T12:00:00Z")]))).failures, 0);
 });
 
-Deno.test("a terminal event is checked once the next day, then stops", async () => {
+testCase("a terminal event is checked once the next day, then stops", async () => {
   const done = answer([fixture("finished", "2026-10-27T11:00:00Z")], { kept: true, terminal: true });
   let state = await resource.accepted(await fresh("event"), "fetched", done);
   assertEquals([state.phase, state.due - NOW, state.settled], ["idle", DAY, true]);
@@ -108,7 +111,7 @@ Deno.test("a terminal event is checked once the next day, then stops", async () 
   assertEquals([state.phase, state.due], ["done", 0]);
 });
 
-Deno.test("a cache's max-age holds a resource back, and a season past its end is audited weekly", async () => {
+testCase("a cache's max-age holds a resource back, and a season past its end is audited weekly", async () => {
   const cached = await resource.accepted(await fresh("round"), "fetched", answer([fixture("in_progress", "2026-10-27T11:00:00Z")], { max_age: 7200 }));
   assertEquals(cached.due - NOW, 2 * HOUR);
   const ends = Date.parse("2026-08-01T00:00:00Z");
@@ -119,7 +122,7 @@ Deno.test("a cache's max-age holds a resource back, and a season past its end is
   assertEquals((await resource.accepted(await fresh("rounds"), "fetched", answer([], { ends }))).phase, "done");
 });
 
-Deno.test("an admitted request owns its resource until it answers, fails, or is given up as stuck", async () => {
+testCase("an admitted request owns its resource until it answers, fails, or is given up as stuck", async () => {
   const due = await resource.accepted(await fresh("round"), "xstate.after.ripe.idle", {});
   assertEquals(due.phase, "due");
   const acquiring = await resource.accepted(due, "admitted", { request: crypto.randomUUID() });
@@ -131,7 +134,7 @@ Deno.test("an admitted request owns its resource until it answers, fails, or is 
   assertEquals((await resource.step(await fresh("round"), "admitted", { request: "x" })).kind, "rejected");
 });
 
-Deno.test("a seen fixture pulls an untroubled resource's next ask forward, never back", async () => {
+testCase("a seen fixture pulls an untroubled resource's next ask forward, never back", async () => {
   const later = await resource.spawn({ family: "event", due: 0, owed: [fixture("scheduled", "2026-11-16T12:00:00Z")] });
   assertEquals(later.due - NOW, 7 * DAY);
   const hastened = await resource.step(later, "hasten", { owed: [fixture("scheduled", "2026-10-27T14:00:00Z")] });
@@ -144,7 +147,7 @@ Deno.test("a seen fixture pulls an untroubled resource's next ask forward, never
   assertEquals((await resource.accepted(troubled, "hasten", { owed: [fixture("in_progress", "2026-10-27T11:00:00Z")] })).due, troubled.due);
 });
 
-Deno.test("the provider pauses on 401 and 403 until resumed, and blocks on 429 until its instant", async () => {
+testCase("the provider pauses on 401 and 403 until resumed, and blocks on 429 until its instant", async () => {
   const open = await provider.spawn({});
   assertEquals((await provider.accepted(open, "refused", { status: 503, until: 0 })).phase, "open");
   const blocked = await provider.accepted(open, "refused", { status: 429, until: NOW + 10 * MINUTE });
@@ -160,7 +163,7 @@ Deno.test("the provider pauses on 401 and 403 until resumed, and blocks on 429 u
 
 // Random events from every phase never crash the rules or break their
 // invariant; a resource reaches every phase from its first one.
-Deno.test("the schedule's reducers hold their invariants under a random walk", async () => {
+testCase("the schedule's reducers hold their invariants under a random walk", async () => {
   const open = await provider.spawn({});
   const blocked = await provider.accepted(open, "refused", { status: 429, until: NOW + MINUTE });
   const paused = await provider.accepted(open, "refused", { status: 401, until: 0 });

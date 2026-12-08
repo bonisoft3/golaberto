@@ -1,0 +1,71 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "game_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "version",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "actor_id",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "actor_handle",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "game_slug",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "game_day",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "home_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "away_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "championship_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "changes_json",
+      "type": "string",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "created_at",
+      "type": "timestamp",
+      "required": true
+    }
+  ]
+}

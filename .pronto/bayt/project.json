@@ -1,0 +1,3108 @@
+{
+  "files": {
+    "checks.yaml": {
+      "say": {
+        "integrate": {
+          "rulemap": {
+            "builtin": {
+              "stop": false
+            },
+            "mechaSqlCoverage": {
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); let mecha = (run-mise where github:bonisoft3/mecha | str trim); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries', MECHA_SQL_REPORT: '.pronto/development/mecha-sql-coverage.json'} { deno test --no-config --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$omnishell test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --lock tests/deno.lock --frozen --allow-write=.pronto/development --allow-read --allow-env tests/mecha-coverage.integration.test.ts }"
+                },
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let mecha = (run-mise where github:bonisoft3/mecha | str trim); let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); run-mise exec -- deno run --config ($mecha | path join packages machine-test deno.json) --lock ($mecha | path join packages machine-test deno.lock) --frozen --allow-read --allow-env --allow-run=docker --allow-net=127.0.0.1 --allow-write=.pronto/development ($mecha | path join packages machine-test check-sql.ts) . $pronto $omnishell .pronto/development/mecha-native-coverage.json --native --replay .pronto/development/mecha-sql-coverage.json"
+                }
+              ]
+            },
+            "replay": {
+              "cmds": [
+                {
+                  "do": "use integrate.nu; integrate --bake --no-up --with-buildx --target ci-replay"
+                }
+              ]
+            },
+            "pronto-integrate-0": {
+              "priority": 0,
+              "cmds": [
+                {
+                  "do": "use integrate.nu; integrate --bake --no-up --with-buildx --target ci-renderer"
+                }
+              ]
+            },
+            "pronto-integrate-1": {
+              "priority": 1,
+              "cmds": [
+                {
+                  "do": "use integrate.nu; integrate --bake --no-up --with-buildx --target ci-acceptance,ci-constraints,ci-statistics-live"
+                }
+              ]
+            },
+            "visual": {
+              "cmds": [
+                {
+                  "do": "use integrate.nu; integrate --bake --no-up --with-buildx --target ci-visual"
+                }
+              ]
+            }
+          },
+          "jobs": 2
+        },
+        "launch": {
+          "rulemap": {
+            "builtin": {
+              "cmds": [
+                {
+                  "do": "if not ('.certs/localhost.pem' | path exists) { mkdir .certs; mise exec -- mkcert -cert-file .certs/localhost.pem -key-file .certs/localhost-key.pem localhost 127.0.0.1 ::1 }"
+                },
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ($pronto | path join deno.json) --allow-read --allow-write=. --allow-run --allow-env ($pronto | path join launch-watch.ts)",
+                  "use": "./tools.nu"
+                }
+              ]
+            }
+          }
+        },
+        "lint": {
+          "rulemap": {
+            "cue": {
+              "cmds": [
+                {
+                  "do": "mise exec -- cue vet -c ./..."
+                }
+              ]
+            },
+            "rpk": {
+              "cmds": [
+                {
+                  "do": "mise exec -- redpanda-connect lint --skip-env-var-check .pronto/docker/golaberto-rounds.yaml .pronto/docker/golaberto-team-enrichment.yaml .pronto/docker/golaberto-team-profiles.yaml .pronto/docker/golaberto-team-directory.yaml .pronto/docker/golaberto-matches-games.yaml .pronto/docker/golaberto-recent-championships.yaml .pronto/docker/golaberto-odds-history-day.yaml .pronto/docker/golaberto-sofascore-admission.yaml"
+                }
+              ]
+            },
+            "test-lint": {
+              "cmds": [
+                {
+                  "do": "mise exec -- deno lint tests/battery.ts tests/mecha-coverage.test.ts tests/mecha-coverage.integration.test.ts tests/released-migrations.ts tests/sofascore-schedule.ts"
+                }
+              ]
+            },
+            "facts": {
+              "priority": 1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ($pronto | path join deno.json) --allow-read --allow-run --allow-env ($pronto | path join check-facts.ts) ."
+                }
+              ]
+            },
+            "sql": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ($pronto | path join deno.json) --allow-read --allow-run --allow-env ($pronto | path join check-sql.ts) ."
+                }
+              ]
+            },
+            "identity": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ($pronto | path join deno.json) --allow-read --allow-run --allow-env ($pronto | path join identity.ts) check ."
+                }
+              ]
+            },
+            "outcomes": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ($pronto | path join deno.json) --allow-read ($pronto | path join check-verification.ts) . --omnishell (run-mise where github:bonisoft3/omnishell | str trim)"
+                }
+              ]
+            },
+            "mecha": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ($pronto | path join deno.json) --allow-read ($pronto | path join check-mecha.ts) ."
+                }
+              ]
+            },
+            "admit": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ((run-mise where github:bonisoft3/mecha | str trim) | path join services compute deno.json) --frozen --unstable-worker-options --allow-read --allow-env ((run-mise where github:bonisoft3/mecha | str trim) | path join services compute admit.ts) \"computations/standings.js=TextEncoder\" \"computations/team_ratings.js=TextEncoder\" \"computations/player_ratings.js=TextEncoder\" \"computations/chances.js=TextEncoder\" \"computations/cards.js=TextEncoder\" \"computations/player_stats.js=TextEncoder\" \"computations/odds_history.js=TextEncoder\""
+                }
+              ]
+            },
+            "admitEffects": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ((run-mise where github:bonisoft3/mecha | str trim) | path join services airlock deno.json) --frozen --unstable-worker-options --allow-read --allow-env ((run-mise where github:bonisoft3/mecha | str trim) | path join services airlock admit.ts) .pronto/airlock/effects.json ."
+                }
+              ]
+            },
+            "caddy": {
+              "cmds": [
+                {
+                  "do": "with-env {ELECTRIC_SECRET: lint, ORIGIN: lint} { mise exec -- caddy adapt --config .pronto/docker/Caddyfile --adapter caddyfile out> (if $nu.os-info.name == \"windows\" { \"NUL\" } else { \"/dev/null\" }) }"
+                }
+              ]
+            },
+            "handlers": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; run-mise exec -- omnishell check handlers ."
+                }
+              ]
+            },
+            "markup": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; run-mise exec -- omnishell check markup ."
+                }
+              ]
+            },
+            "derive": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ($pronto | path join deno.json) --allow-read=. ($pronto | path join derive.ts) --self-test"
+                }
+              ]
+            },
+            "types": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let files = do { cd $pronto; [ ...(glob --no-dir --exclude [*_test.ts *.test.ts mecha-fixtures.ts effects-fixtures.ts refresh-portable-types.ts mecha-xstate-entry.ts mecha-xstate-bundle.ts cortex-conformance.ts access-test-fixture.ts mecha-snapshot-fixture.ts bundle/mecha-edge-fixture.ts] '*.ts') ...(glob --no-dir 'scales/*.ts') ...(glob --no-dir --exclude [*_test.ts *.test.ts] 'verify/*.ts') ] }; run-mise exec -- deno check --config ($pronto | path join deno.json) ...$files"
+                }
+              ]
+            },
+            "proto": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ($pronto | path join deno.json) --allow-read --allow-run --allow-env ($pronto | path join check-proto.ts) ."
+                }
+              ]
+            }
+          }
+        },
+        "release": {
+          "rulemap": {
+            "docker": {
+              "cmds": [
+                {
+                  "do": "docker compose build release-docker"
+                },
+                {
+                  "do": "if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default \"\") in [\"\" \"false\" \"0\"] { release --skip=validate --clean } else { release --snapshot --skip=validate --clean }",
+                  "use": "./release.nu"
+                },
+                {
+                  "do": "if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default \"\") in [\"\" \"false\" \"0\"] { use semver.nu [tag-on-head]; let tag = (tag-on-head); if ($tag | is-empty) { error make {msg: \"no release tag on HEAD to push\"} }; git push origin $tag; let image_tag = ($tag | path basename); with-env { BAYT_IMAGE_TAG: $image_tag } { docker compose build release-docker; docker compose push release-docker } }"
+                }
+              ],
+              "platform": "docker"
+            },
+            "gcp": {
+              "platform": "gcp",
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- nu ($pronto | path join gcp release.nu)"
+                }
+              ]
+            },
+            "k8s": {
+              "platform": "k8s",
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- nu ($pronto | path join k8s release.nu)"
+                }
+              ]
+            },
+            "deployment-docker": {
+              "platform": "docker",
+              "cmds": [
+                {
+                  "do": "load-env {\"PRONTO_DEPLOYMENT\":\"docker\",\"SAY_RELEASE_ARGS_NAME\":\"golaberto\"}; docker compose build release-docker"
+                },
+                {
+                  "do": "load-env {\"PRONTO_DEPLOYMENT\":\"docker\",\"SAY_RELEASE_ARGS_NAME\":\"golaberto\"}; if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default \"\") in [\"\" \"false\" \"0\"] { release --skip=validate --clean } else { release --snapshot --skip=validate --clean }",
+                  "use": "./release.nu"
+                },
+                {
+                  "do": "load-env {\"PRONTO_DEPLOYMENT\":\"docker\",\"SAY_RELEASE_ARGS_NAME\":\"golaberto\"}; if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | default \"\") in [\"\" \"false\" \"0\"] { use semver.nu [tag-on-head]; let tag = (tag-on-head); if ($tag | is-empty) { error make {msg: \"no release tag on HEAD to push\"} }; git push origin $tag; let image_tag = ($tag | path basename); with-env { BAYT_IMAGE_TAG: $image_tag } { docker compose build release-docker; docker compose push release-docker } }"
+                }
+              ],
+              "priority": -1,
+              "stop": true
+            },
+            "deployment-k8s": {
+              "platform": "k8s",
+              "cmds": [
+                {
+                  "do": "load-env {\"PRONTO_DEPLOYMENT\":\"k8s\",\"SAY_RELEASE_ARGS_DOMAIN\":\"golaberto.localhost\",\"SAY_RELEASE_ARGS_NAME\":\"golaberto\"}; use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- nu ($pronto | path join k8s release.nu)"
+                }
+              ],
+              "priority": -1,
+              "stop": true
+            },
+            "deployment-gcp": {
+              "platform": "gcp",
+              "cmds": [
+                {
+                  "do": "load-env {\"PRONTO_DEPLOYMENT\":\"gcp\",\"SAY_RELEASE_ARGS_NAME\":\"golaberto\"}; use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- nu ($pronto | path join gcp release.nu)"
+                }
+              ],
+              "priority": -1,
+              "stop": true
+            }
+          }
+        },
+        "self": {
+          "version": "v0.51.1"
+        },
+        "doctor": {
+          "do": "use tools.nu [run-mise]; run-mise exec -- cue version; run-mise exec -- deno --version; run-mise where github:bonisoft3/pronto"
+        },
+        "build": {
+          "do": "null"
+        },
+        "generate": {
+          "rulemap": {
+            "duckstream": {
+              "priority": 0,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); deno run --config ($pronto | path join deno.json) --lock ($pronto | path join deno.lock) --frozen -A duckstream/build.ts --compile"
+                }
+              ]
+            },
+            "computeSteps": {
+              "priority": 0,
+              "cmds": [
+                {
+                  "do": "let mecha = (^mise where github:bonisoft3/mecha | str trim); let sources = ('WyJkdWNrc3RyZWFtL2JvdW5kZWQtc3RhbmRpbmdzLnRzIiwiZHVja3N0cmVhbS9ib3VuZGVkLXRlYW0tcmF0aW5ncy50cyIsImR1Y2tzdHJlYW0vYm91bmRlZC1wbGF5ZXItcmF0aW5ncy50cyIsImR1Y2tzdHJlYW0vYm91bmRlZC1jaGFuY2VzLnRzIiwiZHVja3N0cmVhbS9ib3VuZGVkLWNhcmRzLnRzIiwiZHVja3N0cmVhbS9ib3VuZGVkLXBsYXllci1zdGF0cy50cyIsImR1Y2tzdHJlYW0vYm91bmRlZC1vZGRzLWhpc3RvcnkudHMiXQ==' | decode base64 | decode utf-8 | from json); ^mise exec -- deno run -A --frozen --config ($mecha | path join 'services/compute/deno.json') ($mecha | path join 'services/compute/step-build.ts') ...$sources"
+                }
+              ]
+            },
+            "omnishell": {
+              "priority": 0,
+              "cmds": [
+                {
+                  "do": "if ('program.cue' | path exists) { use tools.nu [run-mise]; run-mise exec -- omnishell mode . | save --force program_terminal.cue }"
+                }
+              ]
+            },
+            "auto-cue": {
+              "cmds": [
+                {
+                  "use": "./tools.nu",
+                  "do": "if ('pronto/generate_tool.cue' | path exists) { tools run-cue cmd generate ./pronto }"
+                }
+              ]
+            },
+            "pronto": {
+              "priority": 1,
+              "cmds": [
+                {
+                  "do": "if ('program.cue' | path exists) { use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run --config ($pronto | path join deno.json) --allow-read --allow-write=. --allow-run --allow-env ($pronto | path join write.ts) . }"
+                }
+              ]
+            },
+            "auto-bayt": {
+              "priority": 2,
+              "cmds": [
+                {
+                  "do": "auto-bayt",
+                  "use": "./auto-bayt.nu"
+                }
+              ]
+            }
+          }
+        },
+        "setup": {
+          "rulemap": {
+            "builtin": {
+              "cmds": [
+                {
+                  "do": "setup",
+                  "use": "./setup.nu"
+                },
+                {
+                  "do": "mkdir .certs"
+                },
+                {
+                  "do": "mise exec -- mkcert -cert-file .certs/localhost.pem -key-file .certs/localhost-key.pem localhost 127.0.0.1 ::1"
+                },
+                {
+                  "do": "print 'the browser trusts this certificate only once you run: mise exec -- mkcert -install'"
+                }
+              ]
+            }
+          }
+        },
+        "test": {
+          "rulemap": {
+            "builtin": {
+              "stop": false,
+              "cmds": [
+                {
+                  "do": "test",
+                  "use": "./test.nu"
+                }
+              ]
+            },
+            "mechaCoverage": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); let mecha = (run-mise where github:bonisoft3/mecha | str trim); deno test --no-config --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$omnishell test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --lock tests/deno.lock --frozen --unstable-raw-imports --allow-read --allow-env tests/mecha-coverage.test.ts"
+                }
+              ]
+            },
+            "seed-data": {
+              "cmds": [
+                {
+                  "do": "python3 -m unittest discover -s tools -p seed_sql_test.py"
+                }
+              ]
+            },
+            "phase-rounds": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; with-env {REDIS_URL: 'redis://localhost:6379'} { mise exec -- redpanda-connect test -r ((run-mise where github:bonisoft3/mecha | str trim) | path join services/transform/cdc-trace.yaml) pipelines/rounds.yaml }"
+                }
+              ]
+            },
+            "image-renderers": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/image-renderers.ts tests/weekday-renderer.ts"
+                }
+              ]
+            },
+            "team-chart-renderer": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/team-chart-renderer.ts"
+                }
+              ]
+            },
+            "read-capture": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen tests/read-capture.ts"
+                }
+              ]
+            },
+            "directory-pagination": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen -A tests/directory-pagination.ts"
+                }
+              ]
+            },
+            "team-enrichment-import": {
+              "cmds": [
+                {
+                  "do": "python3 -m unittest discover -s tools -p team_enrichment_import_test.py"
+                }
+              ]
+            },
+            "cloudflare-policy": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); mise exec -- deno test -A --no-check --config ($pronto | path join deno.json) --lock ($pronto | path join deno.lock) --frozen tools/publish-cloudflare.test.ts"
+                },
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); let mecha = (run-mise where github:bonisoft3/mecha | str trim); mise exec -- deno test -A --no-check --no-config --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --lock tests/deno.lock --frozen tools/bootstrap-cloudflare.test.ts"
+                }
+              ]
+            },
+            "duckstream": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); deno run --config ($pronto | path join deno.json) --lock ($pronto | path join deno.lock) --frozen --allow-read duckstream/build.ts --check"
+                },
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); let mecha = (run-mise where github:bonisoft3/mecha | str trim); deno test --no-config --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --lock tests/deno.lock --frozen -A --unstable-worker-options duckstream/queries_test.ts duckstream/physical_test.ts duckstream/bounded-ratings_test.ts duckstream/bounded-chances_test.ts duckstream/bounded-projection_test.ts duckstream/standings_test.ts duckstream/standings-execution_test.ts duckstream/projections_test.ts tests/portable-projections_test.ts tests/odds-history-replay.ts tests/odds-history-capture-boundary.ts"
+                }
+              ]
+            },
+            "hosted-verification-dom": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); deno test --config ($pronto | path join deno.json) --lock ($pronto | path join deno.lock) --frozen --allow-read --allow-env tests/verify-dom_test.ts"
+                }
+              ]
+            },
+            "route-localization": {
+              "cmds": [
+                {
+                  "do": "mise exec -- deno test --config tests/deno.json --lock tests/deno.lock --frozen --allow-read tests/route-localization.ts"
+                }
+              ]
+            },
+            "released-migrations": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); let mecha = (run-mise where github:bonisoft3/mecha | str trim); deno test --no-config --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$omnishell test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --lock tests/deno.lock --frozen --unstable-raw-imports --allow-read --allow-env tests/released-migrations.ts"
+                }
+              ]
+            },
+            "archive-controls": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/archive-controls.ts"
+                }
+              ]
+            },
+            "hosted-verification": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); deno test --config ($pronto | path join deno.json) --lock ($pronto | path join deno.lock) --frozen --allow-read --allow-write --allow-env tests/verify_test.ts"
+                }
+              ]
+            },
+            "match-score": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/match-score.ts"
+                }
+              ]
+            },
+            "geography-label": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/geography-label.ts"
+                }
+              ]
+            },
+            "player-csv": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/player-csv.ts"
+                }
+              ]
+            },
+            "editing-controls": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/editing-controls.ts"
+                }
+              ]
+            },
+            "player-standalone": {
+              "cmds": [
+                {
+                  "do": "mise exec -- deno run --no-config --allow-read --allow-write --allow-run=mise tests/dependency-test.ts --no-config --unstable-sloppy-imports --no-lock --allow-read tests/player-standalone.ts"
+                }
+              ]
+            },
+            "community-import": {
+              "cmds": [
+                {
+                  "do": "python3 -m unittest discover -s tools -p community_import_test.py"
+                }
+              ]
+            },
+            "community-standalone": {
+              "cmds": [
+                {
+                  "do": "mise exec -- deno run --no-config --allow-read --allow-write --allow-run=mise tests/dependency-test.ts --no-config --unstable-sloppy-imports --no-lock --allow-read tests/community-standalone.ts"
+                }
+              ]
+            },
+            "community-directory": {
+              "cmds": [
+                {
+                  "do": "mise exec -- deno run --no-config --allow-read --allow-write --allow-run=mise tests/dependency-test.ts --config tests/deno.json --frozen --allow-read --allow-env --allow-net --allow-sys tests/user-directory-read.ts"
+                }
+              ]
+            },
+            "community-controls": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/community-controls.ts"
+                }
+              ]
+            },
+            "match-context-renderer": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-env tests/match-context-renderer.ts"
+                }
+              ]
+            },
+            "match-probability-renderer": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/match-probability-renderer.ts tests/match-probability-events.ts"
+                }
+              ]
+            },
+            "media-controls": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/media-controls.ts"
+                }
+              ]
+            },
+            "odds-progress-renderer": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/odds-progress-renderer.ts tests/odds-progress-controls.ts tests/position-odds-renderer.ts tests/position-odds-controls.ts tests/position-odds-hover.ts"
+                }
+              ]
+            },
+            "sofascore-normalize": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/sofascore-normalize.ts"
+                }
+              ]
+            },
+            "sofascore-reconcile": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); mise exec -- deno test --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-read --allow-env tests/sofascore-reconcile.ts"
+                }
+              ]
+            },
+            "sofascore-adapter": {
+              "cmds": [
+                {
+                  "do": "python3 -m unittest discover -s tools/sofascore -p 'test_*.py'"
+                }
+              ]
+            },
+            "sofascore-fetch": {
+              "cmds": [
+                {
+                  "do": "docker run --rm -v $\"($env.PWD)/tools/sofascore-fetch:/src:ro\" -v golaberto-sofascore-fetch-cargo:/usr/local/cargo/registry -v golaberto-sofascore-fetch-target:/target -e CARGO_TARGET_DIR=/target -w /src rust:1.88.0-bookworm@sha256:af306cfa71d987911a781c37b59d7d67d934f49684058f96cf72079c3626bfe0 sh -c 'apt-get update -qq && apt-get install -y -qq --no-install-recommends cmake clang libclang-dev perl ca-certificates >/dev/null && cargo test --release --locked'"
+                }
+              ]
+            },
+            "sofascore-schedule": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let omnishell = (run-mise where github:bonisoft3/omnishell | str trim); let mecha = (run-mise where github:bonisoft3/mecha | str trim); deno test --no-config --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$omnishell test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --lock tests/deno.lock --frozen --allow-read --allow-env tests/sofascore-schedule.ts"
+                }
+              ]
+            },
+            "computations": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); if ('computations' | path exists) { run-mise exec -- deno test --config ((run-mise where github:bonisoft3/mecha | str trim) | path join services compute deno.json) --frozen --permit-no-files --unstable-worker-options --allow-read --allow-ffi --allow-env --allow-sys=homedir computations }"
+                }
+              ]
+            },
+            "i18n": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; run-mise exec -- omnishell check i18n ."
+                }
+              ]
+            },
+            "machines": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; run-mise exec -- omnishell check machines ."
+                }
+              ]
+            },
+            "battery": {
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; run-mise exec -- omnishell check battery ."
+                }
+              ]
+            }
+          },
+          "jobs": 8
+        },
+        "verify": {
+          "rulemap": {
+            "gcp": {
+              "platform": "gcp",
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); if ('SAY_VERIFY_ARGS_DOMAIN' in $env) or ([$env.SAY_VERIFY_ARGS_TARGET? $env.APP_URL?] | compact | any {|v| $v != \"\"}) { run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform gcp --mecha (run-mise where github:bonisoft3/mecha | str trim) ...(if ('SAY_VERIFY_ARGS_DOMAIN' in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else { [] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] }) } else if ([$env.SAY_VERIFY_ARGS_TIER? $env.SAY_VERIFY_ARGS_HEADLESS? $env.SAY_VERIFY_ARGS_SESSION?] | compact | any {|v| $v != \"\"}) { run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform gcp --mecha (run-mise where github:bonisoft3/mecha | str trim) ...['--target' (run-mise exec -- nu ($pronto | path join gcp verify.nu) address | str trim)] ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] }) } else { run-mise exec -- nu ($pronto | path join gcp verify.nu) }"
+                }
+              ]
+            },
+            "k8s": {
+              "platform": "k8s",
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform k8s --mecha (run-mise where github:bonisoft3/mecha | str trim) ...(if ('SAY_VERIFY_ARGS_DOMAIN' in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else { [] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })"
+                }
+              ]
+            },
+            "deployment-k8s": {
+              "platform": "k8s",
+              "cmds": [
+                {
+                  "do": "load-env {\"PRONTO_DEPLOYMENT\":\"k8s\",\"SAY_VERIFY_ARGS_DOMAIN\":\"golaberto.localhost\",\"SAY_VERIFY_ARGS_NAME\":\"golaberto\"}; use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform k8s --mecha (run-mise where github:bonisoft3/mecha | str trim) ...(if ('SAY_VERIFY_ARGS_DOMAIN' in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else { [] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })"
+                }
+              ],
+              "priority": -1,
+              "stop": true
+            },
+            "deployment-gcp": {
+              "platform": "gcp",
+              "cmds": [
+                {
+                  "do": "load-env {\"PRONTO_DEPLOYMENT\":\"gcp\",\"SAY_VERIFY_ARGS_NAME\":\"golaberto\"}; use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); if ('SAY_VERIFY_ARGS_DOMAIN' in $env) or ([$env.SAY_VERIFY_ARGS_TARGET? $env.APP_URL?] | compact | any {|v| $v != \"\"}) { run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform gcp --mecha (run-mise where github:bonisoft3/mecha | str trim) ...(if ('SAY_VERIFY_ARGS_DOMAIN' in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else { [] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] }) } else if ([$env.SAY_VERIFY_ARGS_TIER? $env.SAY_VERIFY_ARGS_HEADLESS? $env.SAY_VERIFY_ARGS_SESSION?] | compact | any {|v| $v != \"\"}) { run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform gcp --mecha (run-mise where github:bonisoft3/mecha | str trim) ...['--target' (run-mise exec -- nu ($pronto | path join gcp verify.nu) address | str trim)] ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] }) } else { run-mise exec -- nu ($pronto | path join gcp verify.nu) }"
+                }
+              ],
+              "priority": -1,
+              "stop": true
+            }
+          }
+        }
+      }
+    },
+    "presentation.json": {
+      "dockerfile": "FROM caddy:2.11.7-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f AS caddy\nWORKDIR /pronto\nRUN mkdir -p /pronto/.pronto/live/readiness\nCOPY .pronto/docker/Caddyfile /pronto/.pronto/docker/Caddyfile\nCOPY .certs/ /pronto/.certs/\nCOPY .pronto/live/srv/ /pronto/.pronto/live/srv/\nCOPY .pronto/live/omnishell/ /pronto/.pronto/live/omnishell/",
+      "caddyfile": ".pronto/docker/Caddyfile",
+      "caddy": {
+        "watch": [
+          {
+            "action": "sync",
+            "path": "../.pronto/live/readiness",
+            "target": "/pronto/.pronto/live/readiness",
+            "initial_sync": true
+          },
+          {
+            "action": "sync+restart",
+            "path": "../.pronto/docker/Caddyfile",
+            "target": "/pronto/.pronto/docker/Caddyfile",
+            "initial_sync": true
+          },
+          {
+            "action": "sync+restart",
+            "path": "../.certs",
+            "target": "/pronto/.certs",
+            "initial_sync": true
+          }
+        ]
+      },
+      "render": {
+        "watch": [
+          {
+            "action": "sync",
+            "path": "../.pronto/development/index.html",
+            "target": "/render/.pronto/development/index.html",
+            "initial_sync": true
+          },
+          {
+            "action": "sync+restart",
+            "path": "../.pronto/development/shell.json",
+            "target": "/render/.pronto/development/shell.json",
+            "initial_sync": true
+          }
+        ]
+      }
+    },
+    "say.yaml": {
+      "say": {
+        "launch": {
+          "rulemap": {
+            "builtin": {
+              "stop": true,
+              "cmds": [
+                {
+                  "use": "./bayt-task.nu",
+                  "do": "bayt-task launch-action --generate"
+                }
+              ]
+            },
+            "host": {
+              "platform": "host",
+              "stop": true,
+              "cmds": [
+                {
+                  "use": "./bayt-task.nu",
+                  "do": "def --wrapped host-verb [...args] { if (\"--watch\" in $args) or (\"-w\" in $args) { error make {msg: \"Native watch is disabled; use sayt launch --watch for Docker\"} }; with-env { MISE_ENV: 'host' } { ^mise install; bayt-task launch --generate ...$args } }; host-verb"
+                }
+              ]
+            },
+            "omnishell-bundle": {
+              "priority": -2,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+                }
+              ]
+            },
+            "omnishell-bundle-host": {
+              "platform": "host",
+              "priority": -2,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+                }
+              ]
+            },
+            "omnishell-bundle-compose": {
+              "platform": "compose",
+              "priority": -2,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+                }
+              ]
+            }
+          }
+        },
+        "integrate": {
+          "rulemap": {
+            "builtin": {
+              "stop": true,
+              "cmds": [
+                {
+                  "use": "./bayt-task.nu",
+                  "do": "bayt-task integrate-action --generate"
+                }
+              ]
+            },
+            "host": {
+              "platform": "host",
+              "stop": true,
+              "cmds": [
+                {
+                  "use": "./bayt-task.nu",
+                  "do": "def --wrapped host-verb [...args] { if (\"--watch\" in $args) or (\"-w\" in $args) { error make {msg: \"Native watch is disabled; use sayt launch --watch for Docker\"} }; with-env { MISE_ENV: 'host' } { ^mise install; bayt-task integrate --generate ...$args } }; host-verb"
+                }
+              ]
+            },
+            "omnishell-bundle": {
+              "priority": -2,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+                }
+              ]
+            },
+            "omnishell-bundle-host": {
+              "platform": "host",
+              "priority": -2,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+                }
+              ]
+            }
+          }
+        },
+        "build": {
+          "rulemap": {
+            "builtin": {
+              "stop": true,
+              "cmds": [
+                {
+                  "use": "./bayt-task.nu",
+                  "do": "bayt-task build --generate"
+                }
+              ]
+            },
+            "omnishell-bundle": {
+              "priority": -2,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+                }
+              ]
+            }
+          }
+        },
+        "release": {
+          "rulemap": {
+            "omnishell-bundle-k8s": {
+              "platform": "k8s",
+              "priority": -2,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+                }
+              ]
+            }
+          }
+        },
+        "lint": {
+          "rulemap": {
+            "auto-cue": null,
+            "builtin": {
+              "stop": true,
+              "cmds": [
+                {
+                  "use": "./bayt-task.nu",
+                  "do": "bayt-task lint --generate"
+                }
+              ]
+            }
+          }
+        },
+        "generate": {
+          "rulemap": {
+            "auto-bayt": null,
+            "auto-cue": null,
+            "auto-gomplate": null,
+            "builtin": {
+              "stop": true,
+              "cmds": [
+                {
+                  "use": "./bayt-task.nu",
+                  "do": "bayt-task generate"
+                }
+              ]
+            }
+          }
+        },
+        "test": {
+          "rulemap": {
+            "builtin": {
+              "stop": true,
+              "cmds": [
+                {
+                  "use": "./bayt-task.nu",
+                  "do": "bayt-task test --generate"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "serving.json": {
+      "version": 1,
+      "inputs": [
+        {
+          "file": "interpreter/shell.js",
+          "target": "/omnishell/interpreter/shell.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/cortex-navigation.js",
+          "target": "/omnishell/interpreter/cortex-navigation.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/row-attachments.js",
+          "target": "/omnishell/interpreter/row-attachments.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/machine-engine.js",
+          "target": "/omnishell/interpreter/machine-engine.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/observe-actor.js",
+          "target": "/omnishell/interpreter/observe-actor.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/invoked-actors.js",
+          "target": "/omnishell/interpreter/invoked-actors.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/chrome.js",
+          "target": "/omnishell/interpreter/chrome.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/screen.js",
+          "target": "/omnishell/interpreter/screen.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/time.js",
+          "target": "/omnishell/interpreter/time.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/fragment.js",
+          "target": "/omnishell/interpreter/fragment.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/data-sync.js",
+          "target": "/omnishell/interpreter/data-sync.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/feature-flags.js",
+          "target": "/omnishell/interpreter/feature-flags.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/abort.js",
+          "target": "/omnishell/interpreter/abort.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/validate.js",
+          "target": "/omnishell/interpreter/validate.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/render.js",
+          "target": "/omnishell/interpreter/render.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/release-plan.js",
+          "target": "/omnishell/interpreter/release-plan.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/read-contract.js",
+          "target": "/omnishell/interpreter/read-contract.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/early-gestures.js",
+          "target": "/omnishell/interpreter/early-gestures.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/early-replay.js",
+          "target": "/omnishell/interpreter/early-replay.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/nav-feedback.js",
+          "target": "/omnishell/interpreter/nav-feedback.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/preloads.js",
+          "target": "/omnishell/interpreter/preloads.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/link-prefetch.js",
+          "target": "/omnishell/interpreter/link-prefetch.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/passkey-signals.js",
+          "target": "/omnishell/interpreter/passkey-signals.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/signin.js",
+          "target": "/omnishell/interpreter/signin.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/consent.js",
+          "target": "/omnishell/interpreter/consent.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/attribution.js",
+          "target": "/omnishell/interpreter/attribution.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/events.js",
+          "target": "/omnishell/interpreter/events.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/conversions.js",
+          "target": "/omnishell/interpreter/conversions.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/markup.js",
+          "target": "/omnishell/interpreter/markup.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/script-url.js",
+          "target": "/omnishell/interpreter/script-url.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/deferred-boot.js",
+          "target": "/omnishell/interpreter/deferred-boot.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/revalidation.js",
+          "target": "/omnishell/interpreter/revalidation.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/host-dom.js",
+          "target": "/omnishell/interpreter/host-dom.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/hatch.js",
+          "target": "/omnishell/interpreter/hatch.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/hatch-worker.js",
+          "target": "/omnishell/interpreter/hatch-worker.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/hatch-presenter.js",
+          "target": "/omnishell/interpreter/hatch-presenter.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/presenter-realm.js",
+          "target": "/omnishell/interpreter/presenter-realm.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/presenter.js",
+          "target": "/omnishell/interpreter/presenter.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/storybook.js",
+          "target": "/omnishell/interpreter/storybook.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/jessie.js",
+          "target": "/omnishell/interpreter/jessie.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/statechart.js",
+          "target": "/omnishell/interpreter/statechart.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/kinetic.js",
+          "target": "/omnishell/interpreter/kinetic.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/kinetic-milestones.js",
+          "target": "/omnishell/interpreter/kinetic-milestones.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/kinetic-session.js",
+          "target": "/omnishell/interpreter/kinetic-session.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/kinetic-sound.js",
+          "target": "/omnishell/interpreter/kinetic-sound.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/kinetic-mount.js",
+          "target": "/omnishell/interpreter/kinetic-mount.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/rtc-channel.js",
+          "target": "/omnishell/interpreter/rtc-channel.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/prng.js",
+          "target": "/omnishell/interpreter/prng.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/mecha-client.js",
+          "target": "/omnishell/interpreter/vendor/mecha-client.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/flagd.js",
+          "target": "/omnishell/interpreter/vendor/flagd.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/openfeature.js",
+          "target": "/omnishell/interpreter/vendor/openfeature.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/xstate.js",
+          "target": "/omnishell/interpreter/vendor/xstate.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/js-yaml.js",
+          "target": "/omnishell/interpreter/vendor/js-yaml.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/ses.umd.min.js",
+          "target": "/omnishell/interpreter/vendor/ses.umd.min.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/morphlex.js",
+          "target": "/omnishell/interpreter/vendor/morphlex.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/messages.js",
+          "target": "/omnishell/interpreter/vendor/messages.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/game-inputs.js",
+          "target": "/omnishell/interpreter/vendor/game-inputs.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/ggrs/ggrs_wasm.js",
+          "target": "/omnishell/interpreter/vendor/ggrs/ggrs_wasm.js",
+          "watch": true
+        },
+        {
+          "file": "interpreter/vendor/ggrs/ggrs_wasm_bg.wasm",
+          "target": "/omnishell/interpreter/vendor/ggrs/ggrs_wasm_bg.wasm",
+          "watch": true
+        },
+        {
+          "file": "components/wallclock.js",
+          "target": "/omnishell/components/wallclock.js",
+          "watch": true
+        },
+        {
+          "file": "shell/index.html",
+          "target": "/srv/shell/index.html",
+          "watch": true
+        },
+        {
+          "file": "shell/shell.css",
+          "target": "/srv/shell/shell.css",
+          "watch": true
+        },
+        {
+          "file": "shell/boot.js",
+          "target": "/srv/shell/boot.js",
+          "watch": true
+        },
+        {
+          "file": "offline-first-sw.js",
+          "target": "/srv/offline-first-sw.js",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/index.json",
+          "target": "/srv/.pronto/shell/index.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/app_user.json",
+          "target": "/srv/.pronto/shell/schema/app_user.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/archive_page.json",
+          "target": "/srv/.pronto/shell/schema/archive_page.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/catalog_filter.json",
+          "target": "/srv/.pronto/shell/schema/catalog_filter.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/category.json",
+          "target": "/srv/.pronto/shell/schema/category.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/championship.json",
+          "target": "/srv/.pronto/shell/schema/championship.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/championship_attendance.json",
+          "target": "/srv/.pronto/shell/schema/championship_attendance.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/comment.json",
+          "target": "/srv/.pronto/shell/schema/comment.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/comment_draft.json",
+          "target": "/srv/.pronto/shell/schema/comment_draft.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/community_access.json",
+          "target": "/srv/.pronto/shell/schema/community_access.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/directory_filter.json",
+          "target": "/srv/.pronto/shell/schema/directory_filter.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/editing_choice.json",
+          "target": "/srv/.pronto/shell/schema/editing_choice.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/editor.json",
+          "target": "/srv/.pronto/shell/schema/editor.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/game.json",
+          "target": "/srv/.pronto/shell/schema/game.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/game_archive.json",
+          "target": "/srv/.pronto/shell/schema/game_archive.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/game_card.json",
+          "target": "/srv/.pronto/shell/schema/game_card.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/game_change.json",
+          "target": "/srv/.pronto/shell/schema/game_change.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/game_edit.json",
+          "target": "/srv/.pronto/shell/schema/game_edit.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/game_importance.json",
+          "target": "/srv/.pronto/shell/schema/game_importance.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/games_view.json",
+          "target": "/srv/.pronto/shell/schema/games_view.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/geography_country.json",
+          "target": "/srv/.pronto/shell/schema/geography_country.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/geography_region.json",
+          "target": "/srv/.pronto/shell/schema/geography_region.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/goal.json",
+          "target": "/srv/.pronto/shell/schema/goal.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/home_championship.json",
+          "target": "/srv/.pronto/shell/schema/home_championship.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/home_feed.json",
+          "target": "/srv/.pronto/shell/schema/home_feed.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/match_head_to_head.json",
+          "target": "/srv/.pronto/shell/schema/match_head_to_head.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/match_lineup.json",
+          "target": "/srv/.pronto/shell/schema/match_lineup.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/match_location.json",
+          "target": "/srv/.pronto/shell/schema/match_location.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/match_probability.json",
+          "target": "/srv/.pronto/shell/schema/match_probability.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/match_probability_scenario.json",
+          "target": "/srv/.pronto/shell/schema/match_probability_scenario.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/match_probability_scenario_event.json",
+          "target": "/srv/.pronto/shell/schema/match_probability_scenario_event.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/match_recent_result.json",
+          "target": "/srv/.pronto/shell/schema/match_recent_result.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/matches_start.json",
+          "target": "/srv/.pronto/shell/schema/matches_start.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/phase.json",
+          "target": "/srv/.pronto/shell/schema/phase.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/phase_clone.json",
+          "target": "/srv/.pronto/shell/schema/phase_clone.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/phase_directory.json",
+          "target": "/srv/.pronto/shell/schema/phase_directory.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/player.json",
+          "target": "/srv/.pronto/shell/schema/player.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/player_appearance.json",
+          "target": "/srv/.pronto/shell/schema/player_appearance.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/player_directory.json",
+          "target": "/srv/.pronto/shell/schema/player_directory.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/player_game.json",
+          "target": "/srv/.pronto/shell/schema/player_game.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/player_merge.json",
+          "target": "/srv/.pronto/shell/schema/player_merge.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/player_stat.json",
+          "target": "/srv/.pronto/shell/schema/player_stat.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/position_chance.json",
+          "target": "/srv/.pronto/shell/schema/position_chance.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/referee.json",
+          "target": "/srv/.pronto/shell/schema/referee.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/stadium.json",
+          "target": "/srv/.pronto/shell/schema/stadium.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/stage_group.json",
+          "target": "/srv/.pronto/shell/schema/stage_group.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/standing.json",
+          "target": "/srv/.pronto/shell/schema/standing.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team.json",
+          "target": "/srv/.pronto/shell/schema/team.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_campaign_point.json",
+          "target": "/srv/.pronto/shell/schema/team_campaign_point.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_championship.json",
+          "target": "/srv/.pronto/shell/schema/team_championship.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_chance.json",
+          "target": "/srv/.pronto/shell/schema/team_chance.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_chart_state.json",
+          "target": "/srv/.pronto/shell/schema/team_chart_state.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_comment.json",
+          "target": "/srv/.pronto/shell/schema/team_comment.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_comment_draft.json",
+          "target": "/srv/.pronto/shell/schema/team_comment_draft.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_directory.json",
+          "target": "/srv/.pronto/shell/schema/team_directory.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_fixture_day.json",
+          "target": "/srv/.pronto/shell/schema/team_fixture_day.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_game.json",
+          "target": "/srv/.pronto/shell/schema/team_game.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_group.json",
+          "target": "/srv/.pronto/shell/schema/team_group.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_odds_progress.json",
+          "target": "/srv/.pronto/shell/schema/team_odds_progress.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_odds_progress_source.json",
+          "target": "/srv/.pronto/shell/schema/team_odds_progress_source.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_odds_progress_state.json",
+          "target": "/srv/.pronto/shell/schema/team_odds_progress_state.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_player.json",
+          "target": "/srv/.pronto/shell/schema/team_player.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_player_history.json",
+          "target": "/srv/.pronto/shell/schema/team_player_history.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_rating.json",
+          "target": "/srv/.pronto/shell/schema/team_rating.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_rating_chart.json",
+          "target": "/srv/.pronto/shell/schema/team_rating_chart.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_roster.json",
+          "target": "/srv/.pronto/shell/schema/team_roster.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/team_roster_total.json",
+          "target": "/srv/.pronto/shell/schema/team_roster_total.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/user_avatar.json",
+          "target": "/srv/.pronto/shell/schema/user_avatar.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/user_biography.json",
+          "target": "/srv/.pronto/shell/schema/user_biography.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/user_directory.json",
+          "target": "/srv/.pronto/shell/schema/user_directory.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/user_pending_upload.json",
+          "target": "/srv/.pronto/shell/schema/user_pending_upload.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/zone.json",
+          "target": "/srv/.pronto/shell/schema/zone.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/schema/zone_chance.json",
+          "target": "/srv/.pronto/shell/schema/zone_chance.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/arquivo.json",
+          "target": "/srv/.pronto/shell/routes/arquivo.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/arquivo-campeonato.json",
+          "target": "/srv/.pronto/shell/routes/arquivo-campeonato.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/publico.json",
+          "target": "/srv/.pronto/shell/routes/publico.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/campeonato-jogadores.json",
+          "target": "/srv/.pronto/shell/routes/campeonato-jogadores.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/jogador-campeonato.json",
+          "target": "/srv/.pronto/shell/routes/jogador-campeonato.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/principal.json",
+          "target": "/srv/.pronto/shell/routes/principal.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/campeonatos.json",
+          "target": "/srv/.pronto/shell/routes/campeonatos.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/jogos.json",
+          "target": "/srv/.pronto/shell/routes/jogos.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/jogo.json",
+          "target": "/srv/.pronto/shell/routes/jogo.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/chances.json",
+          "target": "/srv/.pronto/shell/routes/chances.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/editar.json",
+          "target": "/srv/.pronto/shell/routes/editar.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/equipes.json",
+          "target": "/srv/.pronto/shell/routes/equipes.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/jogadores.json",
+          "target": "/srv/.pronto/shell/routes/jogadores.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/estadios.json",
+          "target": "/srv/.pronto/shell/routes/estadios.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/estadio.json",
+          "target": "/srv/.pronto/shell/routes/estadio.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/arbitros.json",
+          "target": "/srv/.pronto/shell/routes/arbitros.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/arbitro.json",
+          "target": "/srv/.pronto/shell/routes/arbitro.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/equipe.json",
+          "target": "/srv/.pronto/shell/routes/equipe.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/equipe-campeonato.json",
+          "target": "/srv/.pronto/shell/routes/equipe-campeonato.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/jogador.json",
+          "target": "/srv/.pronto/shell/routes/jogador.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/campeonato.json",
+          "target": "/srv/.pronto/shell/routes/campeonato.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/editar-competicao.json",
+          "target": "/srv/.pronto/shell/routes/editar-competicao.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/editar-arbitro.json",
+          "target": "/srv/.pronto/shell/routes/editar-arbitro.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/editar-equipe.json",
+          "target": "/srv/.pronto/shell/routes/editar-equipe.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/editar-estadio.json",
+          "target": "/srv/.pronto/shell/routes/editar-estadio.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/editar-jogador.json",
+          "target": "/srv/.pronto/shell/routes/editar-jogador.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/editar-jogo.json",
+          "target": "/srv/.pronto/shell/routes/editar-jogo.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/escalacao-jogo.json",
+          "target": "/srv/.pronto/shell/routes/escalacao-jogo.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/gerenciar.json",
+          "target": "/srv/.pronto/shell/routes/gerenciar.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/gerenciar-competicoes.json",
+          "target": "/srv/.pronto/shell/routes/gerenciar-competicoes.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/gols-jogo.json",
+          "target": "/srv/.pronto/shell/routes/gols-jogo.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/historico-jogo.json",
+          "target": "/srv/.pronto/shell/routes/historico-jogo.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/inscricoes-jogador.json",
+          "target": "/srv/.pronto/shell/routes/inscricoes-jogador.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/nova-competicao.json",
+          "target": "/srv/.pronto/shell/routes/nova-competicao.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/novo-arbitro.json",
+          "target": "/srv/.pronto/shell/routes/novo-arbitro.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/novo-equipe.json",
+          "target": "/srv/.pronto/shell/routes/novo-equipe.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/novo-estadio.json",
+          "target": "/srv/.pronto/shell/routes/novo-estadio.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/novo-jogador.json",
+          "target": "/srv/.pronto/shell/routes/novo-jogador.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/novo-jogo.json",
+          "target": "/srv/.pronto/shell/routes/novo-jogo.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/usuario.json",
+          "target": "/srv/.pronto/shell/routes/usuario.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/routes/usuarios.json",
+          "target": "/srv/.pronto/shell/routes/usuarios.json",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/seed/catalog_filter.jsonl",
+          "target": "/srv/.pronto/shell/seed/catalog_filter.jsonl",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/seed/directory_filter.jsonl",
+          "target": "/srv/.pronto/shell/seed/directory_filter.jsonl",
+          "watch": true
+        },
+        {
+          "file": ".pronto/shell/seed/games_view.jsonl",
+          "target": "/srv/.pronto/shell/seed/games_view.jsonl",
+          "watch": true
+        },
+        {
+          "file": "shell/design.css",
+          "target": "/srv/shell/design.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/arquivo.html",
+          "target": "/srv/shell/screens/arquivo.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/arquivo.css",
+          "target": "/srv/shell/screens/arquivo.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/arquivo-campeonato.html",
+          "target": "/srv/shell/screens/arquivo-campeonato.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/arquivo-campeonato.css",
+          "target": "/srv/shell/screens/arquivo-campeonato.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/publico.html",
+          "target": "/srv/shell/screens/publico.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/publico.css",
+          "target": "/srv/shell/screens/publico.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/campeonato-jogadores.html",
+          "target": "/srv/shell/screens/campeonato-jogadores.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/campeonato-jogadores.css",
+          "target": "/srv/shell/screens/campeonato-jogadores.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/jogador-campeonato.html",
+          "target": "/srv/shell/screens/jogador-campeonato.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/jogador-campeonato.css",
+          "target": "/srv/shell/screens/jogador-campeonato.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/principal.html",
+          "target": "/srv/shell/screens/principal.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/principal.css",
+          "target": "/srv/shell/screens/principal.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/campeonatos.html",
+          "target": "/srv/shell/screens/campeonatos.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/campeonatos.css",
+          "target": "/srv/shell/screens/campeonatos.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/jogos.html",
+          "target": "/srv/shell/screens/jogos.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/jogos.css",
+          "target": "/srv/shell/screens/jogos.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/jogo.html",
+          "target": "/srv/shell/screens/jogo.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/jogo.css",
+          "target": "/srv/shell/screens/jogo.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/chances.html",
+          "target": "/srv/shell/screens/chances.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/chances.css",
+          "target": "/srv/shell/screens/chances.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar.html",
+          "target": "/srv/shell/screens/editar.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar.css",
+          "target": "/srv/shell/screens/editar.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/equipes.html",
+          "target": "/srv/shell/screens/equipes.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/equipes.css",
+          "target": "/srv/shell/screens/equipes.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/jogadores.html",
+          "target": "/srv/shell/screens/jogadores.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/jogadores.css",
+          "target": "/srv/shell/screens/jogadores.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/estadios.html",
+          "target": "/srv/shell/screens/estadios.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/estadios.css",
+          "target": "/srv/shell/screens/estadios.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/estadio.html",
+          "target": "/srv/shell/screens/estadio.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/estadio.css",
+          "target": "/srv/shell/screens/estadio.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/arbitros.html",
+          "target": "/srv/shell/screens/arbitros.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/arbitros.css",
+          "target": "/srv/shell/screens/arbitros.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/arbitro.html",
+          "target": "/srv/shell/screens/arbitro.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/arbitro.css",
+          "target": "/srv/shell/screens/arbitro.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/equipe.html",
+          "target": "/srv/shell/screens/equipe.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/equipe.css",
+          "target": "/srv/shell/screens/equipe.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/equipe-campeonato.html",
+          "target": "/srv/shell/screens/equipe-campeonato.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/equipe-campeonato.css",
+          "target": "/srv/shell/screens/equipe-campeonato.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/jogador.html",
+          "target": "/srv/shell/screens/jogador.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/jogador.css",
+          "target": "/srv/shell/screens/jogador.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/campeonato.html",
+          "target": "/srv/shell/screens/campeonato.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/campeonato.css",
+          "target": "/srv/shell/screens/campeonato.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-competicao.html",
+          "target": "/srv/shell/screens/editar-competicao.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-competicao.css",
+          "target": "/srv/shell/screens/editar-competicao.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-arbitro.html",
+          "target": "/srv/shell/screens/editar-arbitro.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-arbitro.css",
+          "target": "/srv/shell/screens/editar-arbitro.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-equipe.html",
+          "target": "/srv/shell/screens/editar-equipe.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-equipe.css",
+          "target": "/srv/shell/screens/editar-equipe.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-estadio.html",
+          "target": "/srv/shell/screens/editar-estadio.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-estadio.css",
+          "target": "/srv/shell/screens/editar-estadio.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-jogador.html",
+          "target": "/srv/shell/screens/editar-jogador.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-jogador.css",
+          "target": "/srv/shell/screens/editar-jogador.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-jogo.html",
+          "target": "/srv/shell/screens/editar-jogo.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/editar-jogo.css",
+          "target": "/srv/shell/screens/editar-jogo.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/escalacao-jogo.html",
+          "target": "/srv/shell/screens/escalacao-jogo.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/escalacao-jogo.css",
+          "target": "/srv/shell/screens/escalacao-jogo.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/gerenciar.html",
+          "target": "/srv/shell/screens/gerenciar.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/gerenciar.css",
+          "target": "/srv/shell/screens/gerenciar.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/gerenciar-competicoes.html",
+          "target": "/srv/shell/screens/gerenciar-competicoes.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/gerenciar-competicoes.css",
+          "target": "/srv/shell/screens/gerenciar-competicoes.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/gols-jogo.html",
+          "target": "/srv/shell/screens/gols-jogo.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/gols-jogo.css",
+          "target": "/srv/shell/screens/gols-jogo.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/historico-jogo.html",
+          "target": "/srv/shell/screens/historico-jogo.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/historico-jogo.css",
+          "target": "/srv/shell/screens/historico-jogo.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/inscricoes-jogador.html",
+          "target": "/srv/shell/screens/inscricoes-jogador.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/inscricoes-jogador.css",
+          "target": "/srv/shell/screens/inscricoes-jogador.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/nova-competicao.html",
+          "target": "/srv/shell/screens/nova-competicao.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/nova-competicao.css",
+          "target": "/srv/shell/screens/nova-competicao.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/novo-arbitro.html",
+          "target": "/srv/shell/screens/novo-arbitro.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/novo-arbitro.css",
+          "target": "/srv/shell/screens/novo-arbitro.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/novo-equipe.html",
+          "target": "/srv/shell/screens/novo-equipe.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/novo-equipe.css",
+          "target": "/srv/shell/screens/novo-equipe.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/novo-estadio.html",
+          "target": "/srv/shell/screens/novo-estadio.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/novo-estadio.css",
+          "target": "/srv/shell/screens/novo-estadio.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/novo-jogador.html",
+          "target": "/srv/shell/screens/novo-jogador.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/novo-jogador.css",
+          "target": "/srv/shell/screens/novo-jogador.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/novo-jogo.html",
+          "target": "/srv/shell/screens/novo-jogo.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/novo-jogo.css",
+          "target": "/srv/shell/screens/novo-jogo.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/usuario.html",
+          "target": "/srv/shell/screens/usuario.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/usuario.css",
+          "target": "/srv/shell/screens/usuario.css",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/usuarios.html",
+          "target": "/srv/shell/screens/usuarios.html",
+          "watch": true
+        },
+        {
+          "file": "shell/screens/usuarios.css",
+          "target": "/srv/shell/screens/usuarios.css",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/archive-round.js",
+          "target": "/srv/shell/handlers/archive-round.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/archive-week.js",
+          "target": "/srv/shell/handlers/archive-week.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/blank-null.js",
+          "target": "/srv/shell/handlers/blank-null.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/both-scored.js",
+          "target": "/srv/shell/handlers/both-scored.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/chart-compare.js",
+          "target": "/srv/shell/handlers/chart-compare.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/chart-position-bound.js",
+          "target": "/srv/shell/handlers/chart-position-bound.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/count-or-null.js",
+          "target": "/srv/shell/handlers/count-or-null.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/country-option.js",
+          "target": "/srv/shell/handlers/country-option.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/editing-choice-event.js",
+          "target": "/srv/shell/handlers/editing-choice-event.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/editing-integer.js",
+          "target": "/srv/shell/handlers/editing-integer.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/editing-played.js",
+          "target": "/srv/shell/handlers/editing-played.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/editing-text.js",
+          "target": "/srv/shell/handlers/editing-text.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/editing-timestamp.js",
+          "target": "/srv/shell/handlers/editing-timestamp.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/editing-uuid.js",
+          "target": "/srv/shell/handlers/editing-uuid.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/fixture-start.js",
+          "target": "/srv/shell/handlers/fixture-start.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/geography-selection.js",
+          "target": "/srv/shell/handlers/geography-selection.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/match-probability-event-control.js",
+          "target": "/srv/shell/handlers/match-probability-event-control.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/match-probability-event-edit.js",
+          "target": "/srv/shell/handlers/match-probability-event-edit.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/match-probability-event-fold.js",
+          "target": "/srv/shell/handlers/match-probability-event-fold.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/match-probability-seed.js",
+          "target": "/srv/shell/handlers/match-probability-seed.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/odds-progress-point.js",
+          "target": "/srv/shell/handlers/odds-progress-point.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/odds-progress-snapshot.js",
+          "target": "/srv/shell/handlers/odds-progress-snapshot.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/odds-progress-zone.js",
+          "target": "/srv/shell/handlers/odds-progress-zone.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/page-value.js",
+          "target": "/srv/shell/handlers/page-value.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/parity-minutes.js",
+          "target": "/srv/shell/handlers/parity-minutes.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/player-csv-fold.js",
+          "target": "/srv/shell/handlers/player-csv-fold.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/player-csv-seed.js",
+          "target": "/srv/shell/handlers/player-csv-seed.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/position-odds-control.js",
+          "target": "/srv/shell/handlers/position-odds-control.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/position-odds-fold.js",
+          "target": "/srv/shell/handlers/position-odds-fold.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/position-odds-source.js",
+          "target": "/srv/shell/handlers/position-odds-source.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/row-id.js",
+          "target": "/srv/shell/handlers/row-id.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/search-key.js",
+          "target": "/srv/shell/handlers/search-key.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/team-chart-context.js",
+          "target": "/srv/shell/handlers/team-chart-context.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/team-chart-fold.js",
+          "target": "/srv/shell/handlers/team-chart-fold.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/team-chart-seed.js",
+          "target": "/srv/shell/handlers/team-chart-seed.js",
+          "watch": true
+        },
+        {
+          "file": "shell/handlers/team-rating-series.js",
+          "target": "/srv/shell/handlers/team-rating-series.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/appearance-off.js",
+          "target": "/srv/shell/renderers/appearance-off.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/community-history.js",
+          "target": "/srv/shell/renderers/community-history.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/country-flag.js",
+          "target": "/srv/shell/renderers/country-flag.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/geography-label.js",
+          "target": "/srv/shell/renderers/geography-label.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/match-context-map.js",
+          "target": "/srv/shell/renderers/match-context-map.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/match-final-score.js",
+          "target": "/srv/shell/renderers/match-final-score.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/match-probability.js",
+          "target": "/srv/shell/renderers/match-probability.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/match-shootout.js",
+          "target": "/srv/shell/renderers/match-shootout.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/media-image.js",
+          "target": "/srv/shell/renderers/media-image.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/odds-progress.js",
+          "target": "/srv/shell/renderers/odds-progress.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/player-csv.js",
+          "target": "/srv/shell/renderers/player-csv.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/player-event-label.js",
+          "target": "/srv/shell/renderers/player-event-label.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/player-height.js",
+          "target": "/srv/shell/renderers/player-height.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/player-position.js",
+          "target": "/srv/shell/renderers/player-position.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/player-rate-per90.js",
+          "target": "/srv/shell/renderers/player-rate-per90.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/position-odds.js",
+          "target": "/srv/shell/renderers/position-odds.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/team-badge.js",
+          "target": "/srv/shell/renderers/team-badge.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/team-chart.js",
+          "target": "/srv/shell/renderers/team-chart.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/team-location.js",
+          "target": "/srv/shell/renderers/team-location.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/weekday.js",
+          "target": "/srv/shell/renderers/weekday.js",
+          "watch": true
+        },
+        {
+          "file": "shell/renderers/zone-positions.js",
+          "target": "/srv/shell/renderers/zone-positions.js",
+          "watch": true
+        },
+        {
+          "file": "shell/shared/catalog.css",
+          "target": "/srv/shell/shared/catalog.css",
+          "watch": true
+        },
+        {
+          "file": "shell/shared/chrome.css",
+          "target": "/srv/shell/shared/chrome.css",
+          "watch": true
+        },
+        {
+          "file": "shell/shared/community.css",
+          "target": "/srv/shell/shared/community.css",
+          "watch": true
+        },
+        {
+          "file": "shell/shared/competition.css",
+          "target": "/srv/shell/shared/competition.css",
+          "watch": true
+        },
+        {
+          "file": "shell/shared/editing.css",
+          "target": "/srv/shell/shared/editing.css",
+          "watch": true
+        },
+        {
+          "file": "shell/shared/games.css",
+          "target": "/srv/shell/shared/games.css",
+          "watch": true
+        },
+        {
+          "file": "shell/shared/match-context.css",
+          "target": "/srv/shell/shared/match-context.css",
+          "watch": true
+        },
+        {
+          "file": "shell/shared/match-probability.css",
+          "target": "/srv/shell/shared/match-probability.css",
+          "watch": true
+        },
+        {
+          "file": "shell/shared/team.css",
+          "target": "/srv/shell/shared/team.css",
+          "watch": true
+        },
+        {
+          "file": "shell/hatches/team-campaign-tooltip.js",
+          "target": "/srv/shell/hatches/team-campaign-tooltip.js",
+          "watch": true
+        },
+        {
+          "file": "shell/hatches/team-match-preview.js",
+          "target": "/srv/shell/hatches/team-match-preview.js",
+          "watch": true
+        },
+        {
+          "file": "messages/pt-BR.json",
+          "target": "/srv/messages/pt-BR.json",
+          "watch": true
+        },
+        {
+          "file": "messages/es-AR.json",
+          "target": "/srv/messages/es-AR.json",
+          "watch": true
+        },
+        {
+          "file": "messages/en-US.json",
+          "target": "/srv/messages/en-US.json",
+          "watch": true
+        },
+        {
+          "file": "messages/it-IT.json",
+          "target": "/srv/messages/it-IT.json",
+          "watch": true
+        },
+        {
+          "file": "messages/de-DE.json",
+          "target": "/srv/messages/de-DE.json",
+          "watch": true
+        },
+        {
+          "file": "messages/fr-FR.json",
+          "target": "/srv/messages/fr-FR.json",
+          "watch": true
+        },
+        {
+          "file": "branding/favicon.svg",
+          "target": "/srv/shell/favicon.svg",
+          "watch": true
+        },
+        {
+          "file": "branding/favicon.ico",
+          "target": "/srv/shell/favicon.ico",
+          "watch": true
+        },
+        {
+          "file": "brief.md",
+          "target": "/srv/docs/brief.md",
+          "watch": true
+        },
+        {
+          "file": "brief.html",
+          "target": "/srv/docs/brief.html",
+          "watch": true
+        },
+        {
+          "file": "journal.html",
+          "target": "/srv/docs/journal.html",
+          "watch": true
+        },
+        {
+          "file": "ir.html",
+          "target": "/srv/docs/ir.html",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/card.css",
+          "target": "/srv/docs/.pronto/ir/card.css",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/cards.js",
+          "target": "/srv/docs/.pronto/ir/cards.js",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/cards.json",
+          "target": "/srv/docs/.pronto/ir/cards.json",
+          "watch": true
+        },
+        {
+          "file": "acceptance.md",
+          "target": "/srv/docs/acceptance.md",
+          "watch": true
+        },
+        {
+          "file": "DESIGN.md",
+          "target": "/srv/docs/DESIGN.md",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-app.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-app.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-arbitro.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-arbitro.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-arbitros.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-arbitros.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-arquivo-campeonato.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-arquivo-campeonato.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-arquivo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-arquivo.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-campeonato-jogadores.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-campeonato-jogadores.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-campeonato.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-campeonato.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-campeonatos.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-campeonatos.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-chances.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-chances.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-editar-arbitro.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-arbitro.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-editar-competicao.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-competicao.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-editar-equipe.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-equipe.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-editar-estadio.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-estadio.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-editar-jogador.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-jogador.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-editar-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar-jogo.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-editar.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-editar.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-equipe-campeonato.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-equipe-campeonato.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-equipe.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-equipe.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-equipes.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-equipes.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-escalacao-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-escalacao-jogo.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-estadio.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-estadio.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-estadios.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-estadios.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-gerenciar-competicoes.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-gerenciar-competicoes.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-gerenciar.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-gerenciar.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-gols-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-gols-jogo.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-historico-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-historico-jogo.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-inscricoes-jogador.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-inscricoes-jogador.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-jogador-campeonato.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-jogador-campeonato.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-jogador.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-jogador.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-jogadores.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-jogadores.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-jogo.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-jogos.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-jogos.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-nova-competicao.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-nova-competicao.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-novo-arbitro.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-novo-arbitro.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-novo-equipe.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-novo-equipe.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-novo-estadio.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-novo-estadio.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-novo-jogador.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-novo-jogador.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-novo-jogo.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-novo-jogo.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-principal.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-principal.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-publico.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-publico.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-usuario.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-usuario.svg",
+          "watch": true
+        },
+        {
+          "file": ".pronto/ir/neighbourhood-usuarios.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-usuarios.svg",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-16-date-heading-after.png",
+          "target": "/srv/docs/journal/2026-10-16-date-heading-after.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-16-date-heading-before.png",
+          "target": "/srv/docs/journal/2026-10-16-date-heading-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-16-legend-away-first.png",
+          "target": "/srv/docs/journal/2026-10-16-legend-away-first.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-16-matches-after.png",
+          "target": "/srv/docs/journal/2026-10-16-matches-after.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-16-matches-before.png",
+          "target": "/srv/docs/journal/2026-10-16-matches-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-16-pointer-score-events.png",
+          "target": "/srv/docs/journal/2026-10-16-pointer-score-events.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-archive-after.png",
+          "target": "/srv/docs/journal/2026-10-28-archive-after.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-archive-before.png",
+          "target": "/srv/docs/journal/2026-10-28-archive-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-catalog-after.png",
+          "target": "/srv/docs/journal/2026-10-28-catalog-after.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-catalog-before.png",
+          "target": "/srv/docs/journal/2026-10-28-catalog-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-championship-after.png",
+          "target": "/srv/docs/journal/2026-10-28-championship-after.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-championship-before.png",
+          "target": "/srv/docs/journal/2026-10-28-championship-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-match-after.png",
+          "target": "/srv/docs/journal/2026-10-28-match-after.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-match-before.png",
+          "target": "/srv/docs/journal/2026-10-28-match-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-odds-after.png",
+          "target": "/srv/docs/journal/2026-10-28-odds-after.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-odds-before.png",
+          "target": "/srv/docs/journal/2026-10-28-odds-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-team-after.png",
+          "target": "/srv/docs/journal/2026-10-28-team-after.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-10-28-team-before.png",
+          "target": "/srv/docs/journal/2026-10-28-team-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-05-sequence-before.png",
+          "target": "/srv/docs/journal/2026-11-05-sequence-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-05-sequence-exhausted.png",
+          "target": "/srv/docs/journal/2026-11-05-sequence-exhausted.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-07-cloudflare-standings-before.png",
+          "target": "/srv/docs/journal/2026-11-07-cloudflare-standings-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-07-cloudflare-standings-changed.png",
+          "target": "/srv/docs/journal/2026-11-07-cloudflare-standings-changed.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-07-cloudflare-standings-restored.png",
+          "target": "/srv/docs/journal/2026-11-07-cloudflare-standings-restored.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-07-cloudflare-standings.html",
+          "target": "/srv/docs/journal/2026-11-07-cloudflare-standings.html",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-08-cloudflare-optimized-before.png",
+          "target": "/srv/docs/journal/2026-11-08-cloudflare-optimized-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-08-cloudflare-optimized-changed.png",
+          "target": "/srv/docs/journal/2026-11-08-cloudflare-optimized-changed.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-08-pr-review.html",
+          "target": "/srv/docs/journal/2026-11-08-pr-review.html",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-08-pr-review.png",
+          "target": "/srv/docs/journal/2026-11-08-pr-review.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-09-bounded-duckdb.html",
+          "target": "/srv/docs/journal/2026-11-09-bounded-duckdb.html",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-09-cloudflare-home.png",
+          "target": "/srv/docs/journal/2026-11-09-cloudflare-home.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-09-cloudflare-live-before.png",
+          "target": "/srv/docs/journal/2026-11-09-cloudflare-live-before.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-09-cloudflare-live-changed.png",
+          "target": "/srv/docs/journal/2026-11-09-cloudflare-live-changed.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-09-cloudflare-live-restored.png",
+          "target": "/srv/docs/journal/2026-11-09-cloudflare-live-restored.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-09-duckdb-vm-teams.png",
+          "target": "/srv/docs/journal/2026-11-09-duckdb-vm-teams.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-09-duckdb-vm.html",
+          "target": "/srv/docs/journal/2026-11-09-duckdb-vm.html",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-09-feldera-vm.html",
+          "target": "/srv/docs/journal/2026-11-09-feldera-vm.html",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-09-vm-teams.png",
+          "target": "/srv/docs/journal/2026-11-09-vm-teams.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-10-bounded-verification.html",
+          "target": "/srv/docs/journal/2026-11-10-bounded-verification.html",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-10-duckdb-vm-teams.png",
+          "target": "/srv/docs/journal/2026-11-10-duckdb-vm-teams.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-24-history-campaign.png",
+          "target": "/srv/docs/journal/2026-11-24-history-campaign.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-24-history-desktop.png",
+          "target": "/srv/docs/journal/2026-11-24-history-desktop.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-24-history-match.png",
+          "target": "/srv/docs/journal/2026-11-24-history-match.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-24-history-touch.png",
+          "target": "/srv/docs/journal/2026-11-24-history-touch.png",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-11-24-history.html",
+          "target": "/srv/docs/journal/2026-11-24-history.html",
+          "watch": true
+        },
+        {
+          "file": "journal/2026-12-02-campaign-touch.png",
+          "target": "/srv/docs/journal/2026-12-02-campaign-touch.png",
+          "watch": true
+        },
+        {
+          "file": "robots.txt",
+          "target": "/srv/robots.txt",
+          "watch": true
+        },
+        {
+          "file": "sitemap.xml",
+          "target": "/srv/sitemap.xml",
+          "watch": true
+        },
+        {
+          "file": "shell/favicon.ico",
+          "target": "/srv/shell/favicon.ico",
+          "watch": true
+        },
+        {
+          "file": "shell/manifest.webmanifest",
+          "target": "/srv/shell/manifest.webmanifest",
+          "watch": true
+        },
+        {
+          "file": "shell/manifest.webmanifest",
+          "target": "/srv/manifest.webmanifest",
+          "watch": true
+        },
+        {
+          "file": "llms.txt",
+          "target": "/srv/llms.txt",
+          "watch": true
+        },
+        {
+          "file": "llms-full.txt",
+          "target": "/srv/llms-full.txt",
+          "watch": true
+        }
+      ],
+      "attributes": [],
+      "frames": []
+    }
+  },
+  "dir": ".",
+  "name": "golaberto",
+  "imageDir": "${MONOREPO_COMPOSE_MODE:+apps/golaberto}",
+  "compose": {
+    "includes": [
+      "monorepo/${MONOREPO_COMPOSE_MODE:-docker-image}.yaml",
+      "compose.networks.yaml"
+    ]
+  },
+  "activate": "mise x --",
+  "depot": false
+}

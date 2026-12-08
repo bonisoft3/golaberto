@@ -1,0 +1,88 @@
+{"cel":"(this.bench == false || (this.on_minute == 0 && has(this.off_minute) == false)) && has(this.additional_on) == has(this.additional_off) && (has(this.additional_on) == false || (this.bench == false && has(this.off_minute) && this.on_minute < this.off_minute && this.off_minute < this.additional_on && this.additional_on < this.additional_off))"}
+{"cel":"this == '' || (this.size() <= 4999 && this.matches('^[1-9][0-9]{0,3}(,[1-9][0-9]{0,3})*$'))"}
+{"cel":"this == '' || this.matches('^(0|[1-9]|[1-3][0-9]|40)$')"}
+{"cel":"this == '' || this.matches('^(0|[1-9]|[1-9][0-9]|1[0-2][0-9]|130)$')"}
+{"cel":"this == 'choosing'"}
+{"cel":"this == 'ready'"}
+{"cel":"this > 0"}
+{"cel":"this >= -1 && this <= 10000"}
+{"cel":"this >= -1 && this <= 359"}
+{"cel":"this >= -180 && this <= 180"}
+{"cel":"this >= -90 && this <= 90"}
+{"cel":"this >= -99 && this <= 99"}
+{"cel":"this >= 0"}
+{"cel":"this >= 0 && this < 100"}
+{"cel":"this >= 0 && this < 2147483647"}
+{"cel":"this >= 0 && this <= 100"}
+{"cel":"this >= 0 && this <= 100.5"}
+{"cel":"this >= 0 && this <= 1000"}
+{"cel":"this >= 0 && this <= 10000"}
+{"cel":"this >= 0 && this <= 1000000"}
+{"cel":"this >= 0 && this <= 130"}
+{"cel":"this >= 0 && this <= 20"}
+{"cel":"this >= 0 && this <= 250000"}
+{"cel":"this >= 0 && this <= 359"}
+{"cel":"this >= 0 && this <= 4"}
+{"cel":"this >= 0 && this <= 9"}
+{"cel":"this >= 1"}
+{"cel":"this >= 1 && this <= 40"}
+{"cel":"this >= 100 && this <= 230"}
+{"cel":"this in ['', 'champion', 'promotion', 'qualify', 'playoff', 'relegation'] || this.matches('^#[0-9a-fA-F]{6}$')"}
+{"cel":"this in ['', 'g', 'dr', 'dc', 'dl', 'dm', 'cm', 'am', 'fw']"}
+{"cel":"this in ['', 'impossible', 'reachable', 'undecided']"}
+{"cel":"this in ['', 'w', 'd', 'l']"}
+{"cel":"this in ['', 'world', 'continental', 'national']"}
+{"cel":"this in ['*', 'home', 'away']"}
+{"cel":"this in ['*', 'true', 'false']"}
+{"cel":"this in ['1m', '3m', '6m', '1y', '5y', 'all']"}
+{"cel":"this in ['available', 'missing-rating', 'ambiguous-rating', 'unknown-event-minute', 'event-limit']"}
+{"cel":"this in ['available', 'missing-rating', 'ambiguous-rating']"}
+{"cel":"this in ['browsing']"}
+{"cel":"this in ['champion', 'promotion', 'qualify', 'playoff', 'relegation'] || this.matches('^#[0-9a-fA-F]{6}$')"}
+{"cel":"this in ['club', 'national']"}
+{"cel":"this in ['current', 'history']"}
+{"cel":"this in ['current', 'upcoming', 'past']"}
+{"cel":"this in ['editing', 'saving', 'refused']"}
+{"cel":"this in ['g', 'dr', 'dc', 'dl', 'dm', 'cm', 'am', 'fw']"}
+{"cel":"this in ['goal', 'red_card']"}
+{"cel":"this in ['home', 'away']"}
+{"cel":"this in ['imported', 'computed']"}
+{"cel":"this in ['left', 'neutral', 'right']"}
+{"cel":"this in ['name', 'played', 'minutes', 'goals', 'goals_per90', 'contribution', 'contribution_per90', 'rating']"}
+{"cel":"this in ['points']"}
+{"cel":"this in ['profile','comment','team_comment']"}
+{"cel":"this in ['scheduled', 'in_progress', 'finished', 'postponed', 'cancelled', 'abandoned', 'awarded', 'unknown']"}
+{"cel":"this in ['upcoming', 'results']"}
+{"cel":"this in ['viewing']"}
+{"cel":"this in ['w', 'd', 'l']"}
+{"cel":"this in ['world', 'continental', 'national']"}
+{"cel":"this in ['writing', 'sending', 'refused']"}
+{"cel":"this.ends >= this.begins"}
+{"cel":"this.home_id != this.away_id && this.played == (has(this.home_score) && has(this.away_score)) && has(this.home_score) == has(this.away_score) && has(this.home_aet) == has(this.away_aet) && has(this.home_pen) == has(this.away_pen) && (has(this.home_aet) == false || this.played) && (has(this.home_pen) == false || this.played)"}
+{"cel":"this.last >= this.first"}
+{"cel":"this.matches('^(pt|w|gd|gf|name|g_average|gp|g_aet|head|g_away|bias)(,(pt|w|gd|gf|name|g_average|gp|g_aet|head|g_away|bias))*$')"}
+{"cel":"this.matches('^[a-z0-9]+(-[a-z0-9]+)*$')"}
+{"cel":"this.penalty == false || this.own_goal == false"}
+{"cel":"this.player_off_id != this.player_on_id"}
+{"cel":"this.size() <= 10"}
+{"cel":"this.size() <= 100"}
+{"cel":"this.size() <= 1000"}
+{"cel":"this.size() <= 12"}
+{"cel":"this.size() <= 120"}
+{"cel":"this.size() <= 16"}
+{"cel":"this.size() <= 160"}
+{"cel":"this.size() <= 2000"}
+{"cel":"this.size() <= 4000"}
+{"cel":"this.size() <= 60"}
+{"cel":"this.size() <= 64"}
+{"cel":"this.size() <= 80"}
+{"cel":"this.size() > 0"}
+{"cel":"this.size() > 0 && this.size() <= 120"}
+{"cel":"this.size() > 0 && this.size() <= 16"}
+{"cel":"this.size() > 0 && this.size() <= 40"}
+{"cel":"this.size() > 0 && this.size() <= 60"}
+{"cel":"this.size() > 0 && this.size() <= 80"}
+{"cel":"this.target_player_id != this.source_player_id"}
+{"cel":"this.trim().size() > 0 && this.size() <= 1000"}
+{"cel":"type(this) == map && size(this) == 3 && has(this.phase) && type(this.phase) == string && this.phase in [\"open\", \"paused\", \"blocked\", \"judged\"] && has(this.reason) && type(this.reason) == string && this.reason.size() <= 32 && has(this.until) && this.until == int(this.until) && this.until >= 0 && this.until <= 9007199254740991"}
+{"cel":"type(this) == map && size(this) == 9 && has(this.checks) && this.checks == int(this.checks) && this.checks >= 0 && this.checks <= 1000000 && has(this.complete) && type(this.complete) == bool && has(this.complete_checks) && this.complete_checks == int(this.complete_checks) && this.complete_checks >= 0 && this.complete_checks <= 1000000 && has(this.due) && this.due == int(this.due) && this.due >= 0 && this.due <= 9007199254740991 && has(this.failures) && this.failures == int(this.failures) && this.failures >= 0 && this.failures <= 1000000 && has(this.family) && type(this.family) == string && this.family in [\"rounds\", \"round\", \"event\", \"lineups\", \"incidents\"] && has(this.phase) && type(this.phase) == string && this.phase in [\"due\", \"acquiring\", \"idle\", \"backoff\", \"review\", \"done\", \"answered\", \"refused\"] && has(this.settled) && type(this.settled) == bool && has(this.status) && this.status == int(this.status) && this.status >= 0 && this.status <= 999"}

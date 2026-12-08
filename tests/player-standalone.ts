@@ -7,7 +7,7 @@ const app = new URL("../", import.meta.url);
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 Deno.test("standalone migrations retain player views, fullname triggers, joins and filtered aggregate semantics", async () => {
-  const shell = JSON.parse(await Deno.readTextFile(new URL("shell/shell.json", app))) as { migrations: string[] };
+  const shell = JSON.parse(await Deno.readTextFile(new URL(".pronto/shell/index.json", app))) as { migrations: string[] };
   const scripts = [await Deno.readTextFile(new URL(import.meta.resolve("mecha/services/database/rls/rls.sql")))];
   // The schema alone, in initdb filename order: a seed writes rows, the
   // schedule seed into mecha's table, which this database never places.

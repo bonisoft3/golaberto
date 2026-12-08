@@ -1,0 +1,133 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "game_id",
+      "ref": "game",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "player_id",
+      "ref": "player",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "enum": [
+        "home",
+        "away"
+      ],
+      "name": "side",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 130
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "on_minute",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 130
+      },
+      "name": "off_minute",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "default": false,
+      "defaulted": true,
+      "name": "yellow",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "default": false,
+      "defaulted": true,
+      "name": "red",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "default": false,
+      "defaulted": true,
+      "name": "bench",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "day",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "day_display",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "off_rating",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "def_rating",
+      "type": "double",
+      "required": false
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 130
+      },
+      "name": "additional_on",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 130
+      },
+      "name": "additional_off",
+      "type": "int32",
+      "required": false
+    }
+  ],
+  "uniques": [
+    {
+      "name": "uq_player_game",
+      "cols": [
+        "game_id",
+        "player_id"
+      ]
+    }
+  ]
+}

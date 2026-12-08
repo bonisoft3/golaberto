@@ -1,0 +1,62 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 80
+      },
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 80
+      },
+      "name": "location",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "search_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "search_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "regex": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "slug",
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    }
+  ]
+}

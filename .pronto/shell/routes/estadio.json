@@ -1,0 +1,44 @@
+{
+  "keep": 3,
+  "path": "/estadio/:slug",
+  "paths": {
+    "pt-BR": "/estadio/:slug",
+    "es-AR": "/estadio/:slug",
+    "en-US": "/stadium/:slug",
+    "it-IT": "/stadio/:slug",
+    "de-DE": "/stadion/:slug",
+    "fr-FR": "/stade/:slug"
+  },
+  "screen": "estadio",
+  "nav": {
+    "label": "Estádio",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css"
+    ],
+    "html": "shell/screens/estadio.html",
+    "css": "shell/screens/estadio.css"
+  },
+  "slug": "route_stadium",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "populated-dark"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "sofa_provider": [
+    {
+      "payload": {},
+      "seats": ["service"]
+    }
+  ],
+  "sofa_resource": [
+    {
+      "payload": {
+        "family": "round",
+        "due": 1761566400000,
+        "owed": []
+      },
+      "seats": ["service"]
+    },
+    {
+      "payload": {
+        "family": "lineups",
+        "due": 1761566400000,
+        "owed": []
+      },
+      "seats": ["service"]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "region_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "message_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "aliases",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "search_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "region_search_key",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

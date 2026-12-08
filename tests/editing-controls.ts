@@ -3,6 +3,7 @@
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@1.0.11";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { evaluateRole, batched, interpretScreen, parseFilter, parseLimit } from "./platform.ts";
+import { loadShell } from "@bonisoft3/omnishell/load-shell.ts";
 
 // The assertions below state a leaf's world and its event side by side; the
 // leaf itself takes them as XState's one argument.
@@ -186,9 +187,7 @@ async function mountScreen(
       match,
     ) => [match[1], match[1]]),
   );
-  const { routes } = JSON.parse(
-    await Deno.readTextFile(new URL("shell/shell.json", app)),
-  );
+  const { routes } = await loadShell(app, { inlineSeed: false }) as { routes: Array<{ screen: string }> };
   const route = routes.find((entry: { screen: string }) =>
     entry.screen === screen
   );

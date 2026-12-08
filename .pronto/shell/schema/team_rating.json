@@ -1,0 +1,41 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "measure_date",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "offense",
+      "type": "double",
+      "required": true
+    },
+    {
+      "name": "defense",
+      "type": "double",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 100
+      },
+      "name": "rating",
+      "type": "double",
+      "required": true
+    }
+  ]
+}

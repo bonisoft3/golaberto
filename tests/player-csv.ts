@@ -2,6 +2,7 @@
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@1.0.8";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { evaluateRole, batched, interpretScreen, parseFilter, parseLimit, compileCatalog } from "./platform.ts";
+import { loadShell } from "@bonisoft3/omnishell/load-shell.ts";
 
 const app = new URL("../", import.meta.url);
 const playerId = "00000000-0000-4000-8000-000000000001";
@@ -75,12 +76,11 @@ async function mountPlayerCsv(html: string) {
     "<!doctype html><html><head></head><body><div id=app></div></body></html>",
   );
   globalThis.document = document;
-  const generated = JSON.parse(
-    await Deno.readTextFile(new URL("shell/shell.json", app)),
-  );
-  const jogador = generated.routes.find((route: { screen: string }) =>
-    route.screen === "jogador"
-  );
+  const generated = await loadShell(app, { inlineSeed: false }) as {
+    routes: Array<{ screen: string; files: { handlers?: unknown } }>;
+    i18n?: unknown;
+  };
+  const jogador = generated.routes.find((r) => r.screen === "jogador");
   assert(jogador, "Missing jogador route");
   const fixtureHtml = "player-csv-regression.html";
   const fixtureCss = "player-csv-regression.css";

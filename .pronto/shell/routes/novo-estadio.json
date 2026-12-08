@@ -1,0 +1,47 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/estadios/novo",
+  "paths": {
+    "pt-BR": "/estadios/novo",
+    "es-AR": "/estadios/nuevo",
+    "en-US": "/stadiums/new",
+    "it-IT": "/stadi/nuovo",
+    "de-DE": "/stadien/neu",
+    "fr-FR": "/stades/nouveau"
+  },
+  "screen": "novo-estadio",
+  "nav": {
+    "label": "novo-estadio",
+    "strip": false
+  },
+  "files": {
+    "adapters": [
+      "shell/handlers/editing-text.js"
+    ],
+    "handlers": [],
+    "renderers": [
+      "shell/renderers/media-image.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "html": "shell/screens/novo-estadio.html",
+    "css": "shell/screens/novo-estadio.css"
+  },
+  "slug": "route_stadiums",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

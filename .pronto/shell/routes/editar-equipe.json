@@ -1,0 +1,52 @@
+{
+  "access": "private",
+  "keep": 0,
+  "path": "/equipe/:slug/editar",
+  "paths": {
+    "pt-BR": "/equipe/:slug/editar",
+    "es-AR": "/equipo/:slug/editar",
+    "en-US": "/team/:slug/edit",
+    "it-IT": "/squadra/:slug/modifica",
+    "de-DE": "/mannschaft/:slug/bearbeiten",
+    "fr-FR": "/equipe/:slug/modifier"
+  },
+  "screen": "editar-equipe",
+  "nav": {
+    "label": "editar-equipe",
+    "strip": false
+  },
+  "files": {
+    "adapters": [
+      "shell/handlers/editing-text.js",
+      "shell/handlers/editing-uuid.js"
+    ],
+    "handlers": [
+      "shell/handlers/blank-null.js",
+      "shell/handlers/editing-choice-event.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/media-image.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "html": "shell/screens/editar-equipe.html",
+    "css": "shell/screens/editar-equipe.css"
+  },
+  "slug": "route_team",
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

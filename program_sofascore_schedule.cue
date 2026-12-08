@@ -167,7 +167,7 @@ _sofaProviderMachine: pronto.#Machine & {
 
 loop: surface: checks: "sofascore-schedule": {
 	verb: "test"
-	cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) --allow-read --allow-env tests/sofascore-schedule.ts"]
+	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read --allow-env tests/sofascore-schedule.ts"]
 	note: "the resource and provider reducers schedule as tools/sofascore/schedule.py did, give up as it did, and hold their invariants under a random walk"
 }
 code: state: mecha: reducers: {

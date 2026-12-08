@@ -1,0 +1,96 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "game_id",
+      "ref": "game",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "player_id",
+      "ref": "player",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "enum": [
+        "home",
+        "away"
+      ],
+      "name": "side",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 130
+      },
+      "name": "minute",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "default": false,
+      "defaulted": true,
+      "name": "penalty",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "default": false,
+      "defaulted": true,
+      "name": "own_goal",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "default": false,
+      "defaulted": true,
+      "name": "aet",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "created_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "updated_by",
+      "ref": "app_user",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "period",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "added_time",
+      "type": "int32",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "source_order",
+      "type": "int32",
+      "required": false
+    }
+  ]
+}

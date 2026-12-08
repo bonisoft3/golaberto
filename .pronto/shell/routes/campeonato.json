@@ -1,0 +1,48 @@
+{
+  "hatches": [
+    "team-match-preview"
+  ],
+  "keep": 3,
+  "path": "/campeonato/:slug",
+  "paths": {
+    "pt-BR": "/campeonato/:slug",
+    "es-AR": "/campeonato/:slug",
+    "en-US": "/championship/:slug",
+    "it-IT": "/campionato/:slug",
+    "de-DE": "/wettbewerb/:slug",
+    "fr-FR": "/championnat/:slug"
+  },
+  "screen": "campeonato",
+  "nav": {
+    "label": "Campeonato",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [],
+    "renderers": [
+      "shell/renderers/zone-positions.js",
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
+    "html": "shell/screens/campeonato.html",
+    "css": "shell/screens/campeonato.css"
+  },
+  "slug": "route_championship",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "no-groups",
+    "gone",
+    "populated-dark"
+  ]
+}

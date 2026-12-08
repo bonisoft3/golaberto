@@ -1,0 +1,33 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 1000
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "body",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "writing",
+      "defaulted": true,
+      "enum": [
+        "writing",
+        "sending",
+        "refused"
+      ],
+      "name": "state",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

@@ -51,12 +51,12 @@ code: state: migrations: "20261112_sofascore_event_schedule_feed": {operations: 
 	-- tier: any
 	""", onComplete: true}}]}
 
-cluster: meta: conduitTemplate: "docker/golaberto-cdc.yaml"
+_conduitTemplate: ".pronto/docker/golaberto-cdc.yaml"
 
-out: files: "docker/golaberto-cdc.yaml": {
+out: files: "\(_conduitTemplate)": {
 	format: "yaml"
 	data: {
-		let template = out.files["docker/conduit-pipeline.yaml"].data
+		let template = out.files[".pronto/docker/conduit-pipeline.yaml"].data
 		version: template.version
 		pipelines: [for p in template.pipelines {
 			for k, v in p if k != "connectors" {(k): v}

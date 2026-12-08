@@ -34,42 +34,42 @@
       "watch": [
         {
           "action": "sync+restart",
-          "path": "../docker/golaberto-rounds.yaml",
+          "path": "../.pronto/docker/golaberto-rounds.yaml",
           "target": "/pipelines/golaberto-rounds.yaml"
         },
         {
           "action": "sync+restart",
-          "path": "../docker/golaberto-team-enrichment.yaml",
+          "path": "../.pronto/docker/golaberto-team-enrichment.yaml",
           "target": "/pipelines/golaberto-team-enrichment.yaml"
         },
         {
           "action": "sync+restart",
-          "path": "../docker/golaberto-team-profiles.yaml",
+          "path": "../.pronto/docker/golaberto-team-profiles.yaml",
           "target": "/pipelines/golaberto-team-profiles.yaml"
         },
         {
           "action": "sync+restart",
-          "path": "../docker/golaberto-team-directory.yaml",
+          "path": "../.pronto/docker/golaberto-team-directory.yaml",
           "target": "/pipelines/golaberto-team-directory.yaml"
         },
         {
           "action": "sync+restart",
-          "path": "../docker/golaberto-matches-games.yaml",
+          "path": "../.pronto/docker/golaberto-matches-games.yaml",
           "target": "/pipelines/golaberto-matches-games.yaml"
         },
         {
           "action": "sync+restart",
-          "path": "../docker/golaberto-recent-championships.yaml",
+          "path": "../.pronto/docker/golaberto-recent-championships.yaml",
           "target": "/pipelines/golaberto-recent-championships.yaml"
         },
         {
           "action": "sync+restart",
-          "path": "../docker/golaberto-odds-history-day.yaml",
+          "path": "../.pronto/docker/golaberto-odds-history-day.yaml",
           "target": "/pipelines/golaberto-odds-history-day.yaml"
         },
         {
           "action": "sync+restart",
-          "path": "../docker/golaberto-sofascore-admission.yaml",
+          "path": "../.pronto/docker/golaberto-sofascore-admission.yaml",
           "target": "/pipelines/golaberto-sofascore-admission.yaml"
         }
       ]
@@ -89,7 +89,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/golaberto-rounds.yaml"
+          ".pronto/docker/golaberto-rounds.yaml"
         ],
         "dst": "/pipelines/golaberto-rounds.yaml",
         "link": true,
@@ -99,7 +99,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/golaberto-team-enrichment.yaml"
+          ".pronto/docker/golaberto-team-enrichment.yaml"
         ],
         "dst": "/pipelines/golaberto-team-enrichment.yaml",
         "link": true,
@@ -109,7 +109,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/golaberto-team-profiles.yaml"
+          ".pronto/docker/golaberto-team-profiles.yaml"
         ],
         "dst": "/pipelines/golaberto-team-profiles.yaml",
         "link": true,
@@ -119,7 +119,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/golaberto-team-directory.yaml"
+          ".pronto/docker/golaberto-team-directory.yaml"
         ],
         "dst": "/pipelines/golaberto-team-directory.yaml",
         "link": true,
@@ -129,7 +129,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/golaberto-matches-games.yaml"
+          ".pronto/docker/golaberto-matches-games.yaml"
         ],
         "dst": "/pipelines/golaberto-matches-games.yaml",
         "link": true,
@@ -139,7 +139,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/golaberto-recent-championships.yaml"
+          ".pronto/docker/golaberto-recent-championships.yaml"
         ],
         "dst": "/pipelines/golaberto-recent-championships.yaml",
         "link": true,
@@ -149,7 +149,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/golaberto-odds-history-day.yaml"
+          ".pronto/docker/golaberto-odds-history-day.yaml"
         ],
         "dst": "/pipelines/golaberto-odds-history-day.yaml",
         "link": true,
@@ -159,7 +159,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/golaberto-sofascore-admission.yaml"
+          ".pronto/docker/golaberto-sofascore-admission.yaml"
         ],
         "dst": "/pipelines/golaberto-sofascore-admission.yaml",
         "link": true,
@@ -193,7 +193,7 @@
     ]
   },
   "entrypoint": {
-    "do": "let mecha = (if ('services/transform/cdc-trace.yaml' | path exists) { $env.PWD } else { (^mise where github:bonisoft3/mecha | str trim) }); let tdir = (if (($env.MECHA_TRANSFORM_DIR? | default '') != '') { $env.MECHA_TRANSFORM_DIR } else { ($mecha | path join 'services/transform') }); let cdir = (if (($env.COMPUTE_APP_DIR? | default '') != '') { $env.COMPUTE_APP_DIR } else { ($mecha | path join 'services/compute') }); exec redpanda-connect streams --set ('http.enabled=' + ((($env.CDC_REPLAY_PORT? | default '') != '') | into string)) --set ('http.address=127.0.0.1:' + ($env.CDC_REPLAY_PORT? | default '0')) --no-api -r ($tdir | path join 'cdc-trace.yaml') ($tdir | path join 'durable-retry.yaml') 'docker/golaberto-rounds.yaml' 'docker/golaberto-team-enrichment.yaml' 'docker/golaberto-team-profiles.yaml' 'docker/golaberto-team-directory.yaml' 'docker/golaberto-matches-games.yaml' 'docker/golaberto-recent-championships.yaml' 'docker/golaberto-odds-history-day.yaml' 'docker/golaberto-sofascore-admission.yaml' ($cdir | path join 'events.yaml')",
+    "do": "let mecha = (if ('services/transform/cdc-trace.yaml' | path exists) { $env.PWD } else { (^mise where github:bonisoft3/mecha | str trim) }); let tdir = (if (($env.MECHA_TRANSFORM_DIR? | default '') != '') { $env.MECHA_TRANSFORM_DIR } else { ($mecha | path join 'services/transform') }); let cdir = (if (($env.COMPUTE_APP_DIR? | default '') != '') { $env.COMPUTE_APP_DIR } else { ($mecha | path join 'services/compute') }); exec redpanda-connect streams --set ('http.enabled=' + ((($env.CDC_REPLAY_PORT? | default '') != '') | into string)) --set ('http.address=127.0.0.1:' + ($env.CDC_REPLAY_PORT? | default '0')) --no-api -r ($tdir | path join 'cdc-trace.yaml') ($tdir | path join 'durable-retry.yaml') '.pronto/docker/golaberto-rounds.yaml' '.pronto/docker/golaberto-team-enrichment.yaml' '.pronto/docker/golaberto-team-profiles.yaml' '.pronto/docker/golaberto-team-directory.yaml' '.pronto/docker/golaberto-matches-games.yaml' '.pronto/docker/golaberto-recent-championships.yaml' '.pronto/docker/golaberto-odds-history-day.yaml' '.pronto/docker/golaberto-sofascore-admission.yaml' ($cdir | path join 'events.yaml')",
     "shell": "nu",
     "env": {
       "CRUD_URL": {
@@ -203,6 +203,7 @@
         "prefix": "http://",
         "suffix": ""
       },
+      "CDC_GROUPS": "[\"golaberto-matches-games\",\"golaberto-odds-history-day\",\"golaberto-recent-championships\",\"golaberto-rounds\",\"golaberto-sofascore-admission\",\"golaberto-team-directory\",\"golaberto-team-enrichment\",\"golaberto-team-profiles\"]",
       "REDIS_URL": {
         "peer": "redis",
         "port": "redis",
@@ -210,7 +211,6 @@
         "prefix": "redis://",
         "suffix": ""
       },
-      "CDC_GROUPS": "[\"golaberto-matches-games\",\"golaberto-odds-history-day\",\"golaberto-recent-championships\",\"golaberto-rounds\",\"golaberto-sofascore-admission\",\"golaberto-team-directory\",\"golaberto-team-enrichment\",\"golaberto-team-profiles\"]",
       "SERVICE_JWT": "${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}"
     },
     "after": {
@@ -245,14 +245,14 @@
   "activate": "",
   "srcs": {
     "globs": [
-      "docker/golaberto-rounds.yaml",
-      "docker/golaberto-team-enrichment.yaml",
-      "docker/golaberto-team-profiles.yaml",
-      "docker/golaberto-team-directory.yaml",
-      "docker/golaberto-matches-games.yaml",
-      "docker/golaberto-recent-championships.yaml",
-      "docker/golaberto-odds-history-day.yaml",
-      "docker/golaberto-sofascore-admission.yaml"
+      ".pronto/docker/golaberto-rounds.yaml",
+      ".pronto/docker/golaberto-team-enrichment.yaml",
+      ".pronto/docker/golaberto-team-profiles.yaml",
+      ".pronto/docker/golaberto-team-directory.yaml",
+      ".pronto/docker/golaberto-matches-games.yaml",
+      ".pronto/docker/golaberto-recent-championships.yaml",
+      ".pronto/docker/golaberto-odds-history-day.yaml",
+      ".pronto/docker/golaberto-sofascore-admission.yaml"
     ],
     "exclude": []
   },
@@ -301,7 +301,6 @@
         "./.bayt/compose.redis.yaml",
         "./.bayt/compose.crud.yaml",
         "./.bayt/compose.compute.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.conduit.yaml",
         "./.bayt/compose.database.yaml",
@@ -342,7 +341,6 @@
         "./.bayt/compose.redis.yaml",
         "./.bayt/compose.crud.yaml",
         "./.bayt/compose.compute.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.conduit.yaml",
         "./.bayt/compose.database.yaml",
@@ -365,14 +363,14 @@
       },
       "outs": {
         "globs": [
-          "docker/golaberto-rounds.yaml",
-          "docker/golaberto-team-enrichment.yaml",
-          "docker/golaberto-team-profiles.yaml",
-          "docker/golaberto-team-directory.yaml",
-          "docker/golaberto-matches-games.yaml",
-          "docker/golaberto-recent-championships.yaml",
-          "docker/golaberto-odds-history-day.yaml",
-          "docker/golaberto-sofascore-admission.yaml"
+          ".pronto/docker/golaberto-rounds.yaml",
+          ".pronto/docker/golaberto-team-enrichment.yaml",
+          ".pronto/docker/golaberto-team-profiles.yaml",
+          ".pronto/docker/golaberto-team-directory.yaml",
+          ".pronto/docker/golaberto-matches-games.yaml",
+          ".pronto/docker/golaberto-recent-championships.yaml",
+          ".pronto/docker/golaberto-odds-history-day.yaml",
+          ".pronto/docker/golaberto-sofascore-admission.yaml"
         ],
         "exclude": []
       },
@@ -392,7 +390,6 @@
         "./.bayt/compose.redis.yaml",
         "./.bayt/compose.crud.yaml",
         "./.bayt/compose.compute.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.conduit.yaml",
         "./.bayt/compose.database.yaml",
@@ -428,7 +425,6 @@
     "./.bayt/compose.redis.yaml",
     "./.bayt/compose.crud.yaml",
     "./.bayt/compose.compute.yaml",
-    "./.bayt/compose.airlock-upgrade.yaml",
     "./.bayt/compose.caddy.yaml",
     "./.bayt/compose.conduit.yaml",
     "./.bayt/compose.database.yaml",

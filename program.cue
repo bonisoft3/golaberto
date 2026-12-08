@@ -1357,7 +1357,7 @@ code: pronto.#App & {
 		}
 	}
 	state: rawMigrations: [
-		{name: "003_rls.sql", src: "services/database/sql/003_rls.txt"},
+		{name: "003_rls.sql", src: "services/database/sql/003_rls.sql"},
 		{name: "004_types.sql", src: "migrations/baseline/004_types.sql"},
 		// As deployed before atomic RLS DDL (#2444); live directories check its digest.
 		{name: "005_create_tables.sql", src: "migrations/baseline/005_create_tables.sql"},
@@ -2511,7 +2511,8 @@ code: pronto.#App & {
 }
 
 cluster: (pronto.#DefaultCluster & {
-	"code": code
+	"code":          code
+	conduitTemplate: _conduitTemplate
 	statics: list.Concat([
 		terminal.surface.statics,
 		[for kind in ["svg", "ico"] {
@@ -2557,7 +2558,7 @@ build: checks: "constraints": {
 
 // The screens' invariants, walked in a browser against the running archive.
 build: checks: "acceptance": {
-	srcs:     ["bayt.json", "shell/shell.json"]
+	srcs:     [".pronto/bayt/**", ".pronto/shell/**"]
 	priority: 1
 	browser:  true
 	database: true

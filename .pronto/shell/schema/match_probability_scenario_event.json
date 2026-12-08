@@ -1,0 +1,69 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 80
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "game_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "default": "ready",
+      "defaulted": true,
+      "enum": [
+        "ready"
+      ],
+      "name": "state",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "sequence",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "enum": [
+        "goal",
+        "red_card"
+      ],
+      "name": "kind",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "home",
+      "defaulted": true,
+      "enum": [
+        "home",
+        "away"
+      ],
+      "name": "side",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 130
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "minute",
+      "type": "int32",
+      "required": true
+    }
+  ]
+}

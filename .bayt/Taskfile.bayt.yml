@@ -4,40 +4,28 @@ includes:
     taskfile: ./Taskfile.browser.yaml
     dir: ../
     optional: true
-  ci-replay:
-    taskfile: ./Taskfile.ci-replay.yaml
-    dir: ../
-    optional: true
-  setup:
-    taskfile: ./Taskfile.setup.yaml
-    dir: ../
-    optional: true
-  lint-inputs:
-    taskfile: ./Taskfile.lint-inputs.yaml
-    dir: ../
-    optional: true
-  lint:
-    taskfile: ./Taskfile.lint.yaml
-    dir: ../
-    optional: true
-  generate:
-    taskfile: ./Taskfile.generate.yaml
-    dir: ../
-    optional: true
   build:
     taskfile: ./Taskfile.build.yaml
     dir: ../
     optional: true
-  test:
-    taskfile: ./Taskfile.test.yaml
+  ci-acceptance:
+    taskfile: ./Taskfile.ci-acceptance.yaml
     dir: ../
     optional: true
-  launch:
-    taskfile: ./Taskfile.launch.yaml
+  ci-constraints:
+    taskfile: ./Taskfile.ci-constraints.yaml
     dir: ../
     optional: true
-  integrate:
-    taskfile: ./Taskfile.integrate.yaml
+  ci-renderer:
+    taskfile: ./Taskfile.ci-renderer.yaml
+    dir: ../
+    optional: true
+  ci-replay:
+    taskfile: ./Taskfile.ci-replay.yaml
+    dir: ../
+    optional: true
+  ci-statistics-live:
+    taskfile: ./Taskfile.ci-statistics-live.yaml
     dir: ../
     optional: true
   ci-visual:
@@ -52,28 +40,40 @@ includes:
     taskfile: ./Taskfile.compute.yaml
     dir: ../
     optional: true
-  launch-action:
-    taskfile: ./Taskfile.launch-action.yaml
+  generate:
+    taskfile: ./Taskfile.generate.yaml
     dir: ../
     optional: true
   integrate-action:
     taskfile: ./Taskfile.integrate-action.yaml
     dir: ../
     optional: true
-  ci-renderer:
-    taskfile: ./Taskfile.ci-renderer.yaml
+  integrate:
+    taskfile: ./Taskfile.integrate.yaml
     dir: ../
     optional: true
-  ci-acceptance:
-    taskfile: ./Taskfile.ci-acceptance.yaml
+  launch-action:
+    taskfile: ./Taskfile.launch-action.yaml
     dir: ../
     optional: true
-  ci-constraints:
-    taskfile: ./Taskfile.ci-constraints.yaml
+  launch:
+    taskfile: ./Taskfile.launch.yaml
     dir: ../
     optional: true
-  ci-statistics-live:
-    taskfile: ./Taskfile.ci-statistics-live.yaml
+  lint-inputs:
+    taskfile: ./Taskfile.lint-inputs.yaml
+    dir: ../
+    optional: true
+  lint:
+    taskfile: ./Taskfile.lint.yaml
+    dir: ../
+    optional: true
+  setup:
+    taskfile: ./Taskfile.setup.yaml
+    dir: ../
+    optional: true
+  test:
+    taskfile: ./Taskfile.test.yaml
     dir: ../
     optional: true
 version: "3"

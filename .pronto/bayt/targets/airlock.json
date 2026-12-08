@@ -1,0 +1,269 @@
+{
+  "name": "airlock",
+  "project": "golaberto",
+  "dir": ".",
+  "srcs": {
+    "globs": [
+      ".pronto/airlock/effects.json",
+      "config.json",
+      "effects/acquire.js"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "activate": "",
+  "cmd": {
+    "builtin": null
+  },
+  "env": {},
+  "deps": [
+    ":airlock-mesh:outs",
+    ":database:outs",
+    ":migrate:outs",
+    ":timer-check:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "name": "libraries_mecha-airlock-image"
+    },
+    "workdir": "/app/airlock",
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [
+      {
+        "from": null,
+        "srcs": [
+          ".pronto/airlock/effects.json"
+        ],
+        "dst": "/airlock/effects.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "config.json"
+        ],
+        "dst": "/airlock/config.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/acquire.js"
+        ],
+        "dst": "/airlock/effects/acquire.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "defaultCopy": {
+      "portcheck": {
+        "from": {
+          "name": "tarampampam/microcheck:1@sha256:79c187c05bfa67518078bf4db117771942fa8fe107dc79a905861c75ddf28dfa"
+        },
+        "name": "portcheck",
+        "srcs": [
+          "/bin/portcheck"
+        ],
+        "dst": "/usr/local/bin/portcheck",
+        "chmod": "755",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    },
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "portcheck",
+        "--port",
+        "9997"
+      ],
+      "interval": "5s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "30s"
+    },
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": [
+      "run",
+      "--frozen",
+      "--unstable-worker-options",
+      "--allow-net=database:5432,airlock-mesh:3500,0.0.0.0:9997",
+      "--allow-read",
+      "--allow-env",
+      "--allow-sys",
+      "main.ts"
+    ]
+  },
+  "compose": {
+    "up": false,
+    "manual": false,
+    "build": {
+      "additional_contexts": {
+        "libraries_mecha-airlock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.51.0@sha256:21e413a074f9bf6f05ce9562c54baeda6dfb9d79e1cb853d9f6d45c74574eb5b}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}"
+      },
+      "secrets": [],
+      "args": {}
+    },
+    "environment": {
+      "AIRLOCK_DIR": "/airlock",
+      "DATABASE_URL": "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-golaberto}",
+      "MESH_URL": "http://airlock-mesh:3500",
+      "ORIGIN": "${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT}}",
+      "PRONTO_DEPLOYMENT": "dev"
+    },
+    "ports": [],
+    "volumes": [],
+    "depends_on": {
+      "golaberto-airlock-mesh": {
+        "condition": "service_healthy"
+      },
+      "golaberto-database": {
+        "condition": "service_healthy"
+      },
+      "golaberto-migrate": {
+        "condition": "service_completed_successfully"
+      },
+      "golaberto-timer-check": {
+        "condition": "service_completed_successfully"
+      }
+    },
+    "networks": {
+      "airlock": {
+        "aliases": [
+          "airlock"
+        ]
+      },
+      "airlock-wake": {
+        "aliases": [
+          "airlock"
+        ]
+      }
+    },
+    "restart": "on-failure",
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "portcheck",
+        "--port",
+        "9997"
+      ],
+      "interval": "5s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "30s",
+      "start_interval": "500ms"
+    },
+    "develop": {
+      "watch": [
+        {
+          "action": "sync+restart",
+          "path": "../.pronto/airlock/effects.json",
+          "target": "/airlock/effects.json"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../config.json",
+          "target": "/airlock/config.json"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/acquire.js",
+          "target": "/airlock/effects/acquire.js"
+        }
+      ]
+    }
+  },
+  "process-compose": {
+    "activate": "mise x --",
+    "availability": {
+      "restart": "on_failure",
+      "backoff_seconds": 1,
+      "max_restarts": 15
+    }
+  },
+  "healthcheck": {
+    "template": "tcp",
+    "port": 9997,
+    "interval": "5s",
+    "start_interval": "500ms",
+    "timeout": "5s",
+    "retries": 30,
+    "start_period": "30s"
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "let base = ($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir); let dir = ($base | path join $'airlock-($nu.pid)-(random int 1000..9999)'); mkdir ($dir | path join 'effects'); cp -f '.pronto/airlock/effects.json' ($dir | path join 'effects.json'); cp -f 'config.json' ($dir | path join 'config.json'); cp -f 'effects/acquire.js' ($dir | path join 'effects/acquire.js'); let app = (if (($env.AIRLOCK_APP_DIR? | default '') != '') { $env.AIRLOCK_APP_DIR } else if ('services/airlock/main.ts' | path exists) { 'services/airlock' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/airlock') }); with-env { AIRLOCK_DIR: $dir } { exec deno run --frozen --unstable-worker-options --allow-net --allow-read --allow-env --allow-sys --config ($app | path join 'deno.json') ($app | path join 'main.ts') }",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {
+      "DATABASE_URL": [
+        "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@",
+        {
+          "peer": "database",
+          "port": "pg",
+          "part": "addr",
+          "prefix": "",
+          "suffix": ""
+        },
+        "/${POSTGRES_DB:-golaberto}"
+      ],
+      "MESH_URL": {
+        "peer": "airlock-mesh",
+        "port": "http",
+        "part": "addr",
+        "prefix": "http://",
+        "suffix": ""
+      },
+      "ORIGIN": "${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT}}",
+      "PRONTO_DEPLOYMENT": "dev"
+    },
+    "after": {
+      "airlock-mesh": "healthy",
+      "database": "healthy",
+      "migrate": "completed",
+      "timer-check": "completed"
+    },
+    "host": true
+  },
+  "expose": {
+    "tcp": {
+      "port": 9997,
+      "env": "PORT"
+    }
+  },
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

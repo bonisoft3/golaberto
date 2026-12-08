@@ -1,0 +1,48 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "team_id",
+      "ref": "team",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "championship_id",
+      "ref": "championship",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "championship_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "begins",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "ends",
+      "type": "date",
+      "required": true
+    },
+    {
+      "enum": [
+        "current",
+        "upcoming",
+        "past"
+      ],
+      "name": "status",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

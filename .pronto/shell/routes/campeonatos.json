@@ -1,0 +1,46 @@
+{
+  "keep": 0,
+  "path": "/campeonatos",
+  "paths": {
+    "pt-BR": "/campeonatos",
+    "es-AR": "/campeonatos",
+    "en-US": "/championships",
+    "it-IT": "/campionati",
+    "de-DE": "/wettbewerbe",
+    "fr-FR": "/championnats"
+  },
+  "screen": "campeonatos",
+  "nav": {
+    "key": "nav_championships",
+    "label": "Campeonatos"
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js",
+      "shell/handlers/search-key.js"
+    ],
+    "renderers": [
+      "shell/renderers/match-final-score.js",
+      "shell/renderers/match-shootout.js",
+      "shell/renderers/team-badge.js",
+      "shell/renderers/country-flag.js",
+      "shell/renderers/geography-label.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/catalog.css"
+    ],
+    "html": "shell/screens/campeonatos.html",
+    "css": "shell/screens/campeonatos.css"
+  },
+  "slug": "route_championships",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "filtered",
+    "no-match",
+    "populated-dark"
+  ]
+}

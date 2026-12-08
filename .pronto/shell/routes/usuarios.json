@@ -1,0 +1,48 @@
+{
+  "keep": 0,
+  "path": "/usuarios",
+  "paths": {
+    "pt-BR": "/usuarios",
+    "es-AR": "/comunidad",
+    "en-US": "/community",
+    "it-IT": "/comunita",
+    "de-DE": "/gemeinschaft",
+    "fr-FR": "/communaute"
+  },
+  "screen": "usuarios",
+  "nav": {
+    "key": "community_title",
+    "label": "usuarios"
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/page-value.js",
+      "shell/handlers/search-key.js"
+    ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
+    "renderers": [
+      "shell/renderers/community-history.js",
+      "shell/renderers/media-image.js"
+    ],
+    "html": "shell/screens/usuarios.html",
+    "css": "shell/screens/usuarios.css"
+  },
+  "slug": "route_community",
+  "ssr": "ssr",
+  "states": [
+    "loading",
+    "populated",
+    "gone",
+    "validation-error",
+    "network-error",
+    "form-submit",
+    "success",
+    "populated-dark"
+  ]
+}

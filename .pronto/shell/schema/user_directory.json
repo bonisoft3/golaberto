@@ -1,0 +1,72 @@
+{
+  "durability": "server",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "handle",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "display_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "location",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "about_me",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "joined_at",
+      "type": "timestamp",
+      "required": true
+    },
+    {
+      "name": "biography_id",
+      "ref": "user_biography",
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "name": "comment_count",
+      "type": "int64",
+      "required": true
+    },
+    {
+      "name": "edit_count",
+      "type": "int64",
+      "required": true
+    },
+    {
+      "name": "last_edit_at",
+      "type": "timestamp",
+      "required": false
+    },
+    {
+      "name": "search_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "joined_on",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "avatar_key",
+      "type": "string",
+      "required": false
+    }
+  ]
+}

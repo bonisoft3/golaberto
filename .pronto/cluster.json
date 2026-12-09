@@ -152,7 +152,7 @@
     "target": "database",
     "initdb": "/docker-entrypoint-initdb.d"
   },
-  "database": "bonitao/mecha-database:0.51.0@sha256:d07c2397d48d828f73f19688ed73f7b52e08c240959e18b8733686e6f2315cd2",
+  "database": "bonitao/mecha-database:0.53.0@sha256:bab35516ecdaa35bc310e21976c6e0702f3cfc0131482a6bbd7748230bc54972",
   "migrations": [
     ".pronto/database/migrations/000_extensions.sql",
     ".pronto/database/migrations/001_roles.sql",

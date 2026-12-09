@@ -94,7 +94,7 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-conduit-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-conduit:0.51.0@sha256:740c42808aab1f816e15565204fc8cda64a73d14cea5217dfc6171868cd30716}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-conduit-image}"
+        "libraries_mecha-conduit-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-conduit:0.53.0@sha256:e5eb80b892851b84e4782ff0c9c595665f52c831c31caa04b202f67c74f500a4}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-conduit-image}"
       },
       "secrets": [],
       "args": {}

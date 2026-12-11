@@ -10,6 +10,7 @@
     "fr-FR": "/arbitre/:slug"
   },
   "screen": "arbitro",
+  "offlineReads": "online",
   "nav": {
     "label": "Árbitro",
     "strip": false

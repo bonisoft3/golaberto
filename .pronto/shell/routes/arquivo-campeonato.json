@@ -10,6 +10,7 @@
     "fr-FR": "/championnat/:slug/matchs"
   },
   "screen": "arquivo-campeonato",
+  "offlineReads": "online",
   "nav": {
     "label": "Championship archive",
     "strip": false

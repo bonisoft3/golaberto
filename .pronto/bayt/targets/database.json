@@ -7,15 +7,13 @@
       ".pronto/database/migrations/000_extensions.sql",
       ".pronto/database/migrations/001_roles.sql",
       ".pronto/database/migrations/002_grants.sql",
-      ".pronto/database/migrations/007_txid.sql",
-      ".pronto/database/migrations/805_type_aggregates.sql",
       "services/database/sql/003_rls.sql",
       "migrations/baseline/004_types.sql",
       "migrations/baseline/005_create_tables.sql",
       "migrations/baseline/006_policies.sql",
+      ".pronto/database/migrations/007_txid.sql",
       "migrations/baseline/008_publication.sql",
       "migrations/baseline/009_functions.sql",
-      "migrations/baseline/063_mecha_actors.sql",
       "services/database/sql/010_game_days.sql",
       "services/database/sql/011_comment_writes.sql",
       "services/database/sql/012_editor_writes.sql",
@@ -62,10 +60,12 @@
       "services/database/sql/054_fixture_availability.sql",
       "services/database/sql/055_sofa_seats.sql",
       "services/database/sql/062_player_directory_read.sql",
+      "migrations/baseline/063_mecha_actors.sql",
       "services/database/sql/066_user_directory_read.sql",
       "services/database/sql/067_zone_chance_outside.sql",
-      "services/database/sql/900_seed.sql",
-      ".pronto/database/migrations/801_schedule_seed.sql"
+      ".pronto/database/migrations/801_schedule_seed.sql",
+      ".pronto/database/migrations/805_type_aggregates.sql",
+      "services/database/sql/900_seed.sql"
     ],
     "defaultGlobs": null,
     "exclude": [],
@@ -103,15 +103,13 @@
           ".pronto/database/migrations/000_extensions.sql",
           ".pronto/database/migrations/001_roles.sql",
           ".pronto/database/migrations/002_grants.sql",
-          ".pronto/database/migrations/007_txid.sql",
-          ".pronto/database/migrations/805_type_aggregates.sql",
           "services/database/sql/003_rls.sql",
           "migrations/baseline/004_types.sql",
           "migrations/baseline/005_create_tables.sql",
           "migrations/baseline/006_policies.sql",
+          ".pronto/database/migrations/007_txid.sql",
           "migrations/baseline/008_publication.sql",
           "migrations/baseline/009_functions.sql",
-          "migrations/baseline/063_mecha_actors.sql",
           "services/database/sql/010_game_days.sql",
           "services/database/sql/011_comment_writes.sql",
           "services/database/sql/012_editor_writes.sql",
@@ -158,10 +156,12 @@
           "services/database/sql/054_fixture_availability.sql",
           "services/database/sql/055_sofa_seats.sql",
           "services/database/sql/062_player_directory_read.sql",
+          "migrations/baseline/063_mecha_actors.sql",
           "services/database/sql/066_user_directory_read.sql",
           "services/database/sql/067_zone_chance_outside.sql",
-          "services/database/sql/900_seed.sql",
-          ".pronto/database/migrations/801_schedule_seed.sql"
+          ".pronto/database/migrations/801_schedule_seed.sql",
+          ".pronto/database/migrations/805_type_aggregates.sql",
+          "services/database/sql/900_seed.sql"
         ],
         "dst": "/docker-entrypoint-initdb.d/",
         "link": true,
@@ -258,7 +258,7 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.53.0@sha256:bab35516ecdaa35bc310e21976c6e0702f3cfc0131482a6bbd7748230bc54972}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
+        "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.55.0@sha256:a50624714daddfe552f567e2084ac7a682a3a7b8fd7731b387f6b534c7de4a0e}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
       },
       "secrets": [],
       "args": {}
@@ -327,16 +327,6 @@
         },
         {
           "action": "rebuild",
-          "path": "../.pronto/database/migrations/007_txid.sql",
-          "target": "/docker-entrypoint-initdb.d"
-        },
-        {
-          "action": "rebuild",
-          "path": "../.pronto/database/migrations/805_type_aggregates.sql",
-          "target": "/docker-entrypoint-initdb.d"
-        },
-        {
-          "action": "rebuild",
           "path": "../services/database/sql/003_rls.sql",
           "target": "/docker-entrypoint-initdb.d"
         },
@@ -357,17 +347,17 @@
         },
         {
           "action": "rebuild",
+          "path": "../.pronto/database/migrations/007_txid.sql",
+          "target": "/docker-entrypoint-initdb.d"
+        },
+        {
+          "action": "rebuild",
           "path": "../migrations/baseline/008_publication.sql",
           "target": "/docker-entrypoint-initdb.d"
         },
         {
           "action": "rebuild",
           "path": "../migrations/baseline/009_functions.sql",
-          "target": "/docker-entrypoint-initdb.d"
-        },
-        {
-          "action": "rebuild",
-          "path": "../migrations/baseline/063_mecha_actors.sql",
           "target": "/docker-entrypoint-initdb.d"
         },
         {
@@ -602,6 +592,11 @@
         },
         {
           "action": "rebuild",
+          "path": "../migrations/baseline/063_mecha_actors.sql",
+          "target": "/docker-entrypoint-initdb.d"
+        },
+        {
+          "action": "rebuild",
           "path": "../services/database/sql/066_user_directory_read.sql",
           "target": "/docker-entrypoint-initdb.d"
         },
@@ -612,12 +607,17 @@
         },
         {
           "action": "rebuild",
-          "path": "../services/database/sql/900_seed.sql",
+          "path": "../.pronto/database/migrations/801_schedule_seed.sql",
           "target": "/docker-entrypoint-initdb.d"
         },
         {
           "action": "rebuild",
-          "path": "../.pronto/database/migrations/801_schedule_seed.sql",
+          "path": "../.pronto/database/migrations/805_type_aggregates.sql",
+          "target": "/docker-entrypoint-initdb.d"
+        },
+        {
+          "action": "rebuild",
+          "path": "../services/database/sql/900_seed.sql",
           "target": "/docker-entrypoint-initdb.d"
         }
       ]

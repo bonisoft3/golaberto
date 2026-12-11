@@ -10,6 +10,7 @@
     "fr-FR": "/match/:slug"
   },
   "screen": "jogo",
+  "offlineReads": "online",
   "nav": {
     "label": "Jogo",
     "strip": false

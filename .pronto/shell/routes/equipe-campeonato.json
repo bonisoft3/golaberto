@@ -13,6 +13,7 @@
     "fr-FR": "/championnat/:championship/equipe/:slug"
   },
   "screen": "equipe-campeonato",
+  "offlineReads": "online",
   "nav": {
     "label": "Equipe no campeonato",
     "strip": false

@@ -11,6 +11,7 @@
     "fr-FR": "/match/:slug/score/modifier"
   },
   "screen": "editar",
+  "offlineReads": "online",
   "nav": {
     "label": "Editar jogo",
     "strip": false

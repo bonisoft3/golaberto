@@ -337,7 +337,7 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-compute-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-compute:0.53.0@sha256:558261fa586ce91da4e4a09b27616b1f90aca3e6c23e95ad96093f040f56f404}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-compute-image}"
+        "libraries_mecha-compute-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-compute:0.55.0@sha256:44342a88f0090e3e02780e6e85fd0e5156727d0cad56cf877292f6a94ec2a294}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-compute-image}"
       },
       "secrets": [],
       "args": {}

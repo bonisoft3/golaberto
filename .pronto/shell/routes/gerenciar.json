@@ -11,6 +11,7 @@
     "fr-FR": "/gerer"
   },
   "screen": "gerenciar",
+  "offlineReads": "online",
   "nav": {
     "label": "gerenciar",
     "strip": false

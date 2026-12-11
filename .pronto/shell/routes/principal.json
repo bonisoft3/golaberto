@@ -1,6 +1,7 @@
 {
   "path": "/",
   "screen": "principal",
+  "offlineReads": "online",
   "nav": {
     "key": "nav_home",
     "label": "Principal"

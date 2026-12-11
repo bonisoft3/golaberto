@@ -11,6 +11,7 @@
     "fr-FR": "/championnat/:slug/modifier"
   },
   "screen": "editar-competicao",
+  "offlineReads": "online",
   "nav": {
     "label": "Edit championship",
     "strip": false

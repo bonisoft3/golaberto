@@ -11,6 +11,7 @@
     "fr-FR": "/match/:slug/modifier"
   },
   "screen": "editar-jogo",
+  "offlineReads": "online",
   "nav": {
     "label": "editar-jogo",
     "strip": false

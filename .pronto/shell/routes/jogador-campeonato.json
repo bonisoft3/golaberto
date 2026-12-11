@@ -10,6 +10,7 @@
     "fr-FR": "/championnat/:championship/equipe/:team/joueur/:slug"
   },
   "screen": "jogador-campeonato",
+  "offlineReads": "online",
   "nav": {
     "label": "Player season",
     "strip": false

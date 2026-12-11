@@ -10,6 +10,7 @@
     "fr-FR": "/equipe/:slug"
   },
   "screen": "equipe",
+  "offlineReads": "online",
   "nav": {
     "label": "Equipe",
     "strip": false

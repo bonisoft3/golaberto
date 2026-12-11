@@ -10,6 +10,7 @@
     "fr-FR": "/championnats"
   },
   "screen": "campeonatos",
+  "offlineReads": "online",
   "nav": {
     "key": "nav_championships",
     "label": "Campeonatos"

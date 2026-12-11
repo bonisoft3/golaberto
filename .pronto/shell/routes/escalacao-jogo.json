@@ -11,6 +11,7 @@
     "fr-FR": "/match/:slug/composition/modifier"
   },
   "screen": "escalacao-jogo",
+  "offlineReads": "online",
   "nav": {
     "label": "escalacao-jogo",
     "strip": false

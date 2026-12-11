@@ -10,6 +10,7 @@
     "fr-FR": "/match/:slug/historique"
   },
   "screen": "historico-jogo",
+  "offlineReads": "online",
   "nav": {
     "label": "historico-jogo",
     "strip": false

@@ -10,6 +10,7 @@
     "fr-FR": "/communaute"
   },
   "screen": "usuarios",
+  "offlineReads": "online",
   "nav": {
     "key": "community_title",
     "label": "usuarios"

@@ -961,15 +961,13 @@
     ".pronto/database/migrations/000_extensions.sql",
     ".pronto/database/migrations/001_roles.sql",
     ".pronto/database/migrations/002_grants.sql",
-    ".pronto/database/migrations/007_txid.sql",
-    ".pronto/database/migrations/805_type_aggregates.sql",
     "services/database/sql/003_rls.sql",
     "migrations/baseline/004_types.sql",
     "migrations/baseline/005_create_tables.sql",
     "migrations/baseline/006_policies.sql",
+    ".pronto/database/migrations/007_txid.sql",
     "migrations/baseline/008_publication.sql",
     "migrations/baseline/009_functions.sql",
-    "migrations/baseline/063_mecha_actors.sql",
     "services/database/sql/010_game_days.sql",
     "services/database/sql/011_comment_writes.sql",
     "services/database/sql/012_editor_writes.sql",
@@ -1016,10 +1014,12 @@
     "services/database/sql/054_fixture_availability.sql",
     "services/database/sql/055_sofa_seats.sql",
     "services/database/sql/062_player_directory_read.sql",
+    "migrations/baseline/063_mecha_actors.sql",
     "services/database/sql/066_user_directory_read.sql",
     "services/database/sql/067_zone_chance_outside.sql",
-    "services/database/sql/900_seed.sql",
-    ".pronto/database/migrations/801_schedule_seed.sql"
+    ".pronto/database/migrations/801_schedule_seed.sql",
+    ".pronto/database/migrations/805_type_aggregates.sql",
+    "services/database/sql/900_seed.sql"
   ],
   "pipelines": [
     {

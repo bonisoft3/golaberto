@@ -10,6 +10,7 @@
     "fr-FR": "/groupe/:slug/chances"
   },
   "screen": "chances",
+  "offlineReads": "online",
   "nav": {
     "label": "Chances",
     "strip": false

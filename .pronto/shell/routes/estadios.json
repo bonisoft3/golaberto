@@ -10,6 +10,7 @@
     "fr-FR": "/stades"
   },
   "screen": "estadios",
+  "offlineReads": "online",
   "nav": {
     "key": "nav_stadiums",
     "label": "Estádios"

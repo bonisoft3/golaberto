@@ -10,6 +10,7 @@
     "fr-FR": "/equipes"
   },
   "screen": "equipes",
+  "offlineReads": "online",
   "nav": {
     "key": "nav_teams",
     "label": "Equipes"

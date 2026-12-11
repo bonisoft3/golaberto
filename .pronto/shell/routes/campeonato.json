@@ -13,6 +13,7 @@
     "fr-FR": "/championnat/:slug"
   },
   "screen": "campeonato",
+  "offlineReads": "online",
   "nav": {
     "label": "Campeonato",
     "strip": false

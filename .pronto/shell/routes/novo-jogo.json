@@ -11,6 +11,7 @@
     "fr-FR": "/matchs/nouveau"
   },
   "screen": "novo-jogo",
+  "offlineReads": "online",
   "nav": {
     "label": "novo-jogo",
     "strip": false

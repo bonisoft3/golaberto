@@ -10,6 +10,7 @@
     "fr-FR": "/utilisateur/:id"
   },
   "screen": "usuario",
+  "offlineReads": "online",
   "nav": {
     "label": "usuario",
     "strip": false

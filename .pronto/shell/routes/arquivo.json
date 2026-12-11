@@ -10,6 +10,7 @@
     "fr-FR": "/matchs/archives"
   },
   "screen": "arquivo",
+  "offlineReads": "online",
   "nav": {
     "label": "Game archive",
     "strip": false

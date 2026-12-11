@@ -10,6 +10,7 @@
     "fr-FR": "/stade/:slug"
   },
   "screen": "estadio",
+  "offlineReads": "online",
   "nav": {
     "label": "Estádio",
     "strip": false

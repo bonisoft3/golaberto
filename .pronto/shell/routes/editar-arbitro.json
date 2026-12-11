@@ -11,6 +11,7 @@
     "fr-FR": "/arbitre/:slug/modifier"
   },
   "screen": "editar-arbitro",
+  "offlineReads": "online",
   "nav": {
     "label": "editar-arbitro",
     "strip": false

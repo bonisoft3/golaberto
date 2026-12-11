@@ -11,6 +11,7 @@
     "fr-FR": "/championnats/nouveau"
   },
   "screen": "nova-competicao",
+  "offlineReads": "online",
   "nav": {
     "label": "New championship",
     "strip": false

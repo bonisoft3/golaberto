@@ -11,6 +11,7 @@
     "fr-FR": "/joueurs/nouveau"
   },
   "screen": "novo-jogador",
+  "offlineReads": "online",
   "nav": {
     "label": "novo-jogador",
     "strip": false

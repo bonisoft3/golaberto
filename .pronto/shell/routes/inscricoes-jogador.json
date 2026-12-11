@@ -11,6 +11,7 @@
     "fr-FR": "/joueur/:slug/inscriptions/modifier"
   },
   "screen": "inscricoes-jogador",
+  "offlineReads": "online",
   "nav": {
     "label": "inscricoes-jogador",
     "strip": false

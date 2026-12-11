@@ -11,6 +11,7 @@
     "fr-FR": "/joueur/:slug/modifier"
   },
   "screen": "editar-jogador",
+  "offlineReads": "online",
   "nav": {
     "label": "editar-jogador",
     "strip": false

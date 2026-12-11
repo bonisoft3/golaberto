@@ -11,6 +11,7 @@
     "fr-FR": "/equipe/:slug/modifier"
   },
   "screen": "editar-equipe",
+  "offlineReads": "online",
   "nav": {
     "label": "editar-equipe",
     "strip": false

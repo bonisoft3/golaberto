@@ -11,6 +11,7 @@
     "fr-FR": "/match/:slug/buts/modifier"
   },
   "screen": "gols-jogo",
+  "offlineReads": "online",
   "nav": {
     "label": "gols-jogo",
     "strip": false

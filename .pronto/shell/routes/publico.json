@@ -10,6 +10,7 @@
     "fr-FR": "/championnat/:slug/affluence"
   },
   "screen": "publico",
+  "offlineReads": "online",
   "nav": {
     "label": "Attendance",
     "strip": false

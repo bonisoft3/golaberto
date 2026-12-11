@@ -11,6 +11,7 @@
     "fr-FR": "/stades/nouveau"
   },
   "screen": "novo-estadio",
+  "offlineReads": "online",
   "nav": {
     "label": "novo-estadio",
     "strip": false

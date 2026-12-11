@@ -11,6 +11,7 @@
     "fr-FR": "/stade/:slug/modifier"
   },
   "screen": "editar-estadio",
+  "offlineReads": "online",
   "nav": {
     "label": "editar-estadio",
     "strip": false

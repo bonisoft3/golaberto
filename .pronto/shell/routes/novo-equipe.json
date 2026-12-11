@@ -11,6 +11,7 @@
     "fr-FR": "/equipes/nouveau"
   },
   "screen": "novo-equipe",
+  "offlineReads": "online",
   "nav": {
     "label": "novo-equipe",
     "strip": false

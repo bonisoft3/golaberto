@@ -11,6 +11,7 @@
     "fr-FR": "/arbitres/nouveau"
   },
   "screen": "novo-arbitro",
+  "offlineReads": "online",
   "nav": {
     "label": "novo-arbitro",
     "strip": false

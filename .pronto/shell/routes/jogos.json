@@ -9,6 +9,7 @@
     "fr-FR": "/matchs"
   },
   "screen": "jogos",
+  "offlineReads": "online",
   "nav": {
     "key": "nav_games",
     "label": "Jogos"

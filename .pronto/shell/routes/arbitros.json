@@ -10,6 +10,7 @@
     "fr-FR": "/arbitres"
   },
   "screen": "arbitros",
+  "offlineReads": "online",
   "nav": {
     "key": "nav_referees",
     "label": "Árbitros"

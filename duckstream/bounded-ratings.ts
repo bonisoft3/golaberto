@@ -1,12 +1,13 @@
 export type Row = Record<string, unknown>;
+export type SelectItem = string | readonly (string | null)[];
 export interface Host {
   query(sql: string): Promise<Row[]>;
-  wasm(name: string, input: unknown, select?: readonly string[]): Promise<unknown>;
+  wasm(name: string, input: unknown, select?: readonly SelectItem[]): Promise<unknown>;
   wasmFromQuery(
     name: string,
     input: unknown,
     query: { path: string[]; sql: string; orderBy: string },
-    select?: readonly string[],
+    select?: readonly SelectItem[],
   ): Promise<unknown>;
   seed?: number;
   concurrency?: number;
@@ -74,7 +75,7 @@ export async function boundedRows(db: Host, sql: string): Promise<Row[]> {
 export async function boundedWasm(
   db: Host,
   input: unknown,
-  select?: readonly string[],
+  select?: readonly SelectItem[],
 ): Promise<unknown> {
   if (bytes(input) > JOB_BYTES) {
     throw new Error("computation job exceeds bounded WASM input capacity");

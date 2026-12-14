@@ -9,12 +9,13 @@ loop: surface: checks: "hosted-verification-dom": {
 }
 
 build: checks: "statistics-live": {
-	srcs: [".pronto/bayt/**", ".pronto/shell/**"]
+	srcs:     [".pronto/bayt/**", ".pronto/shell/**"]
 	priority: 1
 	browser:  true
 	database: true
-	cmds: ["\(pronto.#Harness.check); deno test \(pronto.#Harness.flags) --allow-all --unsafely-ignore-certificate-errors=caddy --filter=live: tests/acceptance.ts"]
-	note: "chances, standings and player totals change and undo on already-open documents; two readers observe the same goal"
+	warm:     [pronto.#Harness.warm & {entrypoints: ["tests/acceptance.ts"]}]
+	cmds:     ["\(pronto.#Harness.check); deno test \(pronto.#Harness.flags) --allow-all --unsafely-ignore-certificate-errors=caddy --filter=live: tests/acceptance.ts"]
+	note:     "chances, standings and player totals change and undo on already-open documents; two readers observe the same goal"
 }
 
 _dependencyTest: "mise exec -- deno run --no-config --allow-read --allow-write --allow-run=mise tests/dependency-test.ts"

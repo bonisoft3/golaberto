@@ -60,6 +60,13 @@ services:
     profiles:
     - check-constraints
     scale: 1
+  check-mecha-native:
+    extends:
+      file: ./compose.check-mecha-native.yaml
+      service: golaberto-check-mecha-native
+    profiles:
+    - check-mecha-native
+    scale: 1
   check-renderer:
     extends:
       file: ./compose.check-renderer.yaml
@@ -87,6 +94,13 @@ services:
       service: golaberto-ci-constraints
     profiles:
     - ci-constraints
+    scale: 1
+  ci-mecha-native:
+    extends:
+      file: ./compose.ci-mecha-native.yaml
+      service: golaberto-ci-mecha-native
+    profiles:
+    - ci-mecha-native
     scale: 1
   ci-renderer:
     extends:

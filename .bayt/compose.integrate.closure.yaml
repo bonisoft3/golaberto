@@ -58,6 +58,8 @@ include:
   required: false
 - path: .././.bayt/compose.check-constraints.yaml
   required: false
+- path: .././.bayt/compose.check-mecha-native.yaml
+  required: false
 - path: .././.bayt/compose.check-renderer.yaml
   required: false
 - path: .././.bayt/compose.check-statistics-live.yaml

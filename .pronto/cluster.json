@@ -152,7 +152,7 @@
     "target": "database",
     "initdb": "/docker-entrypoint-initdb.d"
   },
-  "database": "bonitao/mecha-database:0.55.0@sha256:a50624714daddfe552f567e2084ac7a682a3a7b8fd7731b387f6b534c7de4a0e",
+  "database": "bonitao/mecha-database:0.61.0@sha256:ae3566122afca3d395c2c36023b2578ae24dd1f4ac762cfe4bc837189e7d3619",
   "migrations": [
     ".pronto/database/migrations/000_extensions.sql",
     ".pronto/database/migrations/001_roles.sql",
@@ -231,21 +231,252 @@
   ],
   "computations": [
     {
-      "declaredReads": [
-        "championship",
-        "phase",
-        "stage_group",
-        "team_group",
-        "team",
-        "game",
-        "zone"
+      "name": "golaberto-standings",
+      "file": "computations/standings.js",
+      "risingwave": "duckstream/standings.risingwave.json",
+      "steps": "duckstream/bounded-standings.ts",
+      "to": [
+        "standing"
       ],
+      "sinkWrites": {
+        "standing": "replace"
+      },
+      "wasm": [],
       "endowments": [
         "TextEncoder"
       ],
-      "file": "computations/standings.js",
-      "name": "golaberto-standings",
-      "risingwave": "duckstream/standings.risingwave.json",
+      "types": {
+        "types": {
+          "string": {
+            "pg": "text",
+            "column": "plain",
+            "subset": true,
+            "base": [
+              "text",
+              "varchar",
+              "bpchar",
+              "tsvector"
+            ],
+            "json": "string",
+            "refuse": "\\x00",
+            "order": "text",
+            "beyond": [
+              "scalar-values"
+            ]
+          },
+          "bool": {
+            "pg": "boolean",
+            "column": "plain",
+            "subset": true,
+            "base": [
+              "bool",
+              "boolean"
+            ],
+            "json": "boolean",
+            "order": "boolean",
+            "beyond": []
+          },
+          "int32": {
+            "pg": "integer",
+            "column": "plain",
+            "subset": true,
+            "base": [
+              "int2",
+              "int4",
+              "integer",
+              "smallint"
+            ],
+            "json": "number",
+            "min": -2147483648,
+            "max": 2147483647,
+            "order": "number",
+            "beyond": []
+          },
+          "int64": {
+            "pg": "bigint",
+            "column": "domain",
+            "subset": false,
+            "sql": "portable_int64",
+            "base": [
+              "int8",
+              "bigint"
+            ],
+            "json": "string",
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "order": "integer",
+            "beyond": [
+              "int64-range"
+            ]
+          },
+          "double": {
+            "pg": "double precision",
+            "column": "checked",
+            "subset": true,
+            "base": [
+              "float4",
+              "float8",
+              "double precision",
+              "real"
+            ],
+            "json": "number",
+            "order": "number",
+            "beyond": []
+          },
+          "bytes": {
+            "pg": "bytea",
+            "column": "domain",
+            "subset": false,
+            "sql": "portable_bytes",
+            "base": [
+              "bytea"
+            ],
+            "json": "string",
+            "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+            "order": "none",
+            "beyond": []
+          },
+          "uuid": {
+            "pg": "uuid",
+            "column": "plain",
+            "subset": true,
+            "base": [
+              "uuid"
+            ],
+            "json": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "order": "text",
+            "beyond": []
+          },
+          "timestamp": {
+            "pg": "timestamptz",
+            "column": "domain",
+            "subset": false,
+            "sql": "portable_timestamp",
+            "base": [
+              "timestamptz",
+              "timestamp with time zone"
+            ],
+            "json": "string",
+            "pattern": "^(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{6}Z$",
+            "order": "text",
+            "beyond": [
+              "calendar"
+            ]
+          },
+          "duration": {
+            "pg": "interval",
+            "column": "domain",
+            "subset": false,
+            "sql": "portable_duration",
+            "base": [
+              "interval"
+            ],
+            "json": "string",
+            "pattern": "^PT(0|[1-9][0-9]*)(\\.[0-9]{0,5}[1-9])?S$",
+            "order": "duration",
+            "beyond": [
+              "duration-range"
+            ]
+          },
+          "decimal": {
+            "pg": "numeric",
+            "column": "domain",
+            "subset": false,
+            "base": [
+              "numeric",
+              "decimal"
+            ],
+            "json": "string",
+            "pattern": "^(0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\\.[0-9]*[1-9])$",
+            "order": "decimal",
+            "beyond": [
+              "decimal-profile"
+            ]
+          },
+          "date": {
+            "pg": "date",
+            "column": "checked",
+            "subset": true,
+            "base": [
+              "date"
+            ],
+            "json": "string",
+            "pattern": "^(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+            "order": "text",
+            "beyond": [
+              "calendar"
+            ]
+          },
+          "time": {
+            "pg": "time(6)",
+            "column": "domain",
+            "subset": false,
+            "sql": "portable_time",
+            "base": [
+              "time",
+              "time without time zone"
+            ],
+            "json": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{6}$",
+            "order": "text",
+            "beyond": []
+          },
+          "timezone": {
+            "pg": "text",
+            "column": "checked",
+            "subset": true,
+            "base": [
+              "text"
+            ],
+            "json": "string",
+            "pattern": "^[A-Za-z0-9+_/-]+$",
+            "order": "none",
+            "beyond": [
+              "tzdb"
+            ]
+          },
+          "json": {
+            "pg": "json",
+            "column": "checked",
+            "subset": false,
+            "base": [
+              "json",
+              "jsonb"
+            ],
+            "json": "value",
+            "order": "none",
+            "beyond": [
+              "scalar-values",
+              "finite-numbers"
+            ]
+          },
+          "geojson": {
+            "pg": "json",
+            "column": "checked",
+            "subset": false,
+            "base": [
+              "json",
+              "jsonb",
+              "geometry",
+              "geography"
+            ],
+            "json": "value",
+            "order": "none",
+            "beyond": [
+              "scalar-values",
+              "finite-numbers",
+              "ring-closure"
+            ]
+          }
+        },
+        "aliases": {
+          "text": "string",
+          "int": "int32",
+          "bigint": "int64",
+          "timestamptz": "timestamp",
+          "tsvector": "string"
+        }
+      },
       "sinkTypes": {
         "standing": [
           {
@@ -345,12 +576,35 @@
           }
         ]
       },
-      "sinkWrites": {
-        "standing": "replace"
-      },
-      "steps": "duckstream/bounded-standings.ts",
+      "declaredReads": [
+        "championship",
+        "phase",
+        "stage_group",
+        "team_group",
+        "team",
+        "game",
+        "zone"
+      ]
+    },
+    {
+      "name": "golaberto-team-ratings",
+      "file": "computations/team_ratings.js",
+      "risingwave": "duckstream/team_ratings.risingwave.json",
+      "steps": "duckstream/bounded-team-ratings.ts",
       "to": [
-        "standing"
+        "team_rating",
+        "rating_publication"
+      ],
+      "sinkWrites": {
+        "team_rating": "replace",
+        "rating_publication": "upsert"
+      },
+      "wasm": [
+        "computations/golaberto-odds.wasm"
+      ],
+      "onComplete": "refresh_odds_history",
+      "endowments": [
+        "TextEncoder"
       ],
       "types": {
         "types": {
@@ -584,22 +838,6 @@
           "tsvector": "string"
         }
       },
-      "wasm": []
-    },
-    {
-      "declaredReads": [
-        "championship",
-        "phase",
-        "game",
-        "team",
-        "rating_request"
-      ],
-      "endowments": [
-        "TextEncoder"
-      ],
-      "file": "computations/team_ratings.js",
-      "name": "golaberto-team-ratings",
-      "onComplete": "refresh_odds_history",
       "queryTypes": {
         "teams": [
           {
@@ -609,7 +847,6 @@
           }
         ]
       },
-      "risingwave": "duckstream/team_ratings.risingwave.json",
       "sinkTypes": {
         "team_rating": [
           {
@@ -656,14 +893,30 @@
           }
         ]
       },
-      "sinkWrites": {
-        "team_rating": "replace",
-        "rating_publication": "upsert"
-      },
-      "steps": "duckstream/bounded-team-ratings.ts",
+      "declaredReads": [
+        "championship",
+        "phase",
+        "game",
+        "team",
+        "rating_request"
+      ]
+    },
+    {
+      "name": "golaberto-player-ratings",
+      "file": "computations/player_ratings.js",
+      "risingwave": "duckstream/player_ratings.risingwave.json",
+      "steps": "duckstream/bounded-player-ratings.ts",
       "to": [
-        "team_rating",
-        "rating_publication"
+        "player_rating"
+      ],
+      "sinkWrites": {
+        "player_rating": "replace"
+      },
+      "wasm": [
+        "computations/golaberto-odds.wasm"
+      ],
+      "endowments": [
+        "TextEncoder"
       ],
       "types": {
         "types": {
@@ -897,26 +1150,6 @@
           "tsvector": "string"
         }
       },
-      "wasm": [
-        "computations/golaberto-odds.wasm"
-      ]
-    },
-    {
-      "declaredReads": [
-        "championship",
-        "phase",
-        "game",
-        "team",
-        "team_rating",
-        "player",
-        "player_game",
-        "goal"
-      ],
-      "endowments": [
-        "TextEncoder"
-      ],
-      "file": "computations/player_ratings.js",
-      "name": "golaberto-player-ratings",
       "queryTypes": {
         "teams": [
           {
@@ -933,7 +1166,6 @@
           }
         ]
       },
-      "risingwave": "duckstream/player_ratings.risingwave.json",
       "sinkTypes": {
         "player_rating": [
           {
@@ -958,12 +1190,39 @@
           }
         ]
       },
-      "sinkWrites": {
-        "player_rating": "replace"
-      },
-      "steps": "duckstream/bounded-player-ratings.ts",
+      "declaredReads": [
+        "championship",
+        "phase",
+        "game",
+        "team",
+        "team_rating",
+        "player",
+        "player_game",
+        "goal"
+      ]
+    },
+    {
+      "name": "golaberto-chances",
+      "file": "computations/chances.js",
+      "risingwave": "duckstream/chances.risingwave.json",
+      "steps": "duckstream/bounded-chances.ts",
       "to": [
-        "player_rating"
+        "team_chance",
+        "zone_chance",
+        "position_chance",
+        "game_importance"
+      ],
+      "sinkWrites": {
+        "team_chance": "replace",
+        "zone_chance": "replace",
+        "position_chance": "replace",
+        "game_importance": "replace"
+      },
+      "wasm": [
+        "computations/golaberto-odds.wasm"
+      ],
+      "endowments": [
+        "TextEncoder"
       ],
       "types": {
         "types": {
@@ -1197,28 +1456,6 @@
           "tsvector": "string"
         }
       },
-      "wasm": [
-        "computations/golaberto-odds.wasm"
-      ]
-    },
-    {
-      "declaredReads": [
-        "championship",
-        "phase",
-        "stage_group",
-        "team_group",
-        "zone",
-        "team",
-        "game",
-        "team_rating",
-        "standing"
-      ],
-      "endowments": [
-        "TextEncoder"
-      ],
-      "file": "computations/chances.js",
-      "name": "golaberto-chances",
-      "risingwave": "duckstream/chances.risingwave.json",
       "sinkTypes": {
         "team_chance": [
           {
@@ -1374,18 +1611,34 @@
           }
         ]
       },
-      "sinkWrites": {
-        "team_chance": "replace",
-        "zone_chance": "replace",
-        "position_chance": "replace",
-        "game_importance": "replace"
-      },
-      "steps": "duckstream/bounded-chances.ts",
+      "declaredReads": [
+        "championship",
+        "phase",
+        "stage_group",
+        "team_group",
+        "zone",
+        "team",
+        "game",
+        "team_rating",
+        "standing"
+      ]
+    },
+    {
+      "name": "golaberto-game-cards",
+      "file": "computations/cards.js",
+      "risingwave": "duckstream/cards.risingwave.json",
+      "steps": "duckstream/bounded-cards.ts",
       "to": [
-        "team_chance",
-        "zone_chance",
-        "position_chance",
-        "game_importance"
+        "game_card",
+        "team_game"
+      ],
+      "sinkWrites": {
+        "game_card": "replace",
+        "team_game": "replace"
+      },
+      "wasm": [],
+      "endowments": [
+        "TextEncoder"
       ],
       "types": {
         "types": {
@@ -1619,25 +1872,6 @@
           "tsvector": "string"
         }
       },
-      "wasm": [
-        "computations/golaberto-odds.wasm"
-      ]
-    },
-    {
-      "declaredReads": [
-        "game",
-        "team",
-        "phase",
-        "championship",
-        "stadium",
-        "referee"
-      ],
-      "endowments": [
-        "TextEncoder"
-      ],
-      "file": "computations/cards.js",
-      "name": "golaberto-game-cards",
-      "risingwave": "duckstream/cards.risingwave.json",
       "sinkTypes": {
         "game_card": [
           {
@@ -1854,14 +2088,29 @@
           }
         ]
       },
-      "sinkWrites": {
-        "game_card": "replace",
-        "team_game": "replace"
-      },
-      "steps": "duckstream/bounded-cards.ts",
+      "declaredReads": [
+        "game",
+        "team",
+        "phase",
+        "championship",
+        "stadium",
+        "referee"
+      ]
+    },
+    {
+      "name": "golaberto-player-stats",
+      "file": "computations/player_stats.js",
+      "risingwave": "duckstream/player_stats.risingwave.json",
+      "steps": "duckstream/bounded-player-stats.ts",
       "to": [
-        "game_card",
-        "team_game"
+        "player_stat"
+      ],
+      "sinkWrites": {
+        "player_stat": "replace"
+      },
+      "wasm": [],
+      "endowments": [
+        "TextEncoder"
       ],
       "types": {
         "types": {
@@ -2095,24 +2344,6 @@
           "tsvector": "string"
         }
       },
-      "wasm": []
-    },
-    {
-      "declaredReads": [
-        "player_game",
-        "goal",
-        "player",
-        "game",
-        "phase",
-        "championship",
-        "team"
-      ],
-      "endowments": [
-        "TextEncoder"
-      ],
-      "file": "computations/player_stats.js",
-      "name": "golaberto-player-stats",
-      "risingwave": "duckstream/player_stats.risingwave.json",
       "sinkTypes": {
         "player_stat": [
           {
@@ -2207,12 +2438,33 @@
           }
         ]
       },
-      "sinkWrites": {
-        "player_stat": "replace"
-      },
-      "steps": "duckstream/bounded-player-stats.ts",
+      "declaredReads": [
+        "player_game",
+        "goal",
+        "player",
+        "game",
+        "phase",
+        "championship",
+        "team"
+      ]
+    },
+    {
+      "name": "golaberto-odds-history",
+      "file": "computations/odds_history.js",
+      "risingwave": "duckstream/odds_history.risingwave.json",
+      "steps": "duckstream/bounded-odds-history.ts",
       "to": [
-        "player_stat"
+        "odds_history_result"
+      ],
+      "sinkWrites": {
+        "odds_history_result": "upsert"
+      },
+      "wasm": [
+        "computations/golaberto-odds.wasm"
+      ],
+      "onComplete": "complete_odds_history",
+      "endowments": [
+        "TextEncoder"
       ],
       "types": {
         "types": {
@@ -2446,19 +2698,6 @@
           "tsvector": "string"
         }
       },
-      "wasm": []
-    },
-    {
-      "declaredReads": [
-        "odds_history_input"
-      ],
-      "endowments": [
-        "TextEncoder"
-      ],
-      "file": "computations/odds_history.js",
-      "name": "golaberto-odds-history",
-      "onComplete": "complete_odds_history",
-      "risingwave": "duckstream/odds_history.risingwave.json",
       "sinkTypes": {
         "odds_history_result": [
           {
@@ -2503,247 +2742,8 @@
           }
         ]
       },
-      "sinkWrites": {
-        "odds_history_result": "upsert"
-      },
-      "steps": "duckstream/bounded-odds-history.ts",
-      "to": [
-        "odds_history_result"
-      ],
-      "types": {
-        "types": {
-          "string": {
-            "pg": "text",
-            "column": "plain",
-            "subset": true,
-            "base": [
-              "text",
-              "varchar",
-              "bpchar",
-              "tsvector"
-            ],
-            "json": "string",
-            "refuse": "\\x00",
-            "order": "text",
-            "beyond": [
-              "scalar-values"
-            ]
-          },
-          "bool": {
-            "pg": "boolean",
-            "column": "plain",
-            "subset": true,
-            "base": [
-              "bool",
-              "boolean"
-            ],
-            "json": "boolean",
-            "order": "boolean",
-            "beyond": []
-          },
-          "int32": {
-            "pg": "integer",
-            "column": "plain",
-            "subset": true,
-            "base": [
-              "int2",
-              "int4",
-              "integer",
-              "smallint"
-            ],
-            "json": "number",
-            "min": -2147483648,
-            "max": 2147483647,
-            "order": "number",
-            "beyond": []
-          },
-          "int64": {
-            "pg": "bigint",
-            "column": "domain",
-            "subset": false,
-            "sql": "portable_int64",
-            "base": [
-              "int8",
-              "bigint"
-            ],
-            "json": "string",
-            "pattern": "^(0|-?[1-9][0-9]*)$",
-            "order": "integer",
-            "beyond": [
-              "int64-range"
-            ]
-          },
-          "double": {
-            "pg": "double precision",
-            "column": "checked",
-            "subset": true,
-            "base": [
-              "float4",
-              "float8",
-              "double precision",
-              "real"
-            ],
-            "json": "number",
-            "order": "number",
-            "beyond": []
-          },
-          "bytes": {
-            "pg": "bytea",
-            "column": "domain",
-            "subset": false,
-            "sql": "portable_bytes",
-            "base": [
-              "bytea"
-            ],
-            "json": "string",
-            "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
-            "order": "none",
-            "beyond": []
-          },
-          "uuid": {
-            "pg": "uuid",
-            "column": "plain",
-            "subset": true,
-            "base": [
-              "uuid"
-            ],
-            "json": "string",
-            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-            "order": "text",
-            "beyond": []
-          },
-          "timestamp": {
-            "pg": "timestamptz",
-            "column": "domain",
-            "subset": false,
-            "sql": "portable_timestamp",
-            "base": [
-              "timestamptz",
-              "timestamp with time zone"
-            ],
-            "json": "string",
-            "pattern": "^(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{6}Z$",
-            "order": "text",
-            "beyond": [
-              "calendar"
-            ]
-          },
-          "duration": {
-            "pg": "interval",
-            "column": "domain",
-            "subset": false,
-            "sql": "portable_duration",
-            "base": [
-              "interval"
-            ],
-            "json": "string",
-            "pattern": "^PT(0|[1-9][0-9]*)(\\.[0-9]{0,5}[1-9])?S$",
-            "order": "duration",
-            "beyond": [
-              "duration-range"
-            ]
-          },
-          "decimal": {
-            "pg": "numeric",
-            "column": "domain",
-            "subset": false,
-            "base": [
-              "numeric",
-              "decimal"
-            ],
-            "json": "string",
-            "pattern": "^(0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\\.[0-9]*[1-9])$",
-            "order": "decimal",
-            "beyond": [
-              "decimal-profile"
-            ]
-          },
-          "date": {
-            "pg": "date",
-            "column": "checked",
-            "subset": true,
-            "base": [
-              "date"
-            ],
-            "json": "string",
-            "pattern": "^(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
-            "order": "text",
-            "beyond": [
-              "calendar"
-            ]
-          },
-          "time": {
-            "pg": "time(6)",
-            "column": "domain",
-            "subset": false,
-            "sql": "portable_time",
-            "base": [
-              "time",
-              "time without time zone"
-            ],
-            "json": "string",
-            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{6}$",
-            "order": "text",
-            "beyond": []
-          },
-          "timezone": {
-            "pg": "text",
-            "column": "checked",
-            "subset": true,
-            "base": [
-              "text"
-            ],
-            "json": "string",
-            "pattern": "^[A-Za-z0-9+_/-]+$",
-            "order": "none",
-            "beyond": [
-              "tzdb"
-            ]
-          },
-          "json": {
-            "pg": "json",
-            "column": "checked",
-            "subset": false,
-            "base": [
-              "json",
-              "jsonb"
-            ],
-            "json": "value",
-            "order": "none",
-            "beyond": [
-              "scalar-values",
-              "finite-numbers"
-            ]
-          },
-          "geojson": {
-            "pg": "json",
-            "column": "checked",
-            "subset": false,
-            "base": [
-              "json",
-              "jsonb",
-              "geometry",
-              "geography"
-            ],
-            "json": "value",
-            "order": "none",
-            "beyond": [
-              "scalar-values",
-              "finite-numbers",
-              "ring-closure"
-            ]
-          }
-        },
-        "aliases": {
-          "text": "string",
-          "int": "int32",
-          "bigint": "int64",
-          "timestamptz": "timestamp",
-          "tsvector": "string"
-        }
-      },
-      "wasm": [
-        "computations/golaberto-odds.wasm"
+      "declaredReads": [
+        "odds_history_input"
       ]
     }
   ],

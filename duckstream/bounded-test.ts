@@ -1,6 +1,6 @@
 import { assert } from "jsr:@std/assert@1.0.8";
 import { duckdb, readerOf } from "@mecha/compute/main.ts";
-import { normalizeSelect, projectOutput } from "@mecha/compute/wasm-select.ts";
+import { normalizeSelect, projectOutput, type SelectItem } from "@mecha/compute/wasm-select.ts";
 import { runWasm } from "@mecha/compute/wasi.ts";
 import type { Host, Row, Step } from "./bounded-ratings.ts";
 
@@ -12,22 +12,24 @@ const wasm = await WebAssembly.compile(
 export const wasmJob = (
   _name: string,
   input: unknown,
-  select?: readonly string[],
-): Promise<unknown> =>
-  Promise.resolve(
-    JSON.parse(
-      projectOutput(
-        new TextDecoder().decode(
-          runWasm(
-            wasm,
-            new TextEncoder().encode(JSON.stringify(input)),
-            "golaberto-odds",
-          ),
-        ),
-        normalizeSelect(select),
+  select?: readonly SelectItem[],
+): Promise<unknown> => {
+  const projected = projectOutput(
+    new TextDecoder().decode(
+      runWasm(
+        wasm,
+        new TextEncoder().encode(JSON.stringify(input)),
+        "golaberto-odds",
       ),
     ),
+    normalizeSelect(select),
   );
+  assert(
+    new TextEncoder().encode(projected).byteLength <= 16 * 1024 * 1024,
+    "WASM reply exceeds 16 MiB step message limit",
+  );
+  return Promise.resolve(JSON.parse(projected));
+};
 
 export async function legacy(
   program: { plan: CallableFunction; finish: CallableFunction },

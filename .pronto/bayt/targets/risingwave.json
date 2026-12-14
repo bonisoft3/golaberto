@@ -32,10 +32,6 @@
     "mounts": [],
     "secrets": {},
     "extra_hosts": [],
-    "epilogue": [
-      "COPY <<'RWCONFIG' /etc/risingwave/risingwave.toml\n[meta]\nfull_gc_interval_sec = 60\nvacuum_interval_sec = 15\ngc_history_retention_time_sec = 0\nclean_all_foreground_jobs_on_recovery = false\n\n[meta.developer]\nactor_cnt_per_worker_parallelism_soft_limit = 1000\nactor_cnt_per_worker_parallelism_hard_limit = 4000\n\n[streaming]\nin_flight_barrier_nums = 256\n\n[streaming.developer]\nenable_snapshot_backfill = false\n\n[storage]\nshared_buffer_min_batch_flush_size_mb = 32\nRWCONFIG",
-      "ENV RW_SINGLE_NODE_CONFIG_PATH=/etc/risingwave/risingwave.toml"
-    ],
     "copy": [],
     "defaultCopy": {
       "portcheck": {
@@ -53,6 +49,18 @@
         "exclude": []
       }
     },
+    "entrypoint": [
+      "/usr/local/bin/risingwave-entry.sh"
+    ],
+    "epilogue": [
+      "RUN mkdir -p /root/.risingwave/state_store",
+      "COPY <<'RWENTRY' /usr/local/bin/risingwave-entry.sh\n#!/bin/sh\nset -eu\nmkdir -p /root/.risingwave/state_store\npython3 -c 'import sqlite3; c = sqlite3.connect(\"/root/.risingwave/metadata.db\"); c.execute(\"PRAGMA journal_mode=WAL\"); c.close()'\nexec /risingwave/bin/risingwave \"$@\"\nRWENTRY",
+      "RUN chmod 755 /usr/local/bin/risingwave-entry.sh",
+      "COPY <<'RWCONFIG' /etc/risingwave/risingwave.toml\n[system]\ntime_travel_retention_ms = 0\nmax_concurrent_creating_streaming_jobs = 4\n\n[meta]\ndefault_parallelism = 1\nmax_heartbeat_interval_secs = 300\nmeta_leader_lease_secs = 300\ngc_history_retention_time_sec = 0\nclean_all_foreground_jobs_on_recovery = false\nenable_compaction_group_normalize = false\n\n[meta.compaction_config]\ndisable_auto_group_scheduling = true\n\n[meta.developer]\nactor_cnt_per_worker_parallelism_soft_limit = 2000\nactor_cnt_per_worker_parallelism_hard_limit = 8000\ntime_travel_vacuum_interval_sec = 3600\n\n[streaming]\nin_flight_barrier_nums = 64\nactor_runtime_worker_threads_num = 4\nasync_stack_trace = \"Off\"\n\n[streaming.developer]\nenable_snapshot_backfill = false\n\n[storage]\nshared_buffer_min_batch_flush_size_mb = 32\n\n[storage.object_store.retry]\nread_attempt_timeout_ms = 15000\nstreaming_read_attempt_timeout_ms = 15000\nRWCONFIG",
+      "ENV JAVA_TOOL_OPTIONS=-Xmx512m",
+      "ENV ENABLE_TELEMETRY=false"
+    ],
+    "expose": [],
     "healthcheck": {
       "test": [
         "CMD",
@@ -60,16 +68,20 @@
         "--port",
         "4566"
       ],
-      "interval": "1s",
+      "interval": "5s",
       "timeout": "5s",
       "retries": 30,
       "start_period": "120s"
     },
-    "expose": [],
-    "entrypoint": null,
     "incremental": false,
     "cmd": [
-      "single_node"
+      "standalone",
+      "--config-path",
+      "/etc/risingwave/risingwave.toml",
+      "--meta-opts=--listen-addr 127.0.0.1:5690 --advertise-addr 127.0.0.1:5690 --backend sqlite --sql-endpoint /root/.risingwave/metadata.db --state-store hummock+fs:///root/.risingwave/state_store --data-directory hummock_001",
+      "--compute-opts=--listen-addr 127.0.0.1:5688 --meta-address http://127.0.0.1:5690 --total-memory-bytes 1879048192 --role both --parallelism 1",
+      "--frontend-opts=--listen-addr 0.0.0.0:4566 --meta-addr http://127.0.0.1:5690 --frontend-total-memory-bytes 268435456",
+      "--compactor-opts=--listen-addr 127.0.0.1:6660 --meta-address http://127.0.0.1:5690 --compactor-total-memory-bytes 1073741824 --compactor-meta-cache-memory-bytes 67108864 --compaction-worker-threads-number 1"
     ]
   },
   "compose": {
@@ -77,7 +89,9 @@
     "manual": false,
     "environment": {},
     "ports": [],
-    "volumes": [],
+    "volumes": [
+      "/root/.risingwave"
+    ],
     "depends_on": {},
     "networks": {
       "default": {
@@ -94,11 +108,11 @@
         "--port",
         "4566"
       ],
-      "interval": "1s",
+      "interval": "5s",
       "timeout": "5s",
       "retries": 30,
       "start_period": "120s",
-      "start_interval": "200ms"
+      "start_interval": "1s"
     }
   },
   "process-compose": {
@@ -111,8 +125,8 @@
   "healthcheck": {
     "template": "tcp",
     "port": 4566,
-    "start_interval": "200ms",
-    "interval": "1s",
+    "interval": "5s",
+    "start_interval": "1s",
     "timeout": "5s",
     "retries": 30,
     "start_period": "120s"

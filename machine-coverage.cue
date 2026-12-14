@@ -9,7 +9,8 @@ _batteryImports: _battery.imports
 _platformFlags:  _battery.flags
 
 loop: surface: sayYaml: say: test: jobs: 8
-loop: surface: sayYaml: say: integrate: jobs: 2
+// Each container check can build and import a full stack on the same worker.
+loop: surface: sayYaml: say: integrate: jobs: 1
 
 loop: surface: checks: "test-lint": {
 	verb: "lint"
@@ -28,7 +29,6 @@ loop: surface: checks: "mechaSqlCoverage": {
 	priority: -1
 	cmds: [
 		"\(pronto.#Platforms.rule); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries', MECHA_SQL_REPORT: '.pronto/development/mecha-sql-coverage.json'} { deno test \(_platformFlags) --allow-write=.pronto/development --allow-read --allow-env --allow-run=docker tests/mecha-coverage.integration.test.ts }",
-		_,
 	]
-	note: "migrated PGlite proof checks GolAberto reducers and row machines under SQL policies and timers, then native PostgreSQL/PLV8 replays minimal arrow and rejection witnesses"
+	note: "migrated PGlite proof checks GolAberto reducers and row machines under SQL policies and timers"
 }

@@ -52,12 +52,11 @@ Deno.test('Golaberto reset explicitly replaces the database and refuses JWT rete
 })
 
 Deno.test('generated releases omit automatic Cloudflare publication and retain container targets', async () => {
-  const recipe = await Deno.readTextFile(new URL('../.say.yaml', import.meta.url))
-  const release = recipe.split('\n  release:\n')[1]?.split(/\n  [\w-]+:\n/)[0]
-  assert.ok(release, 'generated recipe must declare releases')
-  assert.equal(release.includes('      cloudflare:\n'), false, 'Cloudflare release target must be absent while production runs on the GCP VM')
+  const recipe = JSON.parse(await Deno.readTextFile(new URL('../.say.json', import.meta.url)))
+  const release = recipe.say.release.rulemap
+  assert.equal('cloudflare' in release, false, 'Cloudflare release target must be absent while production runs on the GCP VM')
   for (const target of ['gcp', 'k8s']) {
-    assert.ok(release.includes(`      ${target}:\n        platform: ${target}\n        cmds:`), `${target} release rule must be emitted`)
-    assert.ok(release.includes(`($pronto | path join ${target} release.nu)`), `${target} release must retain its shared publisher`)
+    assert.equal(release[target]?.platform, target, `${target} release rule must be emitted`)
+    assert.ok(release[target].cmds.some((cmd: { do: string }) => cmd.do.includes(`($pronto | path join ${target} release.nu)`)), `${target} release must retain its shared publisher`)
   }
 })

@@ -5,29 +5,56 @@ WORKDIR /monorepo
 WORKDIR ./${BAYT_DIR}
 COPY --chmod=755 --from=tarampampam/microcheck:1@sha256:79c187c05bfa67518078bf4db117771942fa8fe107dc79a905861c75ddf28dfa /bin/portcheck /usr/local/bin/portcheck
 COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.risingwave.json ./.bayt/
-CMD ["single_node"]
+ENTRYPOINT ["/usr/local/bin/risingwave-entry.sh"]
+CMD ["standalone", "--config-path", "/etc/risingwave/risingwave.toml", "--meta-opts=--listen-addr 127.0.0.1:5690 --advertise-addr 127.0.0.1:5690 --backend sqlite --sql-endpoint /root/.risingwave/metadata.db --state-store hummock+fs:///root/.risingwave/state_store --data-directory hummock_001", "--compute-opts=--listen-addr 127.0.0.1:5688 --meta-address http://127.0.0.1:5690 --total-memory-bytes 1879048192 --role both --parallelism 1", "--frontend-opts=--listen-addr 0.0.0.0:4566 --meta-addr http://127.0.0.1:5690 --frontend-total-memory-bytes 268435456", "--compactor-opts=--listen-addr 127.0.0.1:6660 --meta-address http://127.0.0.1:5690 --compactor-total-memory-bytes 1073741824 --compactor-meta-cache-memory-bytes 67108864 --compaction-worker-threads-number 1"]
+RUN mkdir -p /root/.risingwave/state_store
+COPY <<'RWENTRY' /usr/local/bin/risingwave-entry.sh
+#!/bin/sh
+set -eu
+mkdir -p /root/.risingwave/state_store
+python3 -c 'import sqlite3; c = sqlite3.connect("/root/.risingwave/metadata.db"); c.execute("PRAGMA journal_mode=WAL"); c.close()'
+exec /risingwave/bin/risingwave "$@"
+RWENTRY
+RUN chmod 755 /usr/local/bin/risingwave-entry.sh
 COPY <<'RWCONFIG' /etc/risingwave/risingwave.toml
+[system]
+time_travel_retention_ms = 0
+max_concurrent_creating_streaming_jobs = 4
+
 [meta]
-full_gc_interval_sec = 60
-vacuum_interval_sec = 15
+default_parallelism = 1
+max_heartbeat_interval_secs = 300
+meta_leader_lease_secs = 300
 gc_history_retention_time_sec = 0
 clean_all_foreground_jobs_on_recovery = false
+enable_compaction_group_normalize = false
+
+[meta.compaction_config]
+disable_auto_group_scheduling = true
 
 [meta.developer]
-actor_cnt_per_worker_parallelism_soft_limit = 1000
-actor_cnt_per_worker_parallelism_hard_limit = 4000
+actor_cnt_per_worker_parallelism_soft_limit = 2000
+actor_cnt_per_worker_parallelism_hard_limit = 8000
+time_travel_vacuum_interval_sec = 3600
 
 [streaming]
-in_flight_barrier_nums = 256
+in_flight_barrier_nums = 64
+actor_runtime_worker_threads_num = 4
+async_stack_trace = "Off"
 
 [streaming.developer]
 enable_snapshot_backfill = false
 
 [storage]
 shared_buffer_min_batch_flush_size_mb = 32
+
+[storage.object_store.retry]
+read_attempt_timeout_ms = 15000
+streaming_read_attempt_timeout_ms = 15000
 RWCONFIG
-ENV RW_SINGLE_NODE_CONFIG_PATH=/etc/risingwave/risingwave.toml
-HEALTHCHECK --interval=1s --timeout=5s --retries=30 --start-period=120s CMD ["portcheck","--port","4566"]
+ENV JAVA_TOOL_OPTIONS=-Xmx512m
+ENV ENABLE_TELEMETRY=false
+HEALTHCHECK --interval=5s --timeout=5s --retries=30 --start-period=120s CMD ["portcheck","--port","4566"]
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS risingwave_bayt_ctxs
 ARG BAYT_DIR

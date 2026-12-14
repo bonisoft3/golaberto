@@ -1,4 +1,4 @@
-{"path":"program.cue","sha256":"84b4c46ac5409b48e8e5b217db4cb837fe1595947881f9939b9c16f9c50d2f94","derived":false}
+{"path":"program.cue","sha256":"db7d086d14ffb959689267faace72b65111f75e7663f296091b1e021b091c8d3","derived":false}
 {"path":"DESIGN.md","sha256":"9c2c23b96aa1e37836c26698710e6c7a86216c4dce484fb783557f327f50cd30","derived":false}
 {"path":"ir.html","sha256":"3553944bf5d978100baaebcef23298f4dff4d27dfb095945acdc081923a17af2","derived":false}
 {"path":"acceptance.md","sha256":"550feda4ed07263a8414c4fa47e5b5b58c9f7849b939be8798d01a34a5d2da69","derived":false}
@@ -8,10 +8,10 @@
 {"path":"computations/standings.js","sha256":"9baf7dd3e3222ff2cf9eb11921fc1f3b85217ffa211f8d7894d6865689065643","derived":false}
 {"path":"computations/team_ratings.js","sha256":"49778e48cf8b73a5456ac7f1dc86215ed5e72f221dfdb8085b5c892d1c17cf4e","derived":false}
 {"path":"computations/player_ratings.js","sha256":"43af0f95fedc6342bb78a8051793547b0267304443d3edc5f9e1499a5e7f6005","derived":false}
-{"path":"computations/chances.js","sha256":"0fe9942ea22f00f4f1e3c25dea4c2027926c9c49a55cd0303b381340f1f62e25","derived":false}
+{"path":"computations/chances.js","sha256":"928428cce326ea6c41d7e664ddea88153024c5d3086c8d5536ed7c00cd771c2f","derived":false}
 {"path":"computations/cards.js","sha256":"f00de5c048489efd6b0cff32270ec9802902a5b5c7f69ea70c8e4e32a032c9bc","derived":false}
 {"path":"computations/player_stats.js","sha256":"a4c58b6a55c735e2fb0ae9fa7afa787524378dd3c129503ce7143a03e1493d26","derived":false}
-{"path":"computations/odds_history.js","sha256":"02c9d01fef687350775e886fa13c2cc854d017a5a6885d33a0851d20ff703f6a","derived":false}
+{"path":"computations/odds_history.js","sha256":"d9ba7609ba4abb776f429d04e72322a7b14f87c887a6f6bc66a2d9a229cf28d8","derived":false}
 {"path":"effects/acquire.js","sha256":"b1f495cd3a418ec7ae236f2b85a8373107c3e3199dc4104cf519d6258b035c6a","derived":false}
 {"path":"shell/screens/arbitro.css","sha256":"aaef8be7b1f56e40abdee4734869abb90405e52611de2a8e3263d4e908f80095","derived":false}
 {"path":"shell/screens/arbitros.css","sha256":"6f94db6a566e13e97db9120e715ce5bea0089121a1beb0b8a0648f8f3ef4a9f4","derived":false}

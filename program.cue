@@ -11,12 +11,12 @@ import (
 	"strings"
 )
 
-_matchesStartSql:     string @embed(file="services/database/sql/048_matches_start.sql", type=text)
+_matchesStartSql: string @embed(file="services/database/sql/048_matches_start.sql", type=text)
 // What the edge ran as the request's own migration, and the machine since
 // ([[../../plugins/pronto/docs/schema-change-admission#A new entity on a live database]]).
-_sofaRequestApplied:    _ @embed(file="migrations/20261108_sofa_request.json")
-_sofaTickApplied:       _ @embed(file="migrations/20261108_sofa_tick.json")
-_substitutionApplied:   _ @embed(file="migrations/20261108_substitution.json")
+_sofaRequestApplied:    _      @embed(file="migrations/20261108_sofa_request.json")
+_sofaTickApplied:       _      @embed(file="migrations/20261108_sofa_tick.json")
+_substitutionApplied:   _      @embed(file="migrations/20261108_substitution.json")
 _sofaRequestJobKeysSql: string @embed(file="migrations/20261113_sofa_request_job_keys.sql", type=text)
 _sofaRequestOnceSql:    string @embed(file="migrations/20261113_sofa_request_once.sql", type=text)
 _ruleArgumentEngines:   string @embed(file="migrations/20261114_rule_argument_engines.sql", type=text)
@@ -25,14 +25,14 @@ _transitionEngines:     string @embed(file="migrations/20261120_transition_engin
 // The sofa machines timed by XState's after; 063 and the engine carries keep
 // the bytes a database ran.
 _afterTimers: string @embed(file="migrations/20261121_after_timers.sql", type=text)
-_engineSes: string @embed(file="migrations/20261126_z_engine_ses.sql", type=text)
+_engineSes:   string @embed(file="migrations/20261126_z_engine_ses.sql", type=text)
 // The sofa engines over SES 2.3.0; 20261126_z_engine_ses keeps the bytes a
 // database ran.
-_sesEngines:  string @embed(file="migrations/20261130_ses_engines.sql", type=text)
+_sesEngines: string @embed(file="migrations/20261130_ses_engines.sql", type=text)
 // The sofa engines that build their compartment once a connection;
 // 20261130_ses_engines keeps the bytes a database ran.
-_cachedEngines: string @embed(file="migrations/20261209_cached_engines.sql", type=text)
-_sofaRequestSeeds: string @embed(file="migrations/20261121_sofa_request_seeds.sql", type=text)
+_cachedEngines:       string @embed(file="migrations/20261209_cached_engines.sql", type=text)
+_sofaRequestSeeds:    string @embed(file="migrations/20261121_sofa_request_seeds.sql", type=text)
 _matchesStartUpgrade: strings.Replace(strings.Replace(_matchesStartSql, "\nBEGIN;\n", "\n", -1), "\nCOMMIT;\n", "\n", -1)
 
 _readParitySql:     string @embed(file="services/database/sql/035_read_parity.sql", type=text)
@@ -1343,10 +1343,10 @@ code: pronto.#App & {
 		]
 		after: "20261108"
 		arrived: {
-			OddsHistoryInput:   "20261203"
-			OddsHistoryResult:  "20261203"
-			RatingPublication:  "20261203"
-			RatingRequest:      "20261203"
+			OddsHistoryInput:  "20261203"
+			OddsHistoryResult: "20261203"
+			RatingPublication: "20261203"
+			RatingRequest:     "20261203"
 		}
 		// 20261113_sofa_request_job_keys, 20261113_sofa_request_once and
 		// 20261121_sofa_request_seeds carry the request since its release.
@@ -1429,7 +1429,7 @@ code: pronto.#App & {
 	state: migrations: "20261114_rule_argument_engines":   {operations: [{sql: {up: _ruleArgumentEngines, onComplete: true}}]}
 	state: migrations: "20261116_signed_in_by_acr":        {operations: [{sql: {up: _signedInByAcr, onComplete: true}}]}
 	state: migrations: "20261120_transition_engines":      {operations: [{sql: {up: _transitionEngines, onComplete: true}}]}
-	state: migrations: "20261126_z_engine_ses": {operations: [{sql: {up: _engineSes, onComplete: true}}]}
+	state: migrations: "20261126_z_engine_ses":            {operations: [{sql: {up: _engineSes, onComplete: true}}]}
 	state: migrations: "20261121_after_timers":            {operations: [{sql: {up: _afterTimers, onComplete: true}}]}
 	state: migrations: "20261130_ses_engines":             {operations: [{sql: {up: _sesEngines, onComplete: true}}]}
 	state: migrations: "20261209_cached_engines":          {operations: [{sql: {up: _cachedEngines, onComplete: true}}]}
@@ -1531,7 +1531,7 @@ code: pronto.#App & {
 			positions: {entity: "PositionChance", write: "replace", version: "latest", transaction: "chances"}
 			games:     {entity: "GameImportance", write: "replace", version: "latest", transaction: "chances"}
 		}
-		wasm:       ["computations/golaberto-odds.wasm"]
+		wasm: ["computations/golaberto-odds.wasm"]
 	}
 	state: duckstreams: "game-cards": {
 		name:       "game-cards"
@@ -1789,7 +1789,7 @@ code: pronto.#App & {
 		}
 		equipe: {
 			streamMutationPrefix: true
-			title: "Equipe"
+			title:                "Equipe"
 
 			strip:  false
 			keep:   3
@@ -1824,7 +1824,7 @@ code: pronto.#App & {
 		}
 		jogador: {
 			streamMutationPrefix: true
-			title: "Jogador"
+			title:                "Jogador"
 
 			strip:  false
 			keep:   3
@@ -2522,9 +2522,9 @@ cluster: (pronto.#DefaultCluster & {
 		}],
 	])
 }).out
-_appBoot:     string @embed(file="boot.js", type=text)
-terminal:     (pronto.#DefaultTerminal & {"code": code, boot: _appBoot}).out
-loop: (pronto.#DefaultLoop & {"code": code, "cluster": cluster, "terminal": terminal}).out
+_appBoot: string @embed(file="boot.js", type=text)
+terminal: (pronto.#DefaultTerminal & {"code": code, boot: _appBoot}).out
+loop:     (pronto.#DefaultLoop & {"code": code, "cluster": cluster, "terminal": terminal}).out
 
 build: (pronto.#DefaultBuild & {"code": code, "loop": loop, "cluster": cluster, "terminal": terminal}).out
 
@@ -2540,6 +2540,37 @@ build: checks: "constraints": {
 		"services/media/normalize.ts",
 		"services/media/request.ts",
 		"services/media/native-gateway.ts",
+	]
+	warm: [
+		{
+			config: "tests/deno.json"
+			lock:   "tests/deno.lock"
+			entrypoints: [
+				"tests/visual-ready.ts",
+				"tests/constraints.ts",
+				"tests/resumed-stints-db.ts",
+				"tests/sofascore.ts",
+				"tests/campaign-read.ts",
+				"tests/read-parity.ts",
+				"tests/heavy-reads.ts",
+				"tests/community-parity.ts",
+				"tests/community-access-tests.ts",
+				"tests/competition-admin.ts",
+				"tests/editing-parity.ts",
+				"tests/match-context.ts",
+				"tests/match-probability.ts",
+				"tests/odds-progress.ts",
+				"tests/odds-history-db.ts",
+				"tests/readable-addresses.ts",
+				"tests/drains.ts",
+				"tests/sofascore-airlock.ts",
+			]
+		},
+		{
+			config:      "services/media/deno.json"
+			lock:        "services/media/deno.lock"
+			entrypoints: ["tests/media-normalize.ts", "tests/native-media.ts"]
+		},
 	]
 	// The replays' 5 s lock_timeout cannot outwait a fresh stack's bootstrap:
 	// compute batches and drain batches (048 lets one run 20 s) hold the shared
@@ -2562,6 +2593,7 @@ build: checks: "acceptance": {
 	priority: 1
 	browser:  true
 	database: true
+	warm:     [pronto.#Harness.warm & {entrypoints: ["tests/acceptance.ts"]}]
 	cmds:     ["\(pronto.#Harness.check); deno test \(pronto.#Harness.flags) --allow-all --unsafely-ignore-certificate-errors=caddy tests/acceptance.ts"]
 	note:     "the ir's screen invariants against the running archive: levels, catalogue and search, a championship's structure, three languages, the dark twin and the screen range"
 }
@@ -2586,8 +2618,8 @@ loop: surface: checks: "image-renderers": {
 	note: "imported hexadecimal IDs, fixture mappings, country aliases, neutral badges and localized weekdays"
 }
 
-loop: surface: checks: "team-chart-renderer": {verb: "test", cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) --allow-read --allow-env tests/team-chart-renderer.ts"], note: "pure chart geometry, accessible links and safe SVG node output"}
-loop: surface: checks: "read-capture": {verb: "test", cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) tests/read-capture.ts"], note: "SSR read capture owns asynchronous failures and includes both carried and network reads"}
+loop: surface: checks: "team-chart-renderer":  {verb: "test", cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) --allow-read --allow-env tests/team-chart-renderer.ts"], note: "pure chart geometry, accessible links and safe SVG node output"}
+loop: surface: checks: "read-capture":         {verb: "test", cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) tests/read-capture.ts"], note: "SSR read capture owns asynchronous failures and includes both carried and network reads"}
 loop: surface: checks: "directory-pagination": {verb: "test", cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) -A tests/directory-pagination.ts"], note: "one bounded directory read displays forty rows and derives the next page from its extra row"}
 
 loop: surface: checks: "team-enrichment-import": {verb: "test", cmds: ["python3 -m unittest discover -s tools -p team_enrichment_import_test.py"], note: "legacy snapshot parsing, stable identity and validation are deterministic"}

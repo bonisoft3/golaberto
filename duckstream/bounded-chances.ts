@@ -264,7 +264,9 @@ export async function step(db: Host, state: unknown): Promise<Step> {
         throw new Error("one group planned multiple odds jobs");
       }
       jobs[0].input.request.id = Number(ordinal) + 1;
-      outputs.push(compact(await boundedWasm(db, jobs[0].input)));
+      outputs.push(
+        compact(await boundedWasm(db, jobs[0].input, jobs[0].select)),
+      );
     }
     const saved: Checkpoint = {
       stage: "finish",

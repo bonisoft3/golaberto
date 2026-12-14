@@ -488,10 +488,11 @@
         "./.bayt/compose.ci.yaml",
         "./.bayt/compose.ci-visual.yaml",
         "./.bayt/compose.ci-replay.yaml",
-        "./.bayt/compose.ci-renderer.yaml",
+        "./.bayt/compose.ci-mecha-native.yaml",
         "./.bayt/compose.ci-acceptance.yaml",
         "./.bayt/compose.ci-constraints.yaml",
         "./.bayt/compose.ci-statistics-live.yaml",
+        "./.bayt/compose.ci-renderer.yaml",
         "./.bayt/compose.airlock.yaml",
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.auth.yaml",
@@ -500,6 +501,7 @@
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.check-acceptance.yaml",
         "./.bayt/compose.check-constraints.yaml",
+        "./.bayt/compose.check-mecha-native.yaml",
         "./.bayt/compose.check-renderer.yaml",
         "./.bayt/compose.check-statistics-live.yaml",
         "./.bayt/compose.clock.yaml",
@@ -555,10 +557,11 @@
         "./.bayt/compose.ci.yaml",
         "./.bayt/compose.ci-visual.yaml",
         "./.bayt/compose.ci-replay.yaml",
-        "./.bayt/compose.ci-renderer.yaml",
+        "./.bayt/compose.ci-mecha-native.yaml",
         "./.bayt/compose.ci-acceptance.yaml",
         "./.bayt/compose.ci-constraints.yaml",
         "./.bayt/compose.ci-statistics-live.yaml",
+        "./.bayt/compose.ci-renderer.yaml",
         "./.bayt/compose.airlock.yaml",
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.auth.yaml",
@@ -567,6 +570,7 @@
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.check-acceptance.yaml",
         "./.bayt/compose.check-constraints.yaml",
+        "./.bayt/compose.check-mecha-native.yaml",
         "./.bayt/compose.check-renderer.yaml",
         "./.bayt/compose.check-statistics-live.yaml",
         "./.bayt/compose.clock.yaml",
@@ -615,10 +619,11 @@
       "transitiveDeps": [
         "ci-visual_srcs",
         "ci-replay_srcs",
-        "ci-renderer_srcs",
+        "ci-mecha-native_srcs",
         "ci-acceptance_srcs",
         "ci-constraints_srcs",
         "ci-statistics-live_srcs",
+        "ci-renderer_srcs",
         "integrate_srcs",
         "sofascore_srcs",
         "sofascore-appliance_srcs",
@@ -635,11 +640,12 @@
         "compute_srcs",
         "airlock-mesh_srcs",
         "setup_srcs",
-        "check-renderer_srcs",
-        "browser_srcs",
+        "check-mecha-native_srcs",
         "check-acceptance_srcs",
+        "browser_srcs",
         "check-constraints_srcs",
-        "check-statistics-live_srcs"
+        "check-statistics-live_srcs",
+        "check-renderer_srcs"
       ],
       "transitiveCrossDeps": [
         {
@@ -1694,6 +1700,7 @@
               ".pronto/database/pgroll/040_community.json",
               ".pronto/database/pgroll/037_competition_admin.json",
               ".pronto/database/pgroll/036_editing_parity.json",
+              ".pronto/database/pgroll/20261209_player_appearance_read.json",
               ".pronto/database/pgroll/20261126_user_directory_read.json",
               ".pronto/database/pgroll/044_heavy_reads.json",
               ".pronto/database/pgroll/20261113_player_directory_read.json",
@@ -1832,13 +1839,92 @@
         },
         {
           "project": "golaberto",
-          "name": "check-renderer_srcs",
+          "name": "check-mecha-native_srcs",
           "dir": ".",
           "outs": {
             "globs": [
               "tests/**",
               ".pronto/cluster.json",
-              "shell/**"
+              ".pronto/*.json",
+              ".pronto/shell/index.json",
+              ".pronto/airlock/*.json",
+              ".pronto/database/**",
+              ".pronto/database/migrations/000_extensions.sql",
+              ".pronto/database/migrations/001_roles.sql",
+              ".pronto/database/migrations/002_grants.sql",
+              "services/database/sql/003_rls.sql",
+              "migrations/baseline/004_types.sql",
+              "migrations/baseline/005_create_tables.sql",
+              "migrations/baseline/006_policies.sql",
+              ".pronto/database/migrations/007_txid.sql",
+              "migrations/baseline/008_publication.sql",
+              "migrations/baseline/009_functions.sql",
+              "services/database/sql/010_game_days.sql",
+              "services/database/sql/011_comment_writes.sql",
+              "services/database/sql/012_editor_writes.sql",
+              "services/database/sql/013_home_games.sql",
+              "services/database/sql/014_home_championships.sql",
+              "services/database/sql/015_home_performance.sql",
+              "services/database/sql/016_matches_performance.sql",
+              "services/database/sql/017_game_countries.sql",
+              "services/database/sql/018_route_performance.sql",
+              "services/database/sql/019_normalized_game_flags.sql",
+              "services/database/sql/020_home_reference_order.sql",
+              "services/database/sql/021_home_highlights.sql",
+              "services/database/sql/022_recent_championships.sql",
+              "services/database/sql/023_search_collation.sql",
+              "services/database/sql/024_team_directory.sql",
+              "services/database/sql/025_search_letter_equivalences.sql",
+              "services/database/sql/026_team_geography.sql",
+              "services/database/sql/027_team_directory_type.sql",
+              "services/database/sql/028_team_profiles.sql",
+              "services/database/sql/029_team_enrichment.sql",
+              "services/database/sql/030_campaign_read.sql",
+              "services/database/sql/031_readable_addresses.sql",
+              "services/database/sql/032_archive_compatibility.sql",
+              "services/database/sql/034_idempotent_odds_capture.sql",
+              "services/database/sql/035_read_parity.sql",
+              "services/database/sql/036_editing_parity.sql",
+              "services/database/sql/037_competition_admin.sql",
+              "services/database/sql/038_match_context.sql",
+              "services/database/sql/039_match_probability.sql",
+              "services/database/sql/040_community.sql",
+              "services/database/sql/041_native_media.sql",
+              "services/database/sql/042_team_odds_progress.sql",
+              "services/database/sql/043_queued_odds_refresh.sql",
+              "services/database/sql/044_heavy_reads.sql",
+              "services/database/sql/045_drain_feed.sql",
+              "services/database/sql/046_team_projection_turn.sql",
+              "services/database/sql/047_home_games_at_read.sql",
+              "services/database/sql/048_matches_start.sql",
+              "services/database/sql/049_match_rating_history_bound.sql",
+              "services/database/sql/050_home_feed_relationships.sql",
+              "services/database/sql/051_home_feed_relationship_names.sql",
+              "services/database/sql/052_sofascore_sync.sql",
+              "services/database/sql/053_sofascore_apply.sql",
+              "services/database/sql/054_fixture_availability.sql",
+              "services/database/sql/055_sofa_seats.sql",
+              "services/database/sql/062_player_directory_read.sql",
+              "migrations/baseline/063_mecha_actors.sql",
+              "services/database/sql/066_user_directory_read.sql",
+              "services/database/sql/067_zone_chance_outside.sql",
+              ".pronto/database/migrations/801_schedule_seed.sql",
+              ".pronto/database/migrations/805_type_aggregates.sql",
+              "services/database/sql/900_seed.sql"
+            ],
+            "exclude": []
+          }
+        },
+        {
+          "project": "golaberto",
+          "name": "check-acceptance_srcs",
+          "dir": ".",
+          "outs": {
+            "globs": [
+              "tests/**",
+              ".pronto/cluster.json",
+              ".pronto/bayt/**",
+              ".pronto/shell/**"
             ],
             "exclude": []
           }
@@ -1854,20 +1940,6 @@
               "[m]ise.lock",
               "[.]tool-versions",
               "[m]ise.local.toml"
-            ],
-            "exclude": []
-          }
-        },
-        {
-          "project": "golaberto",
-          "name": "check-acceptance_srcs",
-          "dir": ".",
-          "outs": {
-            "globs": [
-              "tests/**",
-              ".pronto/cluster.json",
-              ".pronto/bayt/**",
-              ".pronto/shell/**"
             ],
             "exclude": []
           }
@@ -1903,6 +1975,19 @@
             ],
             "exclude": []
           }
+        },
+        {
+          "project": "golaberto",
+          "name": "check-renderer_srcs",
+          "dir": ".",
+          "outs": {
+            "globs": [
+              "tests/**",
+              ".pronto/cluster.json",
+              "shell/**"
+            ],
+            "exclude": []
+          }
         }
       ],
       "chainedDeps": [],
@@ -1915,10 +2000,11 @@
         "./.bayt/compose.ci.yaml",
         "./.bayt/compose.ci-visual.yaml",
         "./.bayt/compose.ci-replay.yaml",
-        "./.bayt/compose.ci-renderer.yaml",
+        "./.bayt/compose.ci-mecha-native.yaml",
         "./.bayt/compose.ci-acceptance.yaml",
         "./.bayt/compose.ci-constraints.yaml",
         "./.bayt/compose.ci-statistics-live.yaml",
+        "./.bayt/compose.ci-renderer.yaml",
         "./.bayt/compose.airlock.yaml",
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.auth.yaml",
@@ -1927,6 +2013,7 @@
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.check-acceptance.yaml",
         "./.bayt/compose.check-constraints.yaml",
+        "./.bayt/compose.check-mecha-native.yaml",
         "./.bayt/compose.check-renderer.yaml",
         "./.bayt/compose.check-statistics-live.yaml",
         "./.bayt/compose.clock.yaml",
@@ -1967,42 +2054,48 @@
     "ci-visual_bayt",
     "ci-replay_srcs",
     "ci-replay_bayt",
-    "ci-renderer_srcs",
-    "ci-renderer_bayt",
-    "ci-acceptance_srcs",
-    "ci-acceptance_bayt",
-    "ci-constraints_srcs",
-    "ci-constraints_bayt",
-    "ci-statistics-live_srcs",
-    "ci-statistics-live_bayt"
-  ],
-  "sameProjectDeps": [
-    "ci-visual_srcs",
-    "ci-visual_bayt",
-    "ci-replay_srcs",
-    "ci-replay_bayt",
-    "ci-renderer_srcs",
-    "ci-renderer_bayt",
-    "ci-acceptance_srcs",
-    "ci-acceptance_bayt",
-    "ci-constraints_srcs",
-    "ci-constraints_bayt",
-    "ci-statistics-live_srcs",
-    "ci-statistics-live_bayt"
-  ],
-  "transitiveDeps": [
-    "ci-visual_srcs",
-    "ci-visual_bayt",
-    "ci-replay_srcs",
-    "ci-replay_bayt",
-    "ci-renderer_srcs",
-    "ci-renderer_bayt",
+    "ci-mecha-native_srcs",
+    "ci-mecha-native_bayt",
     "ci-acceptance_srcs",
     "ci-acceptance_bayt",
     "ci-constraints_srcs",
     "ci-constraints_bayt",
     "ci-statistics-live_srcs",
     "ci-statistics-live_bayt",
+    "ci-renderer_srcs",
+    "ci-renderer_bayt"
+  ],
+  "sameProjectDeps": [
+    "ci-visual_srcs",
+    "ci-visual_bayt",
+    "ci-replay_srcs",
+    "ci-replay_bayt",
+    "ci-mecha-native_srcs",
+    "ci-mecha-native_bayt",
+    "ci-acceptance_srcs",
+    "ci-acceptance_bayt",
+    "ci-constraints_srcs",
+    "ci-constraints_bayt",
+    "ci-statistics-live_srcs",
+    "ci-statistics-live_bayt",
+    "ci-renderer_srcs",
+    "ci-renderer_bayt"
+  ],
+  "transitiveDeps": [
+    "ci-visual_srcs",
+    "ci-visual_bayt",
+    "ci-replay_srcs",
+    "ci-replay_bayt",
+    "ci-mecha-native_srcs",
+    "ci-mecha-native_bayt",
+    "ci-acceptance_srcs",
+    "ci-acceptance_bayt",
+    "ci-constraints_srcs",
+    "ci-constraints_bayt",
+    "ci-statistics-live_srcs",
+    "ci-statistics-live_bayt",
+    "ci-renderer_srcs",
+    "ci-renderer_bayt",
     "integrate_srcs",
     "sofascore_srcs",
     "sofascore-appliance_srcs",
@@ -2019,21 +2112,23 @@
     "compute_srcs",
     "airlock-mesh_srcs",
     "setup_srcs",
-    "check-renderer_srcs",
-    "browser_srcs",
+    "check-mecha-native_srcs",
     "check-acceptance_srcs",
+    "browser_srcs",
     "check-constraints_srcs",
-    "check-statistics-live_srcs"
+    "check-statistics-live_srcs",
+    "check-renderer_srcs"
   ],
   "transitiveCrossDeps": [],
   "upClosure": [
     "./.bayt/compose.ci.yaml",
     "./.bayt/compose.ci-visual.yaml",
     "./.bayt/compose.ci-replay.yaml",
-    "./.bayt/compose.ci-renderer.yaml",
+    "./.bayt/compose.ci-mecha-native.yaml",
     "./.bayt/compose.ci-acceptance.yaml",
     "./.bayt/compose.ci-constraints.yaml",
     "./.bayt/compose.ci-statistics-live.yaml",
+    "./.bayt/compose.ci-renderer.yaml",
     "./.bayt/compose.airlock.yaml",
     "./.bayt/compose.airlock-mesh.yaml",
     "./.bayt/compose.auth.yaml",
@@ -2042,6 +2137,7 @@
     "./.bayt/compose.caddy.yaml",
     "./.bayt/compose.check-acceptance.yaml",
     "./.bayt/compose.check-constraints.yaml",
+    "./.bayt/compose.check-mecha-native.yaml",
     "./.bayt/compose.check-renderer.yaml",
     "./.bayt/compose.check-statistics-live.yaml",
     "./.bayt/compose.clock.yaml",
@@ -2189,7 +2285,7 @@
       }
     },
     {
-      "name": "ci-renderer_srcs",
+      "name": "ci-mecha-native_srcs",
       "project": "golaberto",
       "dir": ".",
       "outs": {
@@ -2198,17 +2294,17 @@
       }
     },
     {
-      "name": "ci-renderer_bayt",
+      "name": "ci-mecha-native_bayt",
       "project": "golaberto",
       "dir": ".",
       "outs": {
         "globs": [
-          ".bayt/compose.ci-renderer.yaml",
-          ".bayt/Dockerfile.ci-renderer",
-          ".bayt/bayt.ci-renderer.json",
+          ".bayt/compose.ci-mecha-native.yaml",
+          ".bayt/Dockerfile.ci-mecha-native",
+          ".bayt/bayt.ci-mecha-native.json",
           ".bayt/Taskfile.yml",
           ".bayt/Taskfile.bayt.yml",
-          ".bayt/Taskfile.ci-renderer.yaml",
+          ".bayt/Taskfile.ci-mecha-native.yaml",
           ".bayt/process-compose.yaml"
         ],
         "exclude": []
@@ -2287,6 +2383,32 @@
           ".bayt/Taskfile.yml",
           ".bayt/Taskfile.bayt.yml",
           ".bayt/Taskfile.ci-statistics-live.yaml",
+          ".bayt/process-compose.yaml"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "ci-renderer_srcs",
+      "project": "golaberto",
+      "dir": ".",
+      "outs": {
+        "globs": [],
+        "exclude": []
+      }
+    },
+    {
+      "name": "ci-renderer_bayt",
+      "project": "golaberto",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          ".bayt/compose.ci-renderer.yaml",
+          ".bayt/Dockerfile.ci-renderer",
+          ".bayt/bayt.ci-renderer.json",
+          ".bayt/Taskfile.yml",
+          ".bayt/Taskfile.bayt.yml",
+          ".bayt/Taskfile.ci-renderer.yaml",
           ".bayt/process-compose.yaml"
         ],
         "exclude": []
@@ -3268,6 +3390,7 @@
           ".pronto/database/pgroll/040_community.json",
           ".pronto/database/pgroll/037_competition_admin.json",
           ".pronto/database/pgroll/036_editing_parity.json",
+          ".pronto/database/pgroll/20261209_player_appearance_read.json",
           ".pronto/database/pgroll/20261126_user_directory_read.json",
           ".pronto/database/pgroll/044_heavy_reads.json",
           ".pronto/database/pgroll/20261113_player_directory_read.json",
@@ -3405,14 +3528,93 @@
       }
     },
     {
-      "name": "check-renderer_srcs",
+      "name": "check-mecha-native_srcs",
       "project": "golaberto",
       "dir": ".",
       "outs": {
         "globs": [
           "tests/**",
           ".pronto/cluster.json",
-          "shell/**"
+          ".pronto/*.json",
+          ".pronto/shell/index.json",
+          ".pronto/airlock/*.json",
+          ".pronto/database/**",
+          ".pronto/database/migrations/000_extensions.sql",
+          ".pronto/database/migrations/001_roles.sql",
+          ".pronto/database/migrations/002_grants.sql",
+          "services/database/sql/003_rls.sql",
+          "migrations/baseline/004_types.sql",
+          "migrations/baseline/005_create_tables.sql",
+          "migrations/baseline/006_policies.sql",
+          ".pronto/database/migrations/007_txid.sql",
+          "migrations/baseline/008_publication.sql",
+          "migrations/baseline/009_functions.sql",
+          "services/database/sql/010_game_days.sql",
+          "services/database/sql/011_comment_writes.sql",
+          "services/database/sql/012_editor_writes.sql",
+          "services/database/sql/013_home_games.sql",
+          "services/database/sql/014_home_championships.sql",
+          "services/database/sql/015_home_performance.sql",
+          "services/database/sql/016_matches_performance.sql",
+          "services/database/sql/017_game_countries.sql",
+          "services/database/sql/018_route_performance.sql",
+          "services/database/sql/019_normalized_game_flags.sql",
+          "services/database/sql/020_home_reference_order.sql",
+          "services/database/sql/021_home_highlights.sql",
+          "services/database/sql/022_recent_championships.sql",
+          "services/database/sql/023_search_collation.sql",
+          "services/database/sql/024_team_directory.sql",
+          "services/database/sql/025_search_letter_equivalences.sql",
+          "services/database/sql/026_team_geography.sql",
+          "services/database/sql/027_team_directory_type.sql",
+          "services/database/sql/028_team_profiles.sql",
+          "services/database/sql/029_team_enrichment.sql",
+          "services/database/sql/030_campaign_read.sql",
+          "services/database/sql/031_readable_addresses.sql",
+          "services/database/sql/032_archive_compatibility.sql",
+          "services/database/sql/034_idempotent_odds_capture.sql",
+          "services/database/sql/035_read_parity.sql",
+          "services/database/sql/036_editing_parity.sql",
+          "services/database/sql/037_competition_admin.sql",
+          "services/database/sql/038_match_context.sql",
+          "services/database/sql/039_match_probability.sql",
+          "services/database/sql/040_community.sql",
+          "services/database/sql/041_native_media.sql",
+          "services/database/sql/042_team_odds_progress.sql",
+          "services/database/sql/043_queued_odds_refresh.sql",
+          "services/database/sql/044_heavy_reads.sql",
+          "services/database/sql/045_drain_feed.sql",
+          "services/database/sql/046_team_projection_turn.sql",
+          "services/database/sql/047_home_games_at_read.sql",
+          "services/database/sql/048_matches_start.sql",
+          "services/database/sql/049_match_rating_history_bound.sql",
+          "services/database/sql/050_home_feed_relationships.sql",
+          "services/database/sql/051_home_feed_relationship_names.sql",
+          "services/database/sql/052_sofascore_sync.sql",
+          "services/database/sql/053_sofascore_apply.sql",
+          "services/database/sql/054_fixture_availability.sql",
+          "services/database/sql/055_sofa_seats.sql",
+          "services/database/sql/062_player_directory_read.sql",
+          "migrations/baseline/063_mecha_actors.sql",
+          "services/database/sql/066_user_directory_read.sql",
+          "services/database/sql/067_zone_chance_outside.sql",
+          ".pronto/database/migrations/801_schedule_seed.sql",
+          ".pronto/database/migrations/805_type_aggregates.sql",
+          "services/database/sql/900_seed.sql"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "check-acceptance_srcs",
+      "project": "golaberto",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "tests/**",
+          ".pronto/cluster.json",
+          ".pronto/bayt/**",
+          ".pronto/shell/**"
         ],
         "exclude": []
       }
@@ -3428,20 +3630,6 @@
           "[m]ise.lock",
           "[.]tool-versions",
           "[m]ise.local.toml"
-        ],
-        "exclude": []
-      }
-    },
-    {
-      "name": "check-acceptance_srcs",
-      "project": "golaberto",
-      "dir": ".",
-      "outs": {
-        "globs": [
-          "tests/**",
-          ".pronto/cluster.json",
-          ".pronto/bayt/**",
-          ".pronto/shell/**"
         ],
         "exclude": []
       }
@@ -3477,6 +3665,19 @@
         ],
         "exclude": []
       }
+    },
+    {
+      "name": "check-renderer_srcs",
+      "project": "golaberto",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "tests/**",
+          ".pronto/cluster.json",
+          "shell/**"
+        ],
+        "exclude": []
+      }
     }
   ],
   "cmds": [
@@ -3490,7 +3691,7 @@
         "defaultExclude": null
       },
       "name": "builtin",
-      "do": "set -eu\nexport DOCKER_HOST_TCP=\"$DOCKER_HOST\"\nexport DEPOT_DISABLE_OTEL=1\ndocker compose --profile '*' config -o /tmp/ci-compose.yaml\ndocker buildx bake --allow=fs.read=/ -f /tmp/ci-compose.yaml --print ci-visual ci-replay ci-renderer ci-acceptance ci-constraints ci-statistics-live > /tmp/ci-bake.json\nfor target in ci-visual ci-replay ci-renderer ci-acceptance ci-constraints ci-statistics-live; do\n docker buildx bake -f /tmp/ci-bake.json --progress plain --set '*.output=type=cacheonly' ${SAYT_NO_CACHE:+--no-cache --set \"*.cache-from=\" --set \"*.cache-to=\"} ${SAYT_NO_CACHE_FROM:+--set \"*.cache-from=\"} ${SAYT_NO_CACHE_TO:+--set \"*.cache-to=\"} \"$target\"\ndone",
+      "do": "set -eu\nexport DOCKER_HOST_TCP=\"$DOCKER_HOST\"\nexport DEPOT_DISABLE_OTEL=1\ndocker compose --profile '*' config -o /tmp/ci-compose.yaml\ndocker buildx bake --allow=fs.read=/ -f /tmp/ci-compose.yaml --print ci-visual ci-replay ci-mecha-native ci-acceptance ci-constraints ci-statistics-live ci-renderer > /tmp/ci-bake.json\nfor target in ci-visual ci-replay ci-mecha-native ci-acceptance ci-constraints ci-statistics-live ci-renderer; do\n docker buildx bake -f /tmp/ci-bake.json --progress plain --set '*.output=type=cacheonly' ${SAYT_NO_CACHE:+--no-cache --set \"*.cache-from=\" --set \"*.cache-to=\"} ${SAYT_NO_CACHE_FROM:+--set \"*.cache-from=\"} ${SAYT_NO_CACHE_TO:+--set \"*.cache-to=\"} \"$target\"\ndone",
       "shell": "sh",
       "dockerfile": {
         "inject": {

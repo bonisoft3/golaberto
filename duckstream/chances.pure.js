@@ -170,9 +170,16 @@ const groups = (inputs) => {
   }));
 };
 
+const ODDS_FIELDS = [
+  "team_odds",
+  "game_importance",
+  ["rare_position_estimates", null, null, "reachability"],
+];
+
 export const plan = (inputs, seed) =>
   groups(inputs).filter((g) => g.request !== null).map((g) => ({
     wasm: "golaberto-odds",
+    select: ODDS_FIELDS,
     input: { op: "odds", request: g.request, seed: groupSeed(seed, g.group.id) },
   }));
 

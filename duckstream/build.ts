@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import {
   checkCompiledProgram,
   compileProgram,
@@ -13,8 +14,8 @@ import {
 const here = new URL("./", import.meta.url);
 export async function build(name: Computation, compile = false) {
   const options = {
-    sourcePath: new URL(name + ".sql", here).pathname,
-    outputDirectory: new URL(name + "/", here).pathname,
+    sourcePath: fileURLToPath(new URL(name + ".sql", here)),
+    outputDirectory: fileURLToPath(new URL(name + "/", here)),
     views: outputs[name].map((o) => "result_" + o),
   };
   if (compile) {

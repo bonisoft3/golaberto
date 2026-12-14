@@ -33,8 +33,9 @@ testCase("the actors step and the engine migrations are the released bytes and t
 	const name = "20261209_cached_engines";
 	assert.ok(name > "20261208_team_fixture_day_read", "a new carry must append after 20261208_team_fixture_day_read");
 	for await (const entry of Deno.readDir(new URL("../.pronto/database/pgroll", import.meta.url))) {
-		if (!entry.isFile || !entry.name.endsWith(".json") || entry.name === `${name}.json`) continue;
-		assert.ok(`${name}.json` > entry.name, `a new carry must sort after every emitted pgroll migration (${entry.name})`);
+		if (!entry.isFile || !entry.name.endsWith(".json") || entry.name <= `${name}.json`) continue;
+		const later = await Deno.readTextFile(new URL(`../.pronto/database/pgroll/${entry.name}`, import.meta.url));
+		assert.ok(!later.includes("pronto_functions."), `a later migration (${entry.name}) touches pronto_functions without updating the carry check`);
 	}
 	const carry = await Deno.readTextFile(new URL(`../migrations/${name}.sql`, import.meta.url));
 	assert.equal(await digest(carry), "cb9fe9376261d6f6a97415778177cb9c5b4f47ebf5284ca8f91db88468f14885");

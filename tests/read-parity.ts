@@ -30,6 +30,7 @@ Deno.test("parity reads preserve scoped goals, bench rows, filters and missing a
     player,
     bench,
     zero,
+    veteran,
     category,
     champ,
     otherChamp,
@@ -38,10 +39,14 @@ Deno.test("parity reads preserve scoped goals, bench rows, filters and missing a
     game,
     upcoming,
     otherGame,
-  ] = Array.from({ length: 13 }, () => crypto.randomUUID());
+  ] = Array.from({ length: 14 }, () => crypto.randomUUID());
   const appearance =
     `SELECT * FROM player_appearance WHERE player_id='${player}'
     AND championship_id='${champ}' AND team_id='${team}' ORDER BY day DESC,id LIMIT 40`;
+  const appearancePage =
+    `SELECT * FROM player_appearance WHERE player_id='${veteran}'
+    AND played_key LIKE 'true' AND category_key LIKE '%'
+    ORDER BY day DESC NULLS LAST,kickoff DESC NULLS LAST,id ASC LIMIT 1`;
   const directory = `SELECT * FROM player_directory WHERE slug='read-${player}'
     AND search_key LIKE '%read socrates%' AND position_key='cm' AND region_id='south_america'
     ORDER BY rating DESC NULLS LAST,name,id LIMIT 40`;
@@ -204,6 +209,15 @@ Deno.test("parity reads preserve scoped goals, bench rows, filters and missing a
         AND player_name='Edited Player' AND team_name='Edited Club' AND search_key LIKE '%edited tournament%fw edited biography%')<>1
         THEN RAISE EXCEPTION 'stale pipeline writes must retain current source names and position'; END IF;
     END $$;
+    INSERT INTO player(id,name,country,position,slug) VALUES ('${veteran}','Read Veteran','Brasil','cm','read-${veteran}');
+    WITH history AS (
+      INSERT INTO game(phase_id,round,day,home_id,away_id,played,home_score,away_score)
+      SELECT '${phase}',i,DATE '2024-01-01' + i,'${team}','${otherTeam}',true,1,0
+      FROM generate_series(1,20) AS s(i)
+      RETURNING id
+    )
+    INSERT INTO player_game(game_id,player_id,side,on_minute,off_minute,bench)
+    SELECT id,'${veteran}','home',0,90,false FROM history;
     -- A setting, not a temp table: pgroll records DDL in its ledger, and
     -- concurrent checks recording against one parent collide.
     SET LOCAL golaberto.parity_plans = '{}';
@@ -216,7 +230,7 @@ Deno.test("parity reads preserve scoped goals, bench rows, filters and missing a
     SET LOCAL ROLE app_user;
     DO $$ DECLARE plan jsonb; BEGIN
       ${
-    Object.entries({ appearance, directory, directoryPage, season }).map((
+    Object.entries({ appearance, appearancePage, directory, directoryPage, season }).map((
       [name, sql],
     ) =>
       `EXECUTE 'EXPLAIN (ANALYZE,FORMAT JSON) ${
@@ -250,6 +264,23 @@ Deno.test("parity reads preserve scoped goals, bench rows, filters and missing a
       node["Index Cond"]?.includes("game_id")
     ),
     "goal lookup must constrain both the selected player and game",
+  );
+  // Regression: reading day from fenced game_archive defeated player_game_latest_read_idx
+  // and joined every career game before sorting, timing out on 500-game players.
+  const pageNodes = nodes(plans.appearancePage);
+  assert(
+    pageNodes.some((node) => node["Index Name"] === "player_game_latest_read_idx"),
+    "paged player appearances must walk player_game_latest_read_idx",
+  );
+  assert(
+    !pageNodes.some((node) => node["Relation Name"] === "stadium" || node["Relation Name"] === "referee"),
+    "player_appearance must not plan unused stadium or referee joins",
+  );
+  const pageGames = pageNodes.filter((node) => node["Relation Name"] === "game");
+  assertEquals(pageGames.length, 1);
+  assert(
+    pageGames[0]["Actual Loops"] <= 2,
+    `paged player appearances must stop after the requested prefix (got ${pageGames[0]["Actual Loops"]} game lookups)`,
   );
   for (const name of ["directory", "directoryPage"]) {
     const scans = nodes(plans[name]).filter((node) =>

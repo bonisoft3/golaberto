@@ -947,3 +947,682 @@ test("test-languages: headings, form labels, and archive date orders localize pe
 		}
 	}
 });
+
+function isoDate(dayOffset: number, base = Date.UTC(2026, 10, 10)): string {
+	return new Date(base + dayOffset * 86_400_000).toISOString().slice(0, 10);
+}
+
+test("test-games-pagination: both match tabs page cleanly around seven-day cursor with bounded queries", async () => {
+	const champId = id(1200);
+	const upcoming: Row[] = Array.from({ length: 100 }, (_, i) => {
+		const day = isoDate(i - 55 - 7);
+		return {
+			id: id(1300 + i),
+			slug: `up-${i}`,
+			championship_id: champId,
+			championship_slug: "br-2026",
+			championship_name: "Brasil - Série A",
+			show_country: false,
+			home_id: id(1201),
+			away_id: id(1202),
+			home_name: "Athletico-PR",
+			away_name: "Bahia-BA",
+			home_country: "Brasil",
+			away_country: "Brasil",
+			home_logo_key: null,
+			away_logo_key: null,
+			played: false,
+			fixture_available: true,
+			day,
+			kickoff: `${day}T20:00:00Z`,
+			home_score: null,
+			away_score: null,
+			home_aet: null,
+			away_aet: null,
+			home_pen: null,
+			away_pen: null,
+		};
+	});
+	const results: Row[] = Array.from({ length: 90 }, (_, i) => {
+		const day = isoDate(-1 - i);
+		return {
+			id: id(1500 + i),
+			slug: `res-${i}`,
+			championship_id: champId,
+			championship_slug: "br-2026",
+			championship_name: "Brasil - Série A",
+			show_country: false,
+			home_id: id(1201),
+			away_id: id(1202),
+			home_name: "Athletico-PR",
+			away_name: "Bahia-BA",
+			home_country: "Brasil",
+			away_country: "Brasil",
+			home_logo_key: null,
+			away_logo_key: null,
+			played: true,
+			fixture_available: true,
+			day,
+			kickoff: `${day}T20:00:00Z`,
+			home_score: 1,
+			away_score: 0,
+			home_aet: null,
+			away_aet: null,
+			home_pen: null,
+			away_pen: null,
+		};
+	});
+	const slugs = (m: Mounted, view: string) =>
+		m.all(`.games.${view} .game-row`).map((a) => a.getAttribute("data-param-slug") ?? "");
+	const m = await mount("jogos", {
+		matches_start: [{ id: "00000000-0000-0000-0000-000000000000", start_offset: 55, start_next_offset: 95, start_page: 3 }],
+		game_archive: [...upcoming, ...results],
+	}, { locale: "pt-BR", timeZone: "America/Sao_Paulo" });
+	const observedArchiveFilters: string[] = [];
+	const realQuery = m.store.query;
+	m.store.query = (table, order, opts) => {
+		if (table === "game_archive" && typeof opts?.filter === "string") {
+			observedArchiveFilters.push(opts.filter);
+		}
+		return realQuery(table, order, opts);
+	};
+	try {
+		await m.settle();
+		assert.deepEqual(slugs(m, "upcoming"), upcoming.slice(55, 95).map((r) => String(r.slug)));
+		assert.equal(m.one(".upcoming .archive-pager").getAttribute("data-page-offset"), "55");
+		assert.ok(m.all(".upcoming .archive-pager [data-next-page]").length === 1);
+
+		// Partial oldest page keeps the 15 rows before offset 15 without overlapping [15..55).
+		m.fire("#matches-upcoming-previous", "click");
+		await m.settle();
+		assert.deepEqual(slugs(m, "upcoming"), upcoming.slice(15, 55).map((r) => String(r.slug)));
+		m.fire("#matches-upcoming-previous", "click");
+		await m.settle();
+		assert.equal(m.one(".upcoming .archive-pager").getAttribute("data-page-offset"), "0");
+		assert.deepEqual(slugs(m, "upcoming"), upcoming.slice(0, 15).map((r) => String(r.slug)));
+
+		m.fire("#matches-upcoming-next", "click");
+		await m.settle();
+		assert.deepEqual(slugs(m, "upcoming"), upcoming.slice(15, 55).map((r) => String(r.slug)));
+		m.fire("#matches-upcoming-next", "click");
+		await m.settle();
+		assert.deepEqual(slugs(m, "upcoming"), upcoming.slice(55, 95).map((r) => String(r.slug)));
+		m.fire("#matches-upcoming-next", "click");
+		await m.settle();
+		assert.deepEqual(slugs(m, "upcoming"), upcoming.slice(95, 100).map((r) => String(r.slug)));
+		assert.equal(m.all(".upcoming .archive-pager [data-next-page]").length, 0);
+
+		// Switch to results, advance one page, then switch back to verify per-tab state retention.
+		m.fire("#games-tab-results", "click");
+		await m.settle();
+		assert.deepEqual(slugs(m, "results"), results.slice(0, 40).map((r) => String(r.slug)));
+		m.fire("#matches-results-next", "click");
+		await m.settle();
+		assert.deepEqual(slugs(m, "results"), results.slice(40, 80).map((r) => String(r.slug)));
+		assert.ok(m.all(".results .archive-pager [data-next-page]").length === 1);
+
+		m.fire("#games-tab-upcoming", "click");
+		await m.settle();
+		assert.deepEqual(slugs(m, "upcoming"), upcoming.slice(95, 100).map((r) => String(r.slug)));
+		m.fire("#games-tab-results", "click");
+		await m.settle();
+		assert.deepEqual(slugs(m, "results"), results.slice(40, 80).map((r) => String(r.slug)));
+
+		const chromeCss = await Deno.readTextFile(new URL("../shell/shared/chrome.css", import.meta.url));
+		assert.ok(chromeCss.includes(".archive-pager:not(:has([data-next-page])) .page-next { display: none; }"));
+		assert.ok(chromeCss.includes('.archive-pager[data-page-offset="0"] .page-previous { display: none; }'));
+		assert.ok(observedArchiveFilters.some((f) => /\bplayed=is\.true\b/.test(f) && /\boffset=40\b/.test(f) && /\blimit=40\b/.test(f)));
+		assert.ok(observedArchiveFilters.every((f) => {
+			const match = /\blimit=(\d+)\b/.exec(f);
+			return match !== null && Number(match[1]) >= 1 && Number(match[1]) <= 40;
+		}));
+	} finally {
+		await m.stop();
+	}
+});
+
+test("test-games-timezone: kickoff dates, times, grouping, and hourless matches follow reader timezone", async () => {
+	const champId = id(1700);
+	const homeId = id(1702);
+	const awayId = id(1703);
+	const gameId = id(1704);
+	const hourlessId = id(1705);
+	const prevId = id(1706);
+	const crossDay = "2026-11-11T02:00:00Z";
+	const mJogos = await mount("jogos", {
+		matches_start: [{ id: "00000000-0000-0000-0000-000000000000", start_offset: 0, start_next_offset: 1, start_page: 1 }],
+		game_archive: [
+			{
+				id: id(1710),
+				slug: "tz-up",
+				championship_id: champId,
+				championship_slug: "tz",
+				championship_name: "Brasil - Série A",
+				show_country: false,
+				home_id: homeId,
+				away_id: awayId,
+				home_name: "Athletico-PR",
+				away_name: "Bahia-BA",
+				home_country: "Brasil",
+				away_country: "Brasil",
+				home_logo_key: null,
+				away_logo_key: null,
+				played: false,
+				fixture_available: true,
+				day: "2026-11-11",
+				kickoff: crossDay,
+				home_score: null,
+				away_score: null,
+				home_aet: null,
+				away_aet: null,
+				home_pen: null,
+				away_pen: null,
+			},
+			{
+				id: id(1711),
+				slug: "tz-res",
+				championship_id: champId,
+				championship_slug: "tz",
+				championship_name: "Brasil - Série A",
+				show_country: false,
+				home_id: homeId,
+				away_id: awayId,
+				home_name: "Athletico-PR",
+				away_name: "Bahia-BA",
+				home_country: "Brasil",
+				away_country: "Brasil",
+				home_logo_key: null,
+				away_logo_key: null,
+				played: true,
+				fixture_available: true,
+				day: "2026-11-09",
+				kickoff: "2026-11-09T23:00:00Z",
+				home_score: 1,
+				away_score: 0,
+				home_aet: null,
+				away_aet: null,
+				home_pen: null,
+				away_pen: null,
+			},
+		],
+	}, { locale: "pt-BR", timeZone: "Asia/Tokyo" });
+	try {
+		await mJogos.settle();
+		assert.deepEqual(mJogos.texts(".games.upcoming .day"), ["11/11/2026"]);
+		assert.deepEqual(mJogos.texts(".games.upcoming .hour"), ["11:00"]);
+		mJogos.fire("#games-tab-results", "click");
+		await mJogos.settle();
+		assert.deepEqual(mJogos.texts(".games.results .day"), ["10/11/2026"]);
+		assert.deepEqual(mJogos.texts(".games.results .hour"), ["08:00"]);
+	} finally {
+		await mJogos.stop();
+	}
+
+	const mTokyoGame = await mount("jogo", {
+		championship: [{ id: champId, slug: "tz-champ", show_country: false }],
+		team: [
+			{ id: homeId, slug: "tz-home", name: "Athletico-PR", country: "Brasil", logo_key: null, stadium_id: null },
+			{ id: awayId, slug: "tz-away", name: "Bahia-BA", country: "Brasil", logo_key: null, stadium_id: null },
+		],
+		stadium: [],
+		referee: [],
+		game: [
+			{ id: gameId, slug: "tz-timed", played: true, home_id: homeId, away_id: awayId, home_score: 2, away_score: 1, attendance: 1000, stadium_id: null, referee_id: null },
+			{ id: hourlessId, slug: "tz-hourless", played: true, home_id: homeId, away_id: awayId, home_score: 0, away_score: 0, attendance: null, stadium_id: null, referee_id: null },
+		],
+		game_card: [
+			{
+				id: gameId,
+				championship_id: champId,
+				championship_name: "Brasil - Série A",
+				phase_name: "Fase Única",
+				home_id: homeId,
+				away_id: awayId,
+				home_name: "Athletico-PR",
+				away_name: "Bahia-BA",
+				home_score: 2,
+				away_score: 1,
+				home_aet: null,
+				away_aet: null,
+				home_pen: null,
+				away_pen: null,
+				played: true,
+				round: 1,
+				day: "2026-11-11",
+				kickoff: crossDay,
+				stadium_id: null,
+				stadium_name: null,
+				referee_id: null,
+				referee_name: null,
+				attendance: 1000,
+			},
+			{
+				id: hourlessId,
+				championship_id: champId,
+				championship_name: "Brasil - Série A",
+				phase_name: "Fase Única",
+				home_id: homeId,
+				away_id: awayId,
+				home_name: "Athletico-PR",
+				away_name: "Bahia-BA",
+				home_score: 0,
+				away_score: 0,
+				home_aet: null,
+				away_aet: null,
+				home_pen: null,
+				away_pen: null,
+				played: true,
+				round: 1,
+				day: "2000-03-01",
+				kickoff: null,
+				stadium_id: null,
+				stadium_name: null,
+				referee_id: null,
+				referee_name: null,
+				attendance: null,
+			},
+		],
+		match_recent_result: [{
+			id: id(1712),
+			target_game_id: gameId,
+			team_id: homeId,
+			game_slug: "tz-prev",
+			result: "w",
+			day: "2026-11-11",
+			kickoff: crossDay,
+			championship_name: "Brasil - Série A",
+			home_name: "Athletico-PR",
+			away_name: "Bahia-BA",
+			home_score: 1,
+			away_score: 0,
+		}],
+		match_head_to_head: [{
+			id: prevId,
+			target_game_id: hourlessId,
+			game_slug: "tz-prev-hourless",
+			championship_name: "Brasil - Série A",
+			day: "2000-03-01",
+			kickoff: null,
+			show_country: false,
+			home_country: "Brasil",
+			away_country: "Brasil",
+			home_logo_key: null,
+			away_logo_key: null,
+			home_id: homeId,
+			away_id: awayId,
+			home_name: "Athletico-PR",
+			away_name: "Bahia-BA",
+			home_score: 0,
+			away_score: 0,
+			home_aet: null,
+			away_aet: null,
+			home_pen: null,
+			away_pen: null,
+		}],
+	}, { params: { slug: "tz-timed" }, locale: "pt-BR", timeZone: "Asia/Tokyo" });
+	try {
+		await mTokyoGame.settle();
+		assert.deepEqual(mTokyoGame.texts(".game-facts dd").slice(1, 3), ["11/11/2026", "11:00"]);
+		const formLink = mTokyoGame.one(".match-context-form li a");
+		assert.equal(formLink.getAttribute("title"), null);
+		assert.equal(formLink.querySelectorAll('[data-text-format="date"]')[0].textContent?.trim(), "11/11/2026");
+	} finally {
+		await mTokyoGame.stop();
+	}
+
+	const mHourless = await mount("jogo", {
+		championship: [{ id: champId, slug: "tz-champ", show_country: false }],
+		team: [
+			{ id: homeId, slug: "tz-home", name: "Athletico-PR", country: "Brasil", logo_key: null, stadium_id: null },
+			{ id: awayId, slug: "tz-away", name: "Bahia-BA", country: "Brasil", logo_key: null, stadium_id: null },
+		],
+		stadium: [],
+		referee: [],
+		game: [{ id: hourlessId, slug: "tz-hourless", played: true, home_id: homeId, away_id: awayId, home_score: 0, away_score: 0, attendance: null, stadium_id: null, referee_id: null }],
+		game_card: [{
+			id: hourlessId,
+			championship_id: champId,
+			championship_name: "Brasil - Série A",
+			phase_name: "Fase Única",
+			home_id: homeId,
+			away_id: awayId,
+			home_name: "Athletico-PR",
+			away_name: "Bahia-BA",
+			home_score: 0,
+			away_score: 0,
+			home_aet: null,
+			away_aet: null,
+			home_pen: null,
+			away_pen: null,
+			played: true,
+			round: 1,
+			day: "2000-03-01",
+			kickoff: null,
+			stadium_id: null,
+			stadium_name: null,
+			referee_id: null,
+			referee_name: null,
+			attendance: null,
+		}],
+		match_head_to_head: [{
+			id: prevId,
+			target_game_id: hourlessId,
+			game_slug: "tz-prev-hourless",
+			championship_name: "Brasil - Série A",
+			day: "2000-03-01",
+			kickoff: null,
+			show_country: false,
+			home_country: "Brasil",
+			away_country: "Brasil",
+			home_logo_key: null,
+			away_logo_key: null,
+			home_id: homeId,
+			away_id: awayId,
+			home_name: "Athletico-PR",
+			away_name: "Bahia-BA",
+			home_score: 0,
+			away_score: 0,
+			home_aet: null,
+			away_aet: null,
+			home_pen: null,
+			away_pen: null,
+		}],
+	}, { params: { slug: "tz-hourless" }, locale: "pt-BR", timeZone: "Asia/Tokyo" });
+	try {
+		await mHourless.settle();
+		assert.deepEqual(mHourless.texts(".game-facts dd").slice(1, 3), ["01/03/2000", ""]);
+		assert.deepEqual(mHourless.texts(".match-context-history .day"), ["01/03/2000"]);
+		assert.deepEqual(mHourless.texts(".match-context-history .hour"), [""]);
+	} finally {
+		await mHourless.stop();
+	}
+});
+
+test("test-team-page, test-team-rating & unplayed fixtures: team profile, rating, squad stats, and 7-day paginated windows", async () => {
+	const teamId = id(1800);
+	const oppId = id(1801);
+	const champId = id(1802);
+	const phaseId = id(1803);
+	const groupId = id(1804);
+	const catId = id(1805);
+	const viverosId = id(1806);
+	const otherPlayerId = id(1807);
+	const games: Row[] = [];
+	const teamGames: Row[] = [];
+	for (let i = 0; i < 46; i++) {
+		const day = i < 2 ? isoDate(-20 + i) : i < 4 ? isoDate(-7) : isoDate(-5 + i);
+		const side = i % 2 === 0 ? "home" : "away";
+		const categoryKey = i % 5 === 0 ? catId : "professional";
+		const gid = id(1820 + i);
+		const slug = `team-up-${i}`;
+		games.push({ id: gid, slug });
+		teamGames.push({
+			id: id(1900 + i),
+			game_id: gid,
+			team_id: teamId,
+			opponent_id: oppId,
+			opponent_name: "Bahia-BA",
+			championship_id: champId,
+			championship_name: "Brasil - Série A",
+			played: false,
+			fixture_available: true,
+			side,
+			phase_key: phaseId,
+			category_key: categoryKey,
+			day,
+			kickoff: `${day}T20:00:00Z`,
+			goals_for: null,
+			goals_against: null,
+			result: null,
+		});
+	}
+	const fixtureDays: Row[] = [];
+	for (const cat of ["*", "professional", catId]) {
+		for (const side of ["*", "home", "away"]) {
+			const matching = teamGames.filter((g) =>
+				(cat === "*" || g.category_key === cat) && (side === "*" || g.side === side)
+			);
+			const byDay = new Map<string, number>();
+			for (const g of matching) byDay.set(String(g.day), (byDay.get(String(g.day)) ?? 0) + 1);
+			let before = 0;
+			for (const day of [...byDay.keys()].sort()) {
+				const count = byDay.get(day)!;
+				fixtureDays.push({ id: `${teamId}:${cat}:${side}:${day}`, team_id: teamId, category: cat, side, day, games_before: before, games: count });
+				before += count;
+			}
+		}
+	}
+	const mTeam = await mount("equipe", {
+		championship: [{ id: champId, slug: "brasileiro-2026", show_country: false }],
+		category: [{ id: catId, name: "Sub-20" }],
+		team: [
+			{
+				id: teamId,
+				slug: "athletico-pr",
+				name: "Athletico-PR",
+				full_name: "Club Athletico Paranaense",
+				city: "Curitiba",
+				country: "Brasil",
+				foundation_display: "26/03/1924",
+				logo_key: null,
+				stadium_id: null,
+				latitude: null,
+				longitude: null,
+			},
+			{ id: oppId, slug: "bahia-ba", name: "Bahia-BA", country: "Brasil", logo_key: null, stadium_id: null },
+		],
+		team_rating: [{ id: id(1808), team_id: teamId, measure_date: "2026-11-09", offense: 1.7, defense: 1.0, rating: 78.5 }],
+		team_championship: [
+			{ id: id(1809), team_id: teamId, championship_id: champId, championship_name: "Brasil - Campeonato Brasileiro 2026", status: "past", begins: "2026-03-01" },
+		],
+		player: [
+			{ id: viverosId, slug: "k-viveros", name: "K. Viveros" },
+			{ id: otherPlayerId, slug: "p-two", name: "P. Two" },
+		],
+		team_player_history: [
+			{ id: id(1810), team_id: teamId, player_id: viverosId, player_name: "K. Viveros", position: "fw", country: "Colômbia", is_current: false, search_key: "k viveros" },
+			{ id: id(1811), team_id: teamId, player_id: otherPlayerId, player_name: "P. Two", position: "mf", country: "Brasil", is_current: true, search_key: "p two" },
+		],
+		game: games,
+		team_game: teamGames,
+		team_fixture_day: fixtureDays,
+	}, { params: { slug: "athletico-pr" }, locale: "pt-BR", timeZone: "Pacific/Kiritimati" });
+	try {
+		await mTeam.settle();
+		assert.deepEqual(mTeam.texts(".team h1.band"), ["Athletico-PR"]);
+		assert.deepEqual(mTeam.texts(".team .game-facts dd").slice(0, 4), ["Club Athletico Paranaense", "Curitiba", "Brasil", "26/03/1924"]);
+		assert.equal(mTeam.texts(".rating abbr")[0], "78,5");
+		assert.ok(mTeam.all(`.team-championship-list a[data-route="equipe-campeonato"][data-param-championship="brasileiro-2026"]`).length === 1);
+		const playerSlugs = mTeam.all(".team-player-list a[data-route='jogador']").map((a) => a.getAttribute("data-param-slug"));
+		assert.deepEqual([...playerSlugs].sort(), ["k-viveros", "p-two"]);
+		assert.equal(new Set(playerSlugs).size, 2);
+
+		const upcomingSlugs = () => mTeam.all("#team-fixtures-" + teamId + " .team-games .game-row").map((a) => a.getAttribute("data-param-slug") ?? "");
+		const upcomingOffset = () => mTeam.one("#team-fixtures-" + teamId + " .archive-pager").getAttribute("data-page-offset");
+		const expectUpcomingPage = (expected: string[], offset: number, end: number) => {
+			assert.equal(upcomingOffset(), String(offset));
+			assert.deepEqual(upcomingSlugs(), expected.slice(offset, end));
+		};
+		// Epoch 2026-11-10T12:00:00Z is 2026-11-11 in Pacific/Kiritimati (UTC+14), so 7 days prior is 2026-11-04.
+		for (const [cat, side] of [["*", "*"], ["*", "home"], ["*", "away"], ["professional", "away"], [catId, "*"]] as const) {
+			mTeam.choose("#team-upcoming-category", cat);
+			mTeam.fire("#team-upcoming-category", "change");
+			await mTeam.settle();
+			mTeam.choose("#team-upcoming-side", side);
+			mTeam.fire("#team-upcoming-side", "change");
+			await mTeam.settle();
+			const filteredRows = teamGames.filter((g) => (cat === "*" || g.category_key === cat) && (side === "*" || g.side === side));
+			const expected = filteredRows.map((g) => `team-up-${games.findIndex((gm) => gm.id === g.game_id)}`);
+			const start = filteredRows.filter((g) => String(g.day) < "2026-11-04").length;
+			expectUpcomingPage(expected, start, start + 40);
+			if (start > 0) {
+				const prevOffset = Math.max(0, start - 40);
+				mTeam.fire("#team-upcoming-previous", "click");
+				await mTeam.settle();
+				expectUpcomingPage(expected, prevOffset, start);
+				mTeam.fire("#team-upcoming-next", "click");
+				await mTeam.settle();
+				expectUpcomingPage(expected, start, start + 40);
+			}
+			if (expected.length > start + 40) {
+				mTeam.fire("#team-upcoming-next", "click");
+				await mTeam.settle();
+				expectUpcomingPage(expected, start + 40, start + 80);
+				mTeam.fire("#team-upcoming-previous", "click");
+				await mTeam.settle();
+				expectUpcomingPage(expected, start, start + 40);
+			}
+		}
+	} finally {
+		await mTeam.stop();
+	}
+
+	const mSquad = await mount("equipe-campeonato", {
+		championship: [{ id: champId, slug: "brasileiro-2026", show_country: false }],
+		phase: [{ id: phaseId, championship_id: champId, name: "Série A", position: 1 }],
+		stage_group: [{ id: groupId, phase_id: phaseId, slug: "serie-a-2026", name: "Grupo Único", position: 1 }],
+		team: [{ id: teamId, slug: "athletico-pr", name: "Athletico-PR", logo_key: null }],
+		team_championship: [{ id: id(1990), team_id: teamId, championship_id: champId, championship_name: "Brasil - Campeonato Brasileiro 2026", status: "past" }],
+		team_group: [{ id: id(1991), team_id: teamId, group_id: groupId }],
+		player: [{ id: viverosId, slug: "k-viveros", name: "K. Viveros" }],
+		team_roster: [{
+			id: id(1992),
+			team_id: teamId,
+			championship_id: champId,
+			player_id: viverosId,
+			player_name: "K. Viveros",
+			search_key: "k viveros",
+			position: "fw",
+			played: 26,
+			started: 26,
+			came_on: 0,
+			bench: 0,
+			minutes: 2286,
+			goals: 18,
+			goals_per90: 0.709,
+			contribution: 20,
+			contribution_per90: 0.787,
+			off_rating: 1,
+			def_rating: 0,
+			penalties: 4,
+			own_goals: 0,
+			yellow: 6,
+			red: 0,
+		}],
+	}, { params: { slug: "athletico-pr", championship: "brasileiro-2026" }, locale: "pt-BR" });
+	try {
+		await mSquad.settle();
+		const cells = mSquad.all(".team-roster .squad-table tbody tr:first-child td").map((td) => (td.textContent ?? "").trim());
+		assert.deepEqual([0, 1, 2, 3, 4, 6, 7, 15, 16].map((c) => cells[c]), ["K. Viveros", "fw", "26", "26", "0", "2.286", "18", "6", "0"]);
+	} finally {
+		await mSquad.stop();
+	}
+});
+
+test("test-standings-live: standing updates refresh championship table in place", async () => {
+	const champId = id(2200);
+	const phaseId = id(2201);
+	const groupId = id(2202);
+	const teamId = id(2203);
+	const standingId = id(2204);
+	const m = await mount("campeonato", {
+		championship: [{ id: champId, slug: "brasileiro-2026", region_name: "Brasil", full_name: "Brasil - Campeonato Brasileiro 2026" }],
+		phase: [{ id: phaseId, championship_id: champId, name: "Turno e Returno", position: 1 }],
+		stage_group: [{ id: groupId, phase_id: phaseId, slug: "serie-a", name: "Série A", position: 1 }],
+		team: [{ id: teamId, slug: "botafogo-rj", name: "Botafogo-RJ", logo_key: null }],
+		standing: [{
+			id: standingId,
+			group_id: groupId,
+			team_id: teamId,
+			team_name: "Botafogo-RJ",
+			position: 1,
+			points: 40,
+			played: 20,
+			wins: 12,
+			draws: 4,
+			losses: 4,
+			goals_for: 30,
+			goals_against: 15,
+			goal_diff: 15,
+			zone: null,
+			form1: "w",
+			form2: "w",
+			form3: "d",
+			form4: "l",
+			form5: "w",
+		}],
+		zone: [],
+	}, { params: { slug: "brasileiro-2026" }, locale: "pt-BR" });
+	try {
+		await m.settle();
+		assert.deepEqual(m.texts(".standings tbody tr .pts"), ["40"]);
+		await m.store.update("standing", standingId, { points: 42 });
+		await m.settle();
+		assert.deepEqual(m.texts(".standings tbody tr .pts"), ["42"]);
+	} finally {
+		await m.stop();
+	}
+});
+
+test("test-game-importance: unplayed fixture displays home and away importance", async () => {
+	const gameId = id(2300);
+	const setup = baseGameTables(gameId, { played: false });
+	const m = await mount("jogo", {
+		championship: setup.championship,
+		team: setup.team,
+		stadium: setup.stadium,
+		referee: setup.referee,
+		game: setup.game,
+		game_card: setup.game_card,
+		game_importance: [{ id: gameId, home: 12.5, away: 8.3 }],
+	}, { params: { slug: gameId }, locale: "pt-BR" });
+	try {
+		await m.settle();
+		assert.deepEqual(m.texts(".importance abbr span"), ["12,5", "8,3"]);
+	} finally {
+		await m.stop();
+	}
+});
+
+test("test-chances-reach: zero-probability heat cells expose reachable vs impossible semantics", async () => {
+	const champId = id(2400);
+	const phaseId = id(2401);
+	const groupId = id(2402);
+	const teamId = id(2403);
+	const zoneId = id(2404);
+	const m = await mount("chances", {
+		championship: [{ id: champId, slug: "brasileiro-2026", region_name: "Brasil", full_name: "Brasil - Campeonato Brasileiro 2026" }],
+		phase: [{ id: phaseId, championship_id: champId, name: "Turno e Returno" }],
+		stage_group: [{ id: groupId, phase_id: phaseId, slug: "serie-a-2026", name: "Série A" }],
+		team: [{ id: teamId, slug: "flamengo-rj", name: "Flamengo-RJ", logo_key: null }],
+		zone: [{ id: zoneId, group_id: groupId, name: "Campeão", color: "#d4af37", first: 1, last: 1 }],
+		team_chance: [{ id: id(2405), group_id: groupId, team_id: teamId, team_name: "Flamengo-RJ", rank: 1, points: 70 }],
+		zone_chance: [{ id: id(2406), group_id: groupId, team_id: teamId, zone_id: zoneId, color: "#d4af37", first: 1, last: 1, percent: 65, band: "high", reach: "", outside_percent: 0 }],
+		position_chance: [
+			{ id: id(2410), group_id: groupId, team_id: teamId, position: 1, percent: 65, band: "high", current: true, reach: "" },
+			{ id: id(2411), group_id: groupId, team_id: teamId, position: 2, percent: 0, band: "zero", current: false, reach: "reachable" },
+			{ id: id(2412), group_id: groupId, team_id: teamId, position: 3, percent: 0, band: "zero", current: false, reach: "impossible" },
+		],
+	}, { params: { slug: "serie-a-2026" }, locale: "pt-BR" });
+	try {
+		await m.settle();
+		const cells = m.all(".heat .rows .heat-cell").map((el) => {
+			const mark = el.querySelectorAll(".reach")[0];
+			const wordsEl = el.querySelectorAll(".reach + .visually-hidden")[0];
+			return {
+				exact: (el.querySelectorAll(".exact")[0]?.textContent ?? "").trim(),
+				reach: mark?.getAttribute("data-reach") ?? "",
+				words: (wordsEl?.textContent ?? "").trim(),
+			};
+		});
+		assert.deepEqual(cells, [
+			{ exact: "65", reach: "", words: "" },
+			{ exact: "0", reach: "reachable", words: "Ainda possível, raro demais para mostrar" },
+			{ exact: "0", reach: "impossible", words: "Não pode mais acontecer" },
+		]);
+		const gamesCss = await Deno.readTextFile(new URL("../shell/shared/games.css", import.meta.url));
+		assert.ok(gamesCss.includes('.reach[data-reach="reachable"]::after { content: "*"; }'));
+	} finally {
+		await m.stop();
+	}
+});

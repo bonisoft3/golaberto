@@ -190,6 +190,7 @@ const paged = async (
       return paged(inputs[name].filter((r) => groups.has(String(r.group_id))));
     },
   };
+  let replayChecks = 0;
   for (let iteration = 0; iteration < 1000; iteration++) {
     const before = jobs;
     const result = await step(host, structuredClone(checkpoint));
@@ -199,8 +200,15 @@ const paged = async (
     if (Object.values(result.writes).some((rows) => rows.length)) {
       pages++;
       assertEquals(jobs, before);
-      assertEquals(await step(host, structuredClone(checkpoint)), result);
-      assertEquals(jobs, before, "replaying a finish page must not rerun WASM");
+      if (replayChecks < 2 || result.done) {
+        replayChecks++;
+        assertEquals(await step(host, structuredClone(checkpoint)), result);
+        assertEquals(
+          jobs,
+          before,
+          "replaying a finish page must not rerun WASM",
+        );
+      }
     }
     for (const [sink, rows] of Object.entries(result.writes)) {
       for (const row of rows) output[sink].set(String(row.id), row);

@@ -58,6 +58,7 @@ jobs:
         run: |
           docker compose config > "$RUNNER_TEMP/compose.yaml"
           docker buildx bake -f "$RUNNER_TEMP/compose.yaml" --push \
+            --set '*.cache-to=' \
             --set 'golaberto-release-docker.platforms=linux/amd64' \
             golaberto-release-docker
           digest="$(docker buildx imagetools inspect "${BAYT_DOCKER_REPOSITORY}:${BAYT_IMAGE_TAG}" | awk '/^Digest:/ {print $2; exit}')"

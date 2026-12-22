@@ -138,12 +138,12 @@ export async function runBounded(
       for (const sql of result.statements ?? []) await con.run(sql);
       for (const [sink, rows] of Object.entries(result.writes)) {
         assert(sinks.includes(sink));
-        for (const row of rows) {
-          await con.run("INSERT OR REPLACE INTO outputs VALUES (?,?,?)", [
-            sink,
-            String(row.id),
-            JSON.stringify(row),
-          ]);
+        for (let i = 0; i < rows.length; i += 250) {
+          const chunk = rows.slice(i, i + 250);
+          await con.run(
+            `INSERT OR REPLACE INTO outputs VALUES ${chunk.map(() => "(?,?,?)").join(",")}`,
+            chunk.flatMap((row) => [sink, String(row.id), JSON.stringify(row)]),
+          );
         }
       }
       await con.run("COMMIT");

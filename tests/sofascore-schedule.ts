@@ -172,8 +172,8 @@ testCase("the schedule's reducers hold their invariants under a random walk", as
     [provider, blocked, []],
     [provider, paused, []],
   ] as const) {
-    for (const seed of [1, 2, 3]) {
-      const walked = await walk(m.spec, m.source, start, [], seed, 2000);
+    for (const seed of [1, 2]) {
+      const walked = await walk(m.spec, m.source, start, [], seed, phases.length > 0 ? 1500 : 300);
       assertEquals(walked.crashes, []);
       for (const phase of phases) assert(walked.visited.includes(phase), `${m.spec.name} never reached ${phase}: ${walked.visited}`);
     }

@@ -488,3 +488,67 @@ test("phase choices find a championship season beyond forty repeated phase names
     END $$;
     ROLLBACK;`);
 });
+
+test("home championships and team fixture day windows follow SQL strength and cutoff rules", async () => {
+  const [cNatLo, cNatHi, cCont, p1, p2, p3, g1, g2, g3, tLo, tHi, r1, r2, cat, m1, m2, m3, m4] =
+    Array.from({ length: 18 }, () => crypto.randomUUID());
+  await query(`BEGIN;
+    INSERT INTO category(id,name) VALUES ('${cat}','Youth');
+    INSERT INTO championship(id,name,region,region_name,category_id,begins,ends) VALUES
+      ('${cNatLo}','Parity Low','national','ZZZ',NULL,(now() AT TIME ZONE 'America/Sao_Paulo')::date-1,(now() AT TIME ZONE 'America/Sao_Paulo')::date+1),
+      ('${cNatHi}','Parity High','national','ZZZ',NULL,(now() AT TIME ZONE 'America/Sao_Paulo')::date-1,(now() AT TIME ZONE 'America/Sao_Paulo')::date+1),
+      ('${cCont}','Parity Euro','continental','EU','${cat}',(now() AT TIME ZONE 'America/Sao_Paulo')::date-1,(now() AT TIME ZONE 'America/Sao_Paulo')::date+1);
+    INSERT INTO phase(id,championship_id,name) VALUES ('${p1}','${cNatLo}','P'),('${p2}','${cNatHi}','P'),('${p3}','${cCont}','P');
+    INSERT INTO stage_group(id,phase_id,name) VALUES ('${g1}','${p1}','G'),('${g2}','${p2}','G'),('${g3}','${p3}','G');
+    INSERT INTO team(id,name,country) VALUES ('${tLo}','Parity Lo','Brasil'),('${tHi}','Parity Hi','Brasil');
+    INSERT INTO team_group(group_id,team_id) VALUES ('${g1}','${tLo}'),('${g2}','${tHi}'),('${g3}','${tHi}');
+    INSERT INTO team_rating(id,team_id,measure_date,offense,defense,rating) VALUES
+      ('${r1}','${tLo}',(now() AT TIME ZONE 'America/Sao_Paulo')::date,1,1,10),
+      ('${r2}','${tHi}',(now() AT TIME ZONE 'America/Sao_Paulo')::date,1,1,90);
+    SELECT refresh_recent_championships();
+    INSERT INTO game(id,phase_id,day,kickoff,home_id,away_id,played) VALUES
+      ('${m1}','${p1}','2026-10-01',NULL,'${tHi}','${tLo}',false),
+      ('${m2}','${p1}','2026-10-10',NULL,'${tLo}','${tHi}',false),
+      ('${m3}','${p3}','2026-10-15',NULL,'${tHi}','${tLo}',false),
+      ('${m4}','${p1}','2026-10-20',NULL,'${tHi}','${tLo}',false);
+    UPDATE game SET sync_status='cancelled' WHERE id='${m4}';
+    INSERT INTO team_game(id,team_id,game_id,side,opponent_id,opponent_name,championship_id,championship_name,day,played,result,fixture_available,phase_key,category_key) VALUES
+      ('${tHi}:${m1}','${tHi}','${m1}','home','${tLo}','Parity Lo','${cNatLo}','Parity Low','2026-10-01',false,'',true,'',''),
+      ('${tHi}:${m2}','${tHi}','${m2}','away','${tLo}','Parity Lo','${cNatLo}','Parity Low','2026-10-10',false,'',true,'',''),
+      ('${tHi}:${m3}','${tHi}','${m3}','home','${tLo}','Parity Lo','${cCont}','Parity Euro','2026-10-15',false,'',true,'',''),
+      ('${tHi}:${m4}','${tHi}','${m4}','home','${tLo}','Parity Lo','${cNatLo}','Parity Low','2026-10-20',false,'',false,'','');
+    SET LOCAL app.scopes='public:';
+    SET LOCAL ROLE app_user;
+    DO $$ BEGIN
+      IF (SELECT id FROM home_championship WHERE region='national' AND full_name LIKE 'ZZZ - Parity %' ORDER BY strength DESC LIMIT 1)
+          IS DISTINCT FROM '${cNatHi}'::uuid
+        OR (SELECT region FROM home_championship WHERE id='${cCont}') IS DISTINCT FROM 'continental'
+        THEN RAISE EXCEPTION 'refresh_recent_championships must rank stronger and regional entries accurately'; END IF;
+      IF NOT has_table_privilege('anon','team_fixture_day','SELECT')
+        OR NOT has_table_privilege('anon','matches_start','SELECT')
+        OR (SELECT array_agg(day||':'||games_before||':'||games ORDER BY day) FROM team_fixture_day WHERE team_id='${tHi}' AND category='*' AND side='*')
+           IS DISTINCT FROM ARRAY['2026-10-01:0:1','2026-10-10:1:1','2026-10-15:2:1']
+        OR (SELECT games_before FROM team_fixture_day WHERE team_id='${tHi}' AND category='${cat}' AND side='home' AND day='2026-10-15') IS DISTINCT FROM 0
+        THEN RAISE EXCEPTION 'team_fixture_day must index available upcoming fixtures per category and side'; END IF;
+    END $$;
+    RESET ROLE;
+    DO $$ DECLARE base_offset integer; cutoff date := (now() AT TIME ZONE 'America/Sao_Paulo')::date - 7; BEGIN
+      SELECT start_offset INTO STRICT base_offset FROM matches_start;
+      INSERT INTO game(id,phase_id,day,kickoff,home_id,away_id,played,sync_status) VALUES
+        (gen_random_uuid(),'${p1}',cutoff - 1,(cutoff - 1)::timestamp AT TIME ZONE 'America/Sao_Paulo','${tHi}','${tLo}',false,'scheduled'),
+        (gen_random_uuid(),'${p1}',cutoff,cutoff::timestamp AT TIME ZONE 'America/Sao_Paulo','${tHi}','${tLo}',false,'scheduled'),
+        (gen_random_uuid(),'${p1}',cutoff - 2,(cutoff - 2)::timestamp AT TIME ZONE 'America/Sao_Paulo','${tHi}','${tLo}',false,'cancelled'),
+        (gen_random_uuid(),'${p1}',cutoff - 3,NULL,'${tHi}','${tLo}',false,'scheduled');
+      IF (SELECT start_offset FROM matches_start) IS DISTINCT FROM base_offset + 1
+        OR (SELECT start_next_offset FROM matches_start) IS DISTINCT FROM base_offset + 41
+        OR (SELECT start_page FROM matches_start) IS DISTINCT FROM (base_offset + 1 + 39) / 40 + 1
+        THEN RAISE EXCEPTION 'matches_start must count only scheduled non-cancelled timed fixtures before today-7d'; END IF;
+    END $$;
+    UPDATE championship SET begins=(now() AT TIME ZONE 'America/Sao_Paulo')::date-60, ends=(now() AT TIME ZONE 'America/Sao_Paulo')::date-30 WHERE id='${cNatHi}';
+    SELECT refresh_recent_championships();
+    DO $$ BEGIN
+      IF EXISTS (SELECT 1 FROM home_championship WHERE id='${cNatHi}')
+        THEN RAISE EXCEPTION 'refresh_recent_championships must prune ended competitions outside the recency window'; END IF;
+    END $$;
+    ROLLBACK;`);
+});

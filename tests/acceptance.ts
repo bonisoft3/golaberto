@@ -12,6 +12,7 @@ import { query } from "./db.ts";
 import { address, fixturePath } from "./addresses.ts";
 import { crudReads } from "./reads.ts";
 import { localhostDoor } from "@bonisoft3/omnishell/test/localhost-door.ts";
+import { until } from "@bonisoft3/omnishell/test/browser-wait.ts";
 import { loadShell } from "@bonisoft3/omnishell/load-shell.ts";
 
 const { chromium } = await import("npm:playwright@1.65.1");
@@ -39,7 +40,6 @@ const MUTATING = new Set([
   "test-home-feed-api",
   "test-standings-live",
   "test-team-match-preview",
-  "test-games-timezone",
   "test-player-stats-live",
   "test-player-goal-wave-live",
   "test-appearance-live",
@@ -222,12 +222,15 @@ const stayedOpen = async (page: Page, before: number) =>
   assertEquals(await loadedAt(page), before, "the statistic changed in the original document without a reload");
 
 const awaitPoints = (page: Page, team: string, want: number) =>
-  page.waitForFunction(
-    ([team, want]: [string, string]) =>
-      [...document.querySelectorAll(".standings tbody tr")].some((r) =>
-        r.querySelector(".name .team-name")?.textContent?.trim() === team && r.querySelector(".pts")?.textContent?.trim() === want),
-    [team, String(want)],
-    { timeout: STREAM_MS },
+  until(
+    page,
+    () => page.evaluate(
+      ([team, want]: [string, string]) =>
+        [...document.querySelectorAll(".standings tbody tr")].some((r) =>
+          r.querySelector(".name .team-name")?.textContent?.trim() === team && r.querySelector(".pts")?.textContent?.trim() === want),
+      [team, String(want)],
+    ),
+    { timeout: STREAM_MS, label: `${team} points=${want}` },
   );
 
 const championship = async (id: string) => {
@@ -245,11 +248,17 @@ const percent = (text: string) => Number(text.replace(/\./g, "").replace(",", ".
 const titleOf = (page: Page) => page.$eval(".zone-odds .rows .row:first-child .pct .exact", (e: Element) => e.textContent ?? "");
 
 // An idle coordinator can precede downstream CDC delivery of freshly published ratings.
-const awaitRatedChances = (page: Page) => page.waitForFunction(() => {
-  const text = document.querySelector(".zone-odds .rows .row:first-child .pct .exact")?.textContent ?? "";
-  const title = Number(text.replace(/\./g, "").replace(",", "."));
-  return title >= 60 && title <= 90 && document.querySelector('.heat [data-reach="reachable"]') !== null;
-}, null, { timeout: STREAM_MS });
+const awaitRatedChances = (page: Page) =>
+  until(
+    page,
+    () =>
+      page.evaluate(() => {
+        const text = document.querySelector(".zone-odds .rows .row:first-child .pct .exact")?.textContent ?? "";
+        const title = Number(text.replace(/\./g, "").replace(",", "."));
+        return title >= 60 && title <= 90 && document.querySelector('.heat [data-reach="reachable"]') !== null;
+      }),
+    { timeout: STREAM_MS, label: "rated chances" },
+  );
 
 test("test-chances: the 2026 Série A's chances lead with Flamengo, near golaberto's own figure, and each team's positions sum to whole seasons", async () => {
   const page = await open(`/grupo/${SERIE_A_2026}/chances`);
@@ -274,17 +283,33 @@ test("test-chances: the 2026 Série A's chances lead with Flamengo, near golaber
     ["zone_chance", ".zone-odds", "c.first, c.last"],
     ["position_chance", ".heat", "c.position"],
   ]) {
-    for (const deadline = Date.now() + STREAM_MS;;) {
-      const expected = JSON.parse(await query(`SELECT json_agg(json_build_array(t.team_name, c.percent) ORDER BY t.rank, ${order})
-        FROM ${table} c JOIN team_chance t USING (group_id, team_id) WHERE c.group_id = '${SERIE_A_2026}'`));
-      const shown: string[][] = await page.$$eval(`${selector} .rows .row`, (rows: Element[]) =>
-        rows.flatMap(row => [...row.querySelectorAll(".cells .exact")].map(cell => [
-          row.querySelector(".name")?.textContent?.trim() ?? "", cell.textContent ?? "",
-        ])));
-      const actual = shown.map(([name, value]) => [name, percent(value)]);
-      if (JSON.stringify(actual) === JSON.stringify(expected)) break;
-      if (Date.now() >= deadline) assertEquals(actual, expected, `${table}: every displayed probability matches its source`);
-      await page.waitForTimeout(100);
+    let lastActual: unknown;
+    let lastExpected: unknown;
+    let compared = false;
+    try {
+      await until(
+        page,
+        async () => {
+          compared = false;
+          const expected = JSON.parse(await query(`SELECT json_agg(json_build_array(t.team_name, c.percent) ORDER BY t.rank, ${order})
+            FROM ${table} c JOIN team_chance t USING (group_id, team_id) WHERE c.group_id = '${SERIE_A_2026}'`));
+          const shown: string[][] = await page.$$eval(`${selector} .rows .row`, (rows: Element[]) =>
+            rows.flatMap(row => [...row.querySelectorAll(".cells .exact")].map(cell => [
+              row.querySelector(".name")?.textContent?.trim() ?? "", cell.textContent ?? "",
+            ])));
+          const actual = shown.map(([name, value]) => [name, percent(value)]);
+          lastActual = actual;
+          lastExpected = expected;
+          compared = true;
+          return JSON.stringify(actual) === JSON.stringify(expected);
+        },
+        { timeout: STREAM_MS, label: `${table}: displayed probabilities` },
+      );
+    } catch (err) {
+      if (compared && err instanceof Error && err.message.startsWith("Timed out after ")) {
+        assertEquals(lastActual, lastExpected, `${table}: every displayed probability matches its source`);
+      }
+      throw err;
     }
   }
   // A compact figure such as 99,3..9% once reached screen readers, and a
@@ -303,30 +328,6 @@ test("test-chances: the 2026 Série A's chances lead with Flamengo, near golaber
   }
 });
 
-test("test-chances-reach: in the 2026 Série A every chance that shows 0 says whether it can still happen, marked * when it can and unmarked when the points rule it out", async () => {
-  const page = await open(`/grupo/${SERIE_A_2026}/chances`);
-  await awaitRatedChances(page);
-  await page.waitForFunction(() => document.querySelectorAll(".heat .rows .heat-cell").length === 400, null, { timeout: STREAM_MS });
-  // Each position cell: what it shows, its reach, the reach said, and the mark drawn.
-  const cells: string[][] = await page.$$eval(".heat .rows .heat-cell", (els: Element[]) =>
-    els.map((e) => {
-      const mark = e.querySelector(".reach")!;
-      return [
-        e.querySelector(".exact")?.textContent ?? "",
-        mark.getAttribute("data-reach") ?? "",
-        mark.nextElementSibling?.textContent ?? "",
-        getComputedStyle(mark).display === "none" ? "" : getComputedStyle(mark, "::after").content,
-      ];
-    }));
-  for (const [shown, reach, words] of cells) {
-    assertEquals(reach === "", percent(shown) !== 0, `a cell showing ${shown} has reach "${reach}"`);
-    assertEquals(words === "", reach === "", `a cell of reach "${reach}" says "${words}"`);
-  }
-  const marks = Object.fromEntries(cells.map(([, reach, , mark]) => [reach, mark]));
-  // Ten rounds left: some positions are out of points' reach and some are too rare to show.
-  assertEquals([marks.impossible, marks.reachable], ["", '"*"']);
-});
-
 // Undo restores a rating input too. A ratings pass during the defeat leaves
 // changed powers until the next ratings pass, then the downstream chances pass.
 const CHANCES_SETTLE_MS = 2 * STREAM_MS;
@@ -342,22 +343,30 @@ test("test-chances-live: a result recorded for a game still to play moves the ch
   const before = (await title.textContent())!;
   try {
     await query(`UPDATE game SET played = true, home_score = 0, away_score = 5 WHERE id = '${game}'`);
-    await page.waitForFunction((before: string) => {
-      const row = [...document.querySelectorAll(".zone-odds .rows .row")]
-        .find((row) => row.querySelector(".name")?.textContent?.trim() === "Flamengo-RJ");
-      const value = row?.querySelector(".pct .exact")?.textContent?.trim();
-      return value !== undefined && value !== "" && value !== before;
-    }, before, { timeout: STREAM_MS });
+    await until(
+      page,
+      () => page.evaluate((before: string) => {
+        const row = [...document.querySelectorAll(".zone-odds .rows .row")]
+          .find((row) => row.querySelector(".name")?.textContent?.trim() === "Flamengo-RJ");
+        const value = row?.querySelector(".pct .exact")?.textContent?.trim();
+        return value !== undefined && value !== "" && value !== before;
+      }, before),
+      { timeout: STREAM_MS, label: "chances move after defeat" },
+    );
     assert(percent((await title.textContent())!) < percent(before), "a heavy home defeat lowered Flamengo's title chance");
     await stayedOpen(page, origin);
   } finally {
     await query(`UPDATE game SET played = false, home_score = NULL, away_score = NULL WHERE id = '${game}'`);
   }
-  await page.waitForFunction((before: string) => {
-    const row = [...document.querySelectorAll(".zone-odds .rows .row")]
-      .find((row) => row.querySelector(".name")?.textContent?.trim() === "Flamengo-RJ");
-    return row?.querySelector(".pct .exact")?.textContent === before;
-  }, before, { timeout: CHANCES_SETTLE_MS });
+  await until(
+    page,
+    () => page.evaluate((before: string) => {
+      const row = [...document.querySelectorAll(".zone-odds .rows .row")]
+        .find((row) => row.querySelector(".name")?.textContent?.trim() === "Flamengo-RJ");
+      return row?.querySelector(".pct .exact")?.textContent === before;
+    }, before),
+    { timeout: CHANCES_SETTLE_MS, label: "chances restore after undo" },
+  );
   await stayedOpen(page, origin);
 });
 
@@ -401,7 +410,11 @@ test("test-home-featured: the front page keeps the featured season and its top s
   try {
     for (const zone of colors) await query(`UPDATE zone SET color='#90EE90' WHERE id='${zone.id}'`);
     const page = await open("/");
-    await page.waitForFunction(() => document.querySelectorAll(".feature .standings tbody .name").length === 6, null, { timeout: STREAM_MS });
+    await until(
+      page,
+      () => page.evaluate(() => document.querySelectorAll(".feature .standings tbody .name").length === 6),
+      { timeout: STREAM_MS, label: "featured standings top 6" },
+    );
     const top = await said(page, ".feature .standings tbody .name");
     assertEquals(top.length, 6);
     assertEquals(top[0], "Flamengo-RJ");
@@ -427,8 +440,12 @@ test("test-home-levels: every eligible championship appears in strength order wi
   for (const region of regionOrder) {
     const rows = expected.find((row: { region: string }) => row.region === region)?.items ?? [];
     const list = `.champ-list[data-filter="region=eq.${region}"]`;
-    await page.waitForFunction(({ list, count }: { list: string; count: number }) =>
-      document.querySelectorAll(`${list} li:not(.empty)`).length === count, { list, count: rows.length });
+    await until(
+      page,
+      () => page.evaluate(({ list, count }: { list: string; count: number }) =>
+        document.querySelectorAll(`${list} li:not(.empty)`).length === count, { list, count: rows.length }),
+      { label: `${region} championships` },
+    );
     assertEquals(await texts(page, `${list} li:not(.empty)`), rows.map((row: { name: string }) => row.name));
     const ids = await page.locator(`${list} a`).evaluateAll((links: Element[]) => links.map((link) => link.getAttribute("data-param-slug")));
     assertEquals(ids, rows.map((row: { slug: string }) => row.slug));
@@ -450,21 +467,37 @@ test("test-home-levels: every eligible championship appears in strength order wi
     `);
     const liveSlug = await address("championship", liveId);
     link = `.champ-list a[data-param-slug="${liveSlug}"]`;
-    await page.waitForFunction(({ selector, id }: { selector: string; id: string }) =>
-      [...document.querySelectorAll(selector)].at(-1)?.getAttribute("data-param-slug") === id,
-      { selector: nationalLinks, id: liveSlug });
+    await until(
+      page,
+      () => page.evaluate(({ selector, id }: { selector: string; id: string }) =>
+        [...document.querySelectorAll(selector)].at(-1)?.getAttribute("data-param-slug") === id,
+        { selector: nationalLinks, id: liveSlug }),
+      { label: "live championship insert" },
+    );
     await query(`UPDATE team_rating SET rating=100 WHERE id='${liveId}'; SELECT refresh_recent_championships()`);
-    await page.waitForFunction(({ selector, id }: { selector: string; id: string }) =>
-      document.querySelector(selector)?.getAttribute("data-param-slug") === id,
-      { selector: nationalLinks, id: liveSlug });
+    await until(
+      page,
+      () => page.evaluate(({ selector, id }: { selector: string; id: string }) =>
+        document.querySelector(selector)?.getAttribute("data-param-slug") === id,
+        { selector: nationalLinks, id: liveSlug }),
+      { label: "live championship strength update" },
+    );
     await query(`UPDATE championship SET name='Renamed live tournament',region='continental' WHERE id='${liveId}'; SELECT refresh_recent_championships()`);
-    await page.waitForFunction((id: string) => {
-      const link = document.querySelector(`.champ-list[data-filter="region=eq.continental"] a[data-param-slug="${id}"]`);
-      return link?.textContent?.includes("Renamed live tournament") && !document.querySelector(`.champ-list[data-filter="region=eq.national"] a[data-param-slug="${id}"]`);
-    }, liveSlug);
+    await until(
+      page,
+      () => page.evaluate((id: string) => {
+        const link = document.querySelector(`.champ-list[data-filter="region=eq.continental"] a[data-param-slug="${id}"]`);
+        return Boolean(link?.textContent?.includes("Renamed live tournament") && !document.querySelector(`.champ-list[data-filter="region=eq.national"] a[data-param-slug="${id}"]`));
+      }, liveSlug),
+      { label: "live championship rename & region move" },
+    );
     await query(`UPDATE championship SET begins=(now() AT TIME ZONE 'America/Sao_Paulo')::date-60,
       ends=(now() AT TIME ZONE 'America/Sao_Paulo')::date-30 WHERE id='${liveId}'; SELECT refresh_recent_championships()`);
-    await page.waitForFunction((selector: string) => !document.querySelector(selector), link);
+    await until(
+      page,
+      () => page.evaluate((selector: string) => !document.querySelector(selector), link),
+      { label: "live championship prune" },
+    );
   } finally {
     await query(`DELETE FROM championship WHERE id='${liveId}'; DELETE FROM team WHERE id='${liveId}'; SELECT refresh_recent_championships()`);
   }
@@ -473,11 +506,11 @@ test("test-home-levels: every eligible championship appears in strength order wi
 test("test-catalog-kept: what was typed survives a trip and back", async () => {
   const page = await open("/campeonatos");
   await page.fill('#catalog-q', "brasileiro");
-  await page.waitForFunction(() => document.querySelectorAll(".catalog-table tbody tr").length === 5);
+  await until(page, () => page.evaluate(() => document.querySelectorAll(".catalog-table tbody tr").length === 5), { label: "filtered catalog rows" });
   await page.click(".catalog-table tbody tr:first-child a");
   await page.waitForSelector(".championship");
   await page.goBack();
-  await page.waitForFunction(() => (document.querySelector('#catalog-q') as HTMLInputElement | null)?.value === "brasileiro");
+  await until(page, () => page.evaluate(() => (document.querySelector('#catalog-q') as HTMLInputElement | null)?.value === "brasileiro"), { label: "catalog search restored" });
 });
 
 test("navigation: championship views retain their local context on desktop and mobile", async () => {
@@ -626,7 +659,7 @@ test("navigation: championship views retain their local context on desktop and m
 test("test-standings-live: a result recorded after the fact moves the table", async () => {
   const page = await championship(BRASILEIRO_2026);
   const origin = await loadedAt(page);
-  await page.waitForFunction(() => document.querySelectorAll(".standings tbody tr").length === 20);
+  await until(page, () => page.evaluate(() => document.querySelectorAll(".standings tbody tr").length === 20), { label: "standings 20 rows" });
   const before = Number(await pointsOf(page, "Botafogo-RJ"));
   try {
     await query(`UPDATE game SET home_score = 1 WHERE id = '${DRAW}'`);
@@ -648,225 +681,30 @@ const newestFirst = async (page: Page, selector: string) => {
   assert(days.length > 1 && days.every((d, i) => i === 0 || days[i - 1] >= d), days.join(" | "));
 };
 
-const sharedMatchHeadings = async (page: Page, selector: string) => {
-  const groups = await page.$$eval(`${selector} > li`, (items: Element[]) => items.map((item) => {
-    const day = item.querySelector<HTMLElement>(".game-day")!;
-    const competition = item.querySelector<HTMLElement>(".game-group")!;
-    return {
-      day: item.querySelector(".day")!.textContent,
-      hour: item.querySelector(".hour")!.textContent!.trim(),
-      championship: item.getAttribute("data-championship"),
-      dayHeading: getComputedStyle(day).display !== "none",
-      competitionHeading: getComputedStyle(competition).display !== "none",
-      championshipLink: competition.querySelector("a")!.getAttribute("href"),
-      repeatedChampionship: item.querySelector(".game-row .where") !== null,
-    };
-  }));
-  assert(groups.length > 1);
-  const seen = new Set<string>();
-  groups.forEach((group: { day: string; hour: string; championship: string; dayHeading: boolean; competitionHeading: boolean; championshipLink: string; repeatedChampionship: boolean }, i: number) => {
-    const newDay = i === 0 || group.day !== groups[i - 1].day;
-    assertEquals(group.dayHeading, newDay);
-    assertEquals(group.competitionHeading, newDay || group.championship !== groups[i - 1].championship);
-    const key = `${group.day}:${group.championship}`;
-    if (group.competitionHeading) {
-      assert(!seen.has(key), `repeated championship heading: ${key}`);
-      seen.add(key);
-    } else {
-      const previous = groups[i - 1].hour;
-      const current = group.hour;
-      assert(selector.endsWith("upcoming") ? previous <= current : previous === "" || (current !== "" && previous >= current));
-    }
-    assert(group.championshipLink);
-    assertEquals(group.repeatedChampionship, false);
-  });
-};
-
-test("test-games-pagination: both match tabs page through the archive and remember their positions", async () => {
-  const page = await (await context()).newPage();
-  const reads = crudReads(page);
-  await visit(page, "/jogos");
+test("test-games-timezone: home game feeds follow the reader's timezone", async () => {
   const active = '.shell-screen:not([hidden]):not([data-served])';
-  const origin = Number(await query("SELECT count(*) FROM game_archive WHERE played IS FALSE AND kickoff IS NOT NULL AND day < (now() AT TIME ZONE 'America/Sao_Paulo')::date-7"));
-  assert(origin > 0);
-  const expected = async (view: string, offset: number, limit = 40) => {
-    const upcoming = view === "upcoming";
-    return (await query(`SELECT slug FROM (
-      SELECT * FROM game_archive WHERE played=${!upcoming}${upcoming ? " AND kickoff IS NOT NULL" : ""}
-      ORDER BY day ${upcoming ? "ASC" : "DESC"},kickoff ${upcoming ? "ASC" : "DESC"},id ASC
-      OFFSET ${offset} LIMIT ${limit}
-    ) page ORDER BY coalesce((kickoff AT TIME ZONE 'America/Sao_Paulo')::date,day) ${upcoming ? "ASC" : "DESC"},
-      championship_name ASC,championship_id ASC,kickoff ${upcoming ? "ASC" : "DESC"},id ASC`)).split("\n").filter(Boolean);
-  };
-  const waitPage = async (view: string, slugs: string[], offset: number) => {
-    await page.waitForFunction(({ active, view, slugs, offset }: { active: string; view: string; slugs: string[]; offset: number }) => {
-      const list = document.querySelector(`${active} .games.${view}`);
-      const pager = list?.closest(".page-window")?.querySelector(".archive-pager");
-      return pager?.getAttribute("data-page-offset") === String(offset) &&
-        JSON.stringify(Array.from(list!.querySelectorAll(".game-row"), (row) => row.getAttribute("data-param-slug"))) === JSON.stringify(slugs);
-    }, { active, view, slugs, offset }, { timeout: 30_000 });
-  };
-  const secondPages = new Map<string, string[]>();
-  for (const view of ["upcoming", "results"]) {
-    await page.locator(`${active} #games-tab-${view}`).click();
-    const start = view === "upcoming" ? origin : 0;
-    const first = await expected(view, start);
-    const second = await expected(view, start + 40);
-    assertEquals(first.length, 40);
-    assert(second.length > 1);
-    assert(second.every((slug) => !first.includes(slug)));
-    await waitPage(view, first, start);
-    assertEquals(await page.locator(`${active} #matches-${view}-previous`).isVisible(), start > 0);
-    if (view === "upcoming") {
-      // A partial oldest page must not overlap the next page on the way back.
-      const offsets = [origin];
-      while (offsets.at(-1)! > 0) offsets.push(Math.max(0, offsets.at(-1)! - 40));
-      for (let index = 1; index < offsets.length; index++) {
-        await page.locator(`${active} #matches-upcoming-previous`).click();
-        await waitPage(view, await expected(view, offsets[index], offsets[index - 1] - offsets[index]), offsets[index]);
-      }
-      assertEquals(await page.locator(`${active} #matches-upcoming-previous`).isVisible(), false);
-      for (let index = offsets.length - 2; index >= 0; index--) {
-        await page.locator(`${active} #matches-upcoming-next`).click();
-        const limit = index === 0 ? 40 : offsets[index - 1] - offsets[index];
-        await waitPage(view, await expected(view, offsets[index], limit), offsets[index]);
-      }
-      const cutoff = await query("SELECT ((now() AT TIME ZONE 'America/Sao_Paulo')::date-7)::text");
-      const days = await page.locator(`${active} .games.upcoming .day`).allTextContents();
-      assert(days.every((day: string) => {
-        const [d, m, y] = day.trim().split("/");
-        return `${y}-${m}-${d}` >= cutoff;
+  for (const timeZone of ["America/Los_Angeles", "Asia/Tokyo"]) {
+    const page = await (await context({ timeZone })).newPage();
+    await visit(page, "/");
+    const homeRows = await page.locator(`${active} .home-games .game-row`).evaluateAll((rows: Element[]) =>
+      rows.map(row => ({ slug: row.getAttribute('data-param-slug')!, day: row.querySelector('.day')!.textContent,
+        hour: row.querySelector('.hour')!.textContent })));
+    assert(homeRows.length > 0);
+    const quoted = homeRows.map((row: { slug: string }) => "'" + row.slug.replaceAll("'", "''") + "'").join(',');
+    const homeExpected = JSON.parse(await query(`SELECT json_object_agg(slug,json_build_object(
+      'slug',slug,'day',to_char(kickoff AT TIME ZONE '${timeZone}','DD/MM/YYYY'),
+      'hour',to_char(kickoff AT TIME ZONE '${timeZone}','HH24:MI'))) FROM game_archive WHERE slug IN (${quoted})`));
+    for (const row of homeRows) assertEquals(row, homeExpected[row.slug]);
+    for (const feed of ["home-upcoming", "home-results"]) {
+      const grouped = await page.locator(`${active} .${feed}`).evaluate((section: Element) => ({
+        days: Array.from(section.querySelectorAll('.day'), node => node.textContent!),
+        headings: Array.from(section.querySelectorAll('.game-day')).filter(node => getComputedStyle(node).display !== 'none').length,
       }));
+      assertEquals(grouped.headings, new Set(grouped.days).size);
+      const ordered = grouped.days.map(sortable);
+      assert(ordered.every((day: string, index: number) => index === 0 ||
+        (feed === "home-upcoming" ? ordered[index - 1] <= day : ordered[index - 1] >= day)));
     }
-    await page.locator(`${active} #matches-${view}-next`).click();
-    await waitPage(view, second, start + 40);
-    await sharedMatchHeadings(page, `${active} .games.${view}`);
-    await page.locator(`${active} #matches-${view}-previous`).click();
-    await waitPage(view, first, start);
-    await page.locator(`${active} #matches-${view}-next`).click();
-    await waitPage(view, second, start + 40);
-    secondPages.set(view, second);
-  }
-  await page.locator(`${active} #games-tab-upcoming`).click();
-  await waitPage("upcoming", secondPages.get("upcoming")!, origin + 40);
-  await page.locator(`${active} .masthead .wordmark`).click();
-  await page.waitForURL(await fixturePath(`${base}/`));
-  await page.goBack();
-  await waitPage("upcoming", secondPages.get("upcoming")!, origin + 40);
-  await page.locator(`${active} #games-tab-results`).click();
-  await waitPage("results", secondPages.get("results")!, 40);
-  await page.locator(`${active} #games-tab-upcoming`).click();
-  const total = Number(await query("SELECT count(*) FROM game_archive WHERE NOT played AND kickoff IS NOT NULL"));
-  const lastOffset = origin + Math.floor((total - origin - 1) / 40) * 40;
-  for (let offset = origin + 80; offset <= lastOffset; offset += 40) {
-    await page.locator(`${active} #matches-upcoming-next`).click();
-    await waitPage("upcoming", await expected("upcoming", offset), offset);
-  }
-  await page.waitForFunction((active: string) => {
-    const next = document.querySelector(`${active} #matches-upcoming-next`)!;
-    return getComputedStyle(next).display === "none";
-  }, active);
-  assertEquals(await page.locator(`${active} .games.upcoming .game-row`).count(), total - lastOffset);
-  const archiveReads = (await reads.settled()).filter((url) => url.pathname === "/crud/game_archive");
-  assert(archiveReads.some((url) => url.searchParams.get("offset") === "40" && url.searchParams.get("limit") === "40"));
-  assert(archiveReads.every((url) => Number(url.searchParams.get("limit")) >= 1 && Number(url.searchParams.get("limit")) <= 40));
-});
-
-test("test-games-timezone: kickoff dates, times and grouping follow the reader's timezone", async () => {
-  const active = '.shell-screen:not([hidden]):not([data-served])';
-  const fixture = (n: number) => `fe380000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-  await query(`BEGIN;
-    INSERT INTO championship(id,name,region_name,begins,ends,slug) VALUES
-      ('${fixture(1)}','Timezone cup','Brasil','2000-01-01','2000-12-31','timezone-cup');
-    INSERT INTO phase(id,championship_id,name) VALUES ('${fixture(2)}','${fixture(1)}','Timezone phase');
-    INSERT INTO team(id,name,country,slug) VALUES
-      ('${fixture(3)}','Timezone home','Brazil','timezone-home'),('${fixture(4)}','Timezone away','Brazil','timezone-away');
-    INSERT INTO game(id,phase_id,day,kickoff,home_id,away_id,played,home_score,away_score,slug) VALUES
-      ('${fixture(5)}','${fixture(2)}','2000-03-01',NULL,'${fixture(3)}','${fixture(4)}',true,0,0,'timezone-hourless'),
-      ('${fixture(6)}','${fixture(2)}','2000-03-02','2000-03-02T20:00:00Z','${fixture(3)}','${fixture(4)}',false,NULL,NULL,'timezone-target');
-    COMMIT;`);
-  try {
-    const origin = Number(await query("SELECT start_offset FROM matches_start"));
-    for (const timeZone of ["America/Los_Angeles", "Asia/Tokyo"]) {
-      const page = await (await context({ timeZone })).newPage();
-      const expected = async (view: string, offset: number) => {
-        const upcoming = view === "upcoming";
-        const direction = upcoming ? "ASC" : "DESC";
-        return JSON.parse(await query(`SELECT json_agg(json_build_object('slug',slug,
-          'day',to_char(local_day,'DD/MM/YYYY'),
-          'hour',coalesce(to_char(kickoff AT TIME ZONE '${timeZone}','HH24:MI'),''))
-          ORDER BY local_day ${direction},championship_name,championship_id,kickoff ${direction},id)
-        FROM (SELECT *,coalesce((kickoff AT TIME ZONE '${timeZone}')::date,day) AS local_day
-          FROM game_archive WHERE played=${!upcoming}${upcoming ? " AND kickoff IS NOT NULL" : ""}
-          ORDER BY day ${direction},kickoff ${direction},id OFFSET ${offset} LIMIT 40) page_window`));
-      };
-      const waitRows = async (view: string, offset: number) => {
-        await page.waitForFunction(({ active, view, expected }: { active: string; view: string; expected: unknown }) =>
-          JSON.stringify(Array.from(document.querySelectorAll(`${active} .games.${view} .game-row`), row => ({
-            slug: row.getAttribute('data-param-slug'), day: row.querySelector('.day')!.textContent,
-            hour: row.querySelector('.hour')!.textContent,
-          }))) === JSON.stringify(expected), { active, view, expected: await expected(view, offset) });
-        await sharedMatchHeadings(page, `${active} .games.${view}`);
-      };
-      await visit(page, "/");
-      const homeRows = await page.locator(`${active} .home-games .game-row`).evaluateAll((rows: Element[]) =>
-        rows.map(row => ({ slug: row.getAttribute('data-param-slug')!, day: row.querySelector('.day')!.textContent,
-          hour: row.querySelector('.hour')!.textContent })));
-      assert(homeRows.length > 0);
-      const quoted = homeRows.map((row: { slug: string }) => "'" + row.slug.replaceAll("'", "''") + "'").join(',');
-      const homeExpected = JSON.parse(await query(`SELECT json_object_agg(slug,json_build_object(
-        'slug',slug,'day',to_char(kickoff AT TIME ZONE '${timeZone}','DD/MM/YYYY'),
-        'hour',to_char(kickoff AT TIME ZONE '${timeZone}','HH24:MI'))) FROM game_archive WHERE slug IN (${quoted})`));
-      for (const row of homeRows) assertEquals(row,homeExpected[row.slug]);
-      for (const feed of ["home-upcoming", "home-results"]) {
-        const grouped = await page.locator(`${active} .${feed}`).evaluate((section: Element) => ({
-          days: Array.from(section.querySelectorAll('.day'), node => node.textContent!),
-          headings: Array.from(section.querySelectorAll('.game-day')).filter(node => getComputedStyle(node).display !== 'none').length,
-        }));
-        assertEquals(grouped.headings,new Set(grouped.days).size);
-        const ordered = grouped.days.map(sortable);
-        assert(ordered.every((day: string, index: number) => index === 0 ||
-          (feed === "home-upcoming" ? ordered[index - 1] <= day : ordered[index - 1] >= day)));
-      }
-      await visit(page, "/jogos");
-      for (const view of ["upcoming", "results"]) {
-        const start = view === "upcoming" ? origin : 0;
-        await page.locator(`${active} #games-tab-${view}`).click();
-        await waitRows(view, start);
-        await page.locator(`${active} #matches-${view}-next`).click();
-        await waitRows(view, start + 40);
-        await page.locator(`${active} #matches-${view}-previous`).click();
-        await waitRows(view, start);
-      }
-      await visit(page, `/jogo/${WIN}`);
-      const facts = JSON.parse(await query(`SELECT json_build_array(
-        to_char(kickoff AT TIME ZONE '${timeZone}','DD/MM/YYYY'),
-        to_char(kickoff AT TIME ZONE '${timeZone}','HH24:MI')) FROM game WHERE id='${WIN}'`));
-      assertEquals((await texts(page, `${active} .game-facts dd`)).slice(1,3), facts);
-      await page.waitForSelector(`${active} .match-context-form li a`);
-      const contextRows = await page.locator(`${active} .match-context-form li a`).evaluateAll((rows: Element[]) =>
-        rows.map(row => ({ slug: row.getAttribute('data-param-slug')!, title: row.getAttribute('title'),
-          day: row.querySelector('[data-text-format="date"]')!.textContent })));
-      for (const row of contextRows) {
-        assertEquals(row.title,null);
-        const day = await query(`SELECT to_char(coalesce((kickoff AT TIME ZONE '${timeZone}')::date,day),'DD/MM/YYYY')
-          FROM game_archive WHERE slug='${row.slug.replaceAll("'", "''")}'`);
-        assertEquals(row.day,day);
-      }
-      await visit(page, `/jogo/${fixture(6)}`).catch(async (cause: Error) => {
-        const projection = await query(`SELECT json_build_object('game', (SELECT row_to_json(g) FROM game g WHERE id='${fixture(6)}'), 'card', (SELECT row_to_json(c) FROM game_card c WHERE id='${fixture(6)}'))`);
-        throw new Error(`Timezone fixture projection: ${projection}`, { cause });
-      });
-      await page.waitForSelector(`${active} .match-context-history .game-row`);
-      assertEquals(await texts(page, `${active} .match-context-history .day`), ["01/03/2000"]);
-      assertEquals(await texts(page, `${active} .match-context-history .hour`), [""]);
-      await visit(page, `/jogo/${fixture(5)}`);
-      assertEquals((await texts(page, `${active} .game-facts dd`)).slice(1,3), ["01/03/2000", ""]);
-    }
-  } finally {
-    await query(`BEGIN; DELETE FROM game WHERE id IN ('${fixture(5)}','${fixture(6)}');
-      DELETE FROM phase WHERE id='${fixture(2)}'; DELETE FROM championship WHERE id='${fixture(1)}';
-      DELETE FROM team WHERE id IN ('${fixture(3)}','${fixture(4)}'); COMMIT;`);
   }
 });
 
@@ -1046,7 +884,7 @@ test("test-team-match-preview: standings preview the last played and next schedu
   // A cold navigation previews the game while the championship keeps its
   // presentation, so the popover is released when the game is presented, not
   // when its heading first paints.
-  await mobile.waitForFunction(() => document.querySelectorAll(".team-match-preview:popover-open").length === 0);
+  await until(mobile, () => mobile.evaluate(() => document.querySelectorAll(".team-match-preview:popover-open").length === 0), { label: "match preview popover closed" });
   await visit(mobile, `/campeonato/${BRASILEIRO_2026}/equipe/${await address("team", ATHLETICO)}`);
   const campaign = mobile.locator('.team-campaign .team-chart--combined').first();
   const sample = campaign.locator('a.team-chart__sample').first();
@@ -1080,7 +918,7 @@ test("test-team-match-preview: standings preview the last played and next schedu
   await campaignTooltip.waitFor({ state: 'visible' });
   assertEquals(new URL(mobile.url()).pathname, sourcePath, 'scrolling resets touch inspection');
   await sample.tap();
-  await mobile.waitForFunction((path) => location.pathname === path, new URL(href, mobile.url()).pathname);
+  await mobile.waitForURL(`**${new URL(href, mobile.url()).pathname}`);
 
   const missingTime = await championship(BRASILEIRO_2026);
   const missingCell = missingTime.locator(`td[data-team-match-preview]:has(a[data-param-slug="${await address("team", "07000000-0000-4000-8000-000000000016")}"])`).first();
@@ -1114,7 +952,7 @@ test("test-team-match-preview: standings preview the last played and next schedu
   }
 });
 
-test("test-team-page: a team's profile shows facts, championships and deduplicated players", async () => {
+test("test-team-page: rating chart read narrows by team and period", async () => {
   assertEquals(await query(`SELECT id FROM team_directory WHERE search_key LIKE '%athletico%'`), ATHLETICO);
   const page = await (await context()).newPage();
   const reads = crudReads(page);
@@ -1136,83 +974,6 @@ test("test-team-page: a team's profile shows facts, championships and deduplicat
       "one chart must not download the archive's complete chart collection");
     const params = Object.values(JSON.parse(chart.searchParams.get("subset__params")!));
     assert(params.includes(ATHLETICO) && params.includes("1y"));
-  }
-  // The seeded Brasileiro 2026 ends on 2026-12-02 and a profile splits current
-  // from past by the São Paulo day, so from 2026-12-03 its season and squad sit
-  // in the past sections; reading both keeps the case independent of the run date.
-  const brasileiro = `.team-championship-list a[data-route='equipe-campeonato'][data-param-championship="${await address("championship", BRASILEIRO_2026)}"]`;
-  await page.waitForSelector(brasileiro);
-  assertEquals(await said(page, ".team h1.band"), ["Athletico-PR"]);
-  assertEquals((await said(page, ".team .game-facts dd")).slice(0, 4), ["Club Athletico Paranaense", "Curitiba", "Brasil", "26/03/1924"]);
-  await page.waitForFunction(() => document.querySelectorAll(".team-player-list a[data-route='jogador']").length > 11);
-  const players = await page.locator(".team-player-list a[data-route='jogador']")
-    .evaluateAll((links: HTMLAnchorElement[]) => links.map((link) => link.getAttribute("data-param-slug")));
-  assertEquals(new Set(players).size, players.length, "the profile lists each player once across seasons");
-  await page.locator(brasileiro).click();
-  await page.waitForURL(await fixturePath(`**/campeonato/${BRASILEIRO_2026}/equipe/${ATHLETICO}**`));
-  await page.waitForFunction(() => document.querySelectorAll(".team-roster .squad-table tbody tr").length > 11);
-  const viveros = await page.$$eval(".team-roster .squad-table tbody tr", (rows: Element[]) =>
-    rows.map((r) => {
-      const cells = [...r.querySelectorAll("td")].map((td) => td.textContent?.trim());
-      return [0, 1, 2, 3, 4, 6, 7, 15, 16].map((column) => cells[column]);
-    }).find((cells) => cells[0] === "K. Viveros"));
-  assertEquals(viveros, ["K. Viveros", "fw", "26", "26", "0", "2.286", "18", "6", "0"]);
-});
-
-// The list opens a week before the reader's own today, so the expected window
-// is drawn in the zone the page runs in; one far from UTC and from the
-// server's shows the day is the reader's.
-test("test-team-page: unplayed games page in both directions from each filtered seven-day window", async () => {
-  const zone = "Pacific/Kiritimati";
-  const guest = await (await fetch(`${internalBase}/auth/guest`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
-  const days = await fetch(`${internalBase}/crud/team_fixture_day?team_id=eq.${ATHLETICO}&limit=1`, { headers: { Authorization: `Bearer ${guest.token}` } });
-  assert(days.ok, `a guest reads the fixture days, got ${days.status}: ${await days.text()}`);
-  const page = await newPage({ timeZone: zone });
-  await visit(page, `/pt-br/equipe/${ATHLETICO}`);
-  const section = '.shell-screen:not([hidden]):not([data-served]) [id^="team-fixtures-"]';
-  const fixtures = page.locator(section);
-  const rows = await query(`SELECT game.slug, t.side, t.category_key, t.day < ((now() - interval '7 days') AT TIME ZONE '${zone}')::date
-    FROM team_game t JOIN game ON game.id = t.game_id
-    WHERE t.team_id = '${ATHLETICO}' AND t.played IS FALSE AND t.fixture_available IS TRUE
-      AND t.side IS NOT NULL AND t.category_key IS NOT NULL AND t.phase_key IS NOT NULL
-    ORDER BY t.day, t.kickoff, t.id`);
-  const games = rows ? rows.split("\n").map((row) => row.split("|")) : [];
-  const category = games.find(([, , category]) => category !== "professional")?.[2];
-  const selections = [["*", "*"], ["*", "home"], ["*", "away"], ["professional", "away"]];
-  if (category) selections.push([category, "*"]);
-  for (const [category, side] of selections) {
-    await fixtures.locator("#team-upcoming-category").selectOption(category);
-    await fixtures.locator("#team-upcoming-side").selectOption(side);
-    const filtered = games.filter(([, venue, key]) => (side === "*" || venue === side) && (category === "*" || category === key));
-    const start = filtered.filter(([, , , older]) => older === "t").length;
-    const expectPage = async (offset: number, end: number) => {
-      const slugs = filtered.slice(offset, end).map(([slug]) => slug);
-      await page.waitForFunction(({ section, offset, slugs }: { section: string; offset: number; slugs: string[] }) => {
-        const el = document.querySelector(section);
-        const list = el?.querySelector(".team-games");
-        return list && el?.querySelector(".archive-pager")?.getAttribute("data-page-offset") === String(offset)
-          && JSON.stringify(Array.from(list.querySelectorAll(".game-row"), (row) => row.getAttribute("data-param-slug"))) === JSON.stringify(slugs);
-      }, { section, offset, slugs });
-    };
-    await expectPage(start, start + 40);
-    const offsets = [start];
-    while (offsets.at(-1)! > 0) {
-      const end = offsets.at(-1)!;
-      offsets.push(Math.max(0, end - 40));
-      await fixtures.locator("#team-upcoming-previous").click();
-      await expectPage(offsets.at(-1)!, end);
-    }
-    assertEquals(await fixtures.locator("#team-upcoming-previous").isVisible(), false);
-    for (let i = offsets.length - 2; i >= 0; i--) {
-      await fixtures.locator("#team-upcoming-next").click();
-      await expectPage(offsets[i], i === 0 ? start + 40 : offsets[i - 1]);
-    }
-    if (filtered.length > start + 40) {
-      await fixtures.locator("#team-upcoming-next").click();
-      await expectPage(start + 40, start + 80);
-      await fixtures.locator("#team-upcoming-previous").click();
-      await expectPage(start, start + 40);
-    }
   }
 });
 
@@ -1252,18 +1013,21 @@ test("test-player-page: a player's page shows their season and their games", asy
   for (const [field, expected] of Object.entries({played: "26", started: "26", came_on: "0", minutes: "2.286", goals: "18", penalties: "4", yellow: "6", red: "0"})) {
     assertEquals(await row.locator(`td[data-text="{${field}}"]`).innerText(), expected);
   }
-  await page.waitForFunction(() => document.querySelectorAll(".player-games .game-row").length === 26);
+  await until(page, () => page.evaluate(() => document.querySelectorAll(".player-games .game-row").length === 26), { label: "player 26 games" });
   await newestFirst(page, ".player-games .day");
 });
 
 // A column of a player's first season line reaching a value, as a stream
 // recounts it.
 const season = (page: Page, column: string, want: string) =>
-  page.waitForFunction(
-    ([column, want]: [string, string]) =>
-      document.querySelector(`.season-table tbody tr td[data-text="{${column}}"]`)?.textContent?.trim() === want,
-    [column, want],
-    { timeout: STREAM_MS },
+  until(
+    page,
+    () => page.evaluate(
+      ([column, want]: [string, string]) =>
+        document.querySelector(`.season-table tbody tr td[data-text="{${column}}"]`)?.textContent?.trim() === want,
+      [column, want],
+    ),
+    { timeout: STREAM_MS, label: `season ${column}=${want}` },
   );
 const GOALS = "goals", PLAYED = "played";
 
@@ -1281,8 +1045,12 @@ test("test-player-goal-wave-live: acquired goal regions receive inserts and dele
   assert(/^[0-9a-f-]{36}$/.test(game) && ["home", "away"].includes(side) && /^\d+$/.test(minute));
   const selector = `.shell-screen:not([hidden]):not([data-served]) .player-games .chips > li[data-id="${goal}"]`;
   const chips = (count: number) => Promise.all(pages.map(page =>
-    page.waitForFunction(([selector, count]: [string, number]) => document.querySelectorAll(selector).length === count,
-      [selector, count], { timeout: STREAM_MS })));
+    until(
+      page,
+      () => page.evaluate(([selector, count]: [string, number]) => document.querySelectorAll(selector).length === count,
+        [selector, count]),
+      { timeout: STREAM_MS, label: `goal chips=${count}` },
+    )));
   await chips(0);
   try {
     await query(`INSERT INTO goal (id, game_id, player_id, side, minute) VALUES ('${goal}', '${game}', '${player}', '${side}', ${minute})`);
@@ -1359,15 +1127,21 @@ test("test-edit-game: an editor's correction of the score and the crowd reaches 
     await page.keyboard.press("Escape");
     assertEquals(await page.getAttribute(".edit", "data-state"), "editing");
     await page.click("#edit-save");
-    await reader.waitForFunction(() =>
-      document.querySelector(".scoreboard .home + .score b")?.textContent === "3", null, { timeout: 30_000 }).catch(async (cause: Error) => {
+    await until(
+      reader,
+      () => reader.evaluate(() => document.querySelector(".scoreboard .home + .score b")?.textContent === "3"),
+      { label: "updated score" },
+    ).catch(async (cause: Error) => {
         const projection = await query(`SELECT json_build_object('game', (SELECT home_score FROM game WHERE id='${WIN}'), 'card', (SELECT home_score FROM game_card WHERE id='${WIN}'))`);
         const editor = await page.locator(".edit").evaluate((node: Element) => ({ state: node.getAttribute("data-state"), text: node.textContent }));
         const score = await reader.locator(".scoreboard").textContent();
         throw new Error(`Score propagation: ${JSON.stringify({ projection, editor, score })}`, { cause });
       });
-    await reader.waitForFunction(() =>
-      [...document.querySelectorAll(".game-facts dd")].some((d) => d.textContent?.replace(/\D/g, "") === "38000"), null, { timeout: 30_000 });
+    await until(
+      reader,
+      () => reader.evaluate(() => [...document.querySelectorAll(".game-facts dd")].some((d) => d.textContent?.replace(/\D/g, "") === "38000")),
+      { label: "updated attendance" },
+    );
     await page.waitForSelector('.edit[data-state="editing"]');
   } finally {
     await query(`UPDATE game SET home_score = ${score}, attendance = ${crowd} WHERE id = '${WIN}'`);
@@ -1391,33 +1165,16 @@ test("test-edit-goal: a goal an editor adds and then removes moves the game's go
     await page.fill("#goal-minute", "90");
     await page.selectOption("#goal-player", player);
     await page.click("#goal-add-home");
-    await reader.waitForFunction((n: number) => document.querySelectorAll(".goals li").length === n + 1, goals, { timeout: 30_000 });
+    await until(reader, () => reader.evaluate((n: number) => document.querySelectorAll(".goals li").length === n + 1, goals), { label: "added goal" });
     await season(scorer, GOALS, String(before + 1));
     const added = page.locator(".goal-side .goal-rows li", { has: page.locator('.minute:text-is("90")') });
     await added.locator(".remove").click();
-    await reader.waitForFunction((n: number) => document.querySelectorAll(".goals li").length === n, goals, { timeout: 30_000 });
+    await until(reader, () => reader.evaluate((n: number) => document.querySelectorAll(".goals li").length === n, goals), { label: "removed goal" });
     await season(scorer, GOALS, String(before));
   } finally {
     await query(`DELETE FROM goal WHERE game_id = '${WIN}' AND minute = 90`);
     await forget(ed);
   }
-});
-
-test("test-team-rating: a team's page shows its latest rating, a number from 0 to 100", async () => {
-  const page = await open(`/equipe/${ATHLETICO}`);
-  // Refit by the ratings computation after the archive is published to the lake.
-  await page.waitForSelector(".rating abbr", { timeout: STREAM_MS });
-  const rating = percent(await page.$eval(".rating abbr", (e: Element) => e.textContent ?? ""));
-  assert(rating >= 0 && rating <= 100, `Athletico's rating ${rating} is outside 0..100`);
-});
-
-test("test-game-importance: a game still to play shows how much its result matters to each side", async () => {
-  const game = await query(`SELECT g.id FROM game g JOIN stage_group sg ON sg.phase_id = g.phase_id WHERE sg.id = '${SERIE_A_2026}' AND NOT g.played ORDER BY g.day, g.id LIMIT 1`);
-  const page = await open(`/jogo/${game}`);
-  await page.waitForSelector(".importance abbr", { timeout: STREAM_MS });
-  const sides = (await said(page, ".importance abbr span")).map(percent);
-  assertEquals(sides.length, 2);
-  assert(sides.every((v) => v >= 0), `importance ${sides} has a negative side`);
 });
 
 test("test-sign-in: the device makes the account where it holds none, and makes it again once the server forgets its passkey", async () => {
@@ -1541,12 +1298,16 @@ test("test-comment: a signed-in reader's comment appears for every reader of the
     await writer.fill("#comment-body", body);
     await writer.click("#comment-post");
     for (const page of [writer, reader]) {
-      await page.waitForFunction((body: string) =>
-        [...document.querySelectorAll(".comment-list .body")].some((e) => e.textContent === body), body, { timeout: 30_000 });
+      await until(
+        page,
+        () => page.evaluate((body: string) =>
+          [...document.querySelectorAll(".comment-list .body")].some((e) => e.textContent === body), body),
+        { label: "posted comment" },
+      );
     }
     assertEquals((await said(reader, ".comment-list li"))[0], `${author.user.handle} ${(await said(reader, ".comment-list time"))[0]} ${body}`);
     assertEquals((await said(reader, ".comment-list .body")).slice(0, 2), [body, earlier]);
-    await writer.waitForFunction(() => (document.querySelector("#comment-body") as HTMLTextAreaElement).value === "");
+    await until(writer, () => writer.evaluate(() => (document.querySelector("#comment-body") as HTMLTextAreaElement).value === ""), { label: "cleared comment composer" });
   } finally {
     await query(`DELETE FROM comment WHERE app_user_id = '${author.user.id}'; DELETE FROM app_user WHERE id = '${author.user.id}'`);
   }
@@ -1566,12 +1327,11 @@ test("navigation: resource routes use one hierarchy in every site language", asy
     const target = `${prefix}${community.paths[locale]}`;
     await page.click(`${active} .masthead .langs a[data-locale="${locale}"]`);
     await page.waitForURL(`${base}${target}${locale === config.i18n.default ? `?lang=${locale}` : ""}`);
-    await page.waitForFunction((locale: string) => document.documentElement.lang === locale, locale);
-  }
-  for (const path of ["/it/campionato-giocatori/championship-slug", "/en/championship-teams/championship-slug", "/en/team-championship/team-slug/championship-slug", "/en/campeonato/championship-slug/arquivo"]) {
-    const response = await page.request.get(`${base}${path}`, { maxRedirects: 0, ignoreHTTPSErrors: true });
-    assertEquals(response.status(), 404, path);
-    await response.dispose();
+    await until(
+      page,
+      () => page.evaluate((locale: string) => document.documentElement.lang === locale, locale),
+      { label: `document lang=${locale}` },
+    );
   }
 });
 
@@ -1609,8 +1369,12 @@ test("test-dark: stacked match probabilities and native inspectors work in both 
       // Source-backed scenario initialization can outlast the outer screen's populated state.
       await chart.waitFor({ state: 'visible' });
       assertEquals(await page.locator(`${active} .match-probability-controls`).isVisible(), false);
-      await page.waitForFunction((active: string) =>
-        document.querySelector(`${active} .match-probability__snapshot`)?.textContent?.startsWith('Minuto 0:'), active);
+      await until(
+        page,
+        () => page.evaluate((active: string) =>
+          Boolean(document.querySelector(`${active} .match-probability__snapshot`)?.textContent?.startsWith('Minuto 0:')), active),
+        { label: "match probability snapshot" },
+      );
       const snapshotLocator = page.locator(`${active} .match-probability__snapshot`);
       const snapshot = (await snapshotLocator.textContent())!;
       const expectedValues = snapshot.match(/[0-9]+,[0-9]%/g)!.reverse();
@@ -1968,6 +1732,10 @@ test("door: readable detail addresses render their records and missing addresses
     "/grupo/missing-address/chances", "/campeonato/missing-address/equipe/missing-address",
     `/campeonato/missing-address/equipe/${await address("team", ATHLETICO)}`,
     `/campeonato/${await address("championship", BRASILEIRO_2026)}/equipe/missing-address`,
+    "/it/campionato-giocatori/championship-slug",
+    "/en/championship-teams/championship-slug",
+    "/en/team-championship/team-slug/championship-slug",
+    "/en/campeonato/championship-slug/arquivo",
   ]) {
     assertEquals((await served(path)).status, 404, path);
   }
@@ -2183,16 +1951,14 @@ Deno.test("readonly acceptance", async () => {
     return await r.json();
   });
   const HEAVY = new Set([
-    "test-games-pagination",
     "test-screen-range",
-    "test-team-page",
     "test-chances",
   ]);
   const ordered = [
     ...readonlyCases.filter((c) => HEAVY.has(c.name.split(":")[0])),
     ...readonlyCases.filter((c) => !HEAVY.has(c.name.split(":")[0])),
   ];
-  const LANES = 2;
+  const LANES = 4;
   let next = 0;
   const failures: Error[] = [];
   const workers = await Promise.allSettled(

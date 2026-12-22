@@ -1,3 +1,4 @@
+import { suite } from "./battery.ts";
 import {
   assert,
   assertAlmostEquals,
@@ -66,14 +67,16 @@ const oracle = [
   },
 ];
 
-Deno.test("prematch probabilities match the independent Rails oracle", () => {
+const test = suite({ id: "match-probability-renderer", host: "omnishell" });
+
+test("prematch probabilities match the independent Rails oracle", () => {
   for (const expected of oracle) {
     const [home, away] = expected.powers;
     close(vector(math.prematchOdds({ home, away })), expected.odds);
   }
 });
 
-Deno.test("the ceiling power keeps the finite Rails probability tail visible", () => {
+test("the ceiling power keeps the finite Rails probability tail visible", () => {
   const odds = vector(math.prematchOdds({ home: 10, away: 10 }));
   close(odds, [0.4516637044368814, 0.08977583965300974, 0.4516637044368814]);
   assert(odds.reduce((sum, value) => sum + value, 0) < 0.994);
@@ -87,7 +90,7 @@ const repeated = (counts: number[], minute: number) =>
     )
   );
 
-Deno.test("time, goals, red cards and added time match Rails live-graph fixtures", () => {
+test("time, goals, red cards and added time match Rails live-graph fixtures", () => {
   const scenarios = [
     [0, 5, [0, 0], [0, 0], [
       0.6143942743924131,
@@ -122,7 +125,7 @@ Deno.test("time, goals, red cards and added time match Rails live-graph fixtures
   }
 });
 
-Deno.test("future and simultaneous events affect only their minute and later", () => {
+test("future and simultaneous events affect only their minute and later", () => {
   const redCards = [{ side: "home", minute: 60 }];
   assertEquals(
     math.scenarioAt(powers, { minute: 59, redCards }),
@@ -147,7 +150,7 @@ Deno.test("future and simultaneous events affect only their minute and later", (
   );
 });
 
-Deno.test("the final whistle resolves the observed score without normalization", () => {
+test("the final whistle resolves the observed score without normalization", () => {
   assertEquals(
     math.scenarioAt(powers, {
       minute: 95,
@@ -164,7 +167,7 @@ Deno.test("the final whistle resolves the observed score without normalization",
   );
 });
 
-Deno.test("added-time edits recompute the horizon without mutating source events", () => {
+test("added-time edits recompute the horizon without mutating source events", () => {
   const goals = Object.freeze([Object.freeze({ side: "home", minute: 96 })]);
   const snapshot = JSON.stringify(goals);
   const short = math.scenarioTimeline(powers, { goals, addedTime: 5 });
@@ -176,7 +179,7 @@ Deno.test("added-time edits recompute the horizon without mutating source events
   assertEquals(JSON.stringify(goals), snapshot);
 });
 
-Deno.test("invalid powers, times, event sides and event volume fail explicitly", () => {
+test("invalid powers, times, event sides and event volume fail explicitly", () => {
   assertThrows(() => math.prematchOdds({ home: NaN, away: 1 }), TypeError);
   assertThrows(() => math.scenarioAt(powers, { minute: 96 }), RangeError);
   assertThrows(
@@ -235,7 +238,7 @@ const available = {
   red_cards: [{ side: "away", minute: 20 }],
 };
 
-Deno.test("the Jessie renderer produces prematch odds, accessible minute samples and scenario changes", async () => {
+test("the Jessie renderer produces prematch odds, accessible minute samples and scenario changes", async () => {
   const baseline = render(input(available))[0] as any;
   assertEquals(baseline.tag, "div");
   assertEquals(baseline.attrs.class, "match-probability");
@@ -292,7 +295,7 @@ Deno.test("the Jessie renderer produces prematch odds, accessible minute samples
   assertEquals(caged(input(available)), render(input(available)));
 });
 
-Deno.test("stacked areas keep raw cumulative boundaries and minute-wide inspectors", () => {
+test("stacked areas keep raw cumulative boundaries and minute-wide inspectors", () => {
   const rawPowers = { home: 10, away: 10 };
   const payload = {
     ...available,
@@ -424,7 +427,7 @@ Deno.test("stacked areas keep raw cumulative boundaries and minute-wide inspecto
   assertEquals(lastBox.attrs.x + lastBox.attrs.width, 624);
 });
 
-Deno.test("event labels combine simultaneous changes and separate nearby minutes", () => {
+test("event labels combine simultaneous changes and separate nearby minutes", () => {
   const payload = {
     ...available,
     goals: [
@@ -463,7 +466,7 @@ Deno.test("event labels combine simultaneous changes and separate nearby minutes
   assert(eventLabels.every((node: any) => node.attrs.y >= top));
 });
 
-Deno.test("dense event labels all fit in nonoverlapping lanes above the plot", () => {
+test("dense event labels all fit in nonoverlapping lanes above the plot", () => {
   const goals = Array.from({ length: 40 }, (_, index) => ({
     side: index % 2 === 0 ? "home" : "away",
     minute: index + 1,
@@ -494,7 +497,7 @@ Deno.test("dense event labels all fit in nonoverlapping lanes above the plot", (
   assert(eventLabels.every((node: any) => node.attrs.y >= top && node.attrs.y < 18));
 });
 
-Deno.test("tooltip scores include recorded and hypothetical goals at their minute", () => {
+test("tooltip scores include recorded and hypothetical goals at their minute", () => {
   const payload = {
     ...available,
     goals: [{ side: "home", minute: 10 }, { side: "away", minute: 31 }],
@@ -548,7 +551,7 @@ Deno.test("tooltip scores include recorded and hypothetical goals at their minut
   );
 });
 
-Deno.test("individual hypothetical events can be retimed, reassigned and removed", () => {
+test("individual hypothetical events can be retimed, reassigned and removed", () => {
   const event = {
     id: "game:hyp:1",
     sequence: 1,
@@ -572,7 +575,7 @@ Deno.test("individual hypothetical events can be retimed, reassigned and removed
 
 // The combined list was once bounded like the recorded one, so a full payload
 // plus hypotheticals crashed the chart; a late hypothetical was silently ignored.
-Deno.test("a full payload accepts every hypothetical, and one after the whistle is refused", () => {
+test("a full payload accepts every hypothetical, and one after the whistle is refused", () => {
   const hypotheticals = Array.from({ length: 20 }, (_, index) => ({
     id: `game:hyp:${index + 1}`, sequence: index + 1, kind: "goal", side: "away", minute: 40,
   }));
@@ -583,7 +586,7 @@ Deno.test("a full payload accepts every hypothetical, and one after the whistle 
   assertEquals(late.children.at(-1).attrs.class, "match-probability__scenario-error");
 });
 
-Deno.test("a played match ignores a scenario retained by an open tab", () => {
+test("a played match ignores a scenario retained by an open tab", () => {
   const stale = [{ id: "game:hyp:1", sequence: 1, kind: "goal", side: "away", minute: 40 }];
   assertEquals(
     render(input(available, ["60", "1", stale], labels, true)),
@@ -591,13 +594,13 @@ Deno.test("a played match ignores a scenario retained by an open tab", () => {
   );
 });
 
-Deno.test("a scenario row awaiting the game's probabilities renders nothing", () => {
+test("a scenario row awaiting the game's probabilities renders nothing", () => {
   const pending = input(available).split(SEP);
   pending[0] = "";
   assertEquals(render(pending.join(SEP)), []);
 });
 
-Deno.test("unavailable ratings and event timing never fabricate a graph", () => {
+test("unavailable ratings and event timing never fabricate a graph", () => {
   for (
     const [rating, timeline, message] of [
       ["missing-rating", "missing-rating", "Historical ratings unavailable."],

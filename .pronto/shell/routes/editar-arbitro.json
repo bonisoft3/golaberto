@@ -21,14 +21,14 @@
       "shell/handlers/editing-text.js"
     ],
     "handlers": [],
-    "renderers": [
-      "shell/renderers/media-image.js"
-    ],
     "shared": [
       "shell/shared/chrome.css",
       "shell/shared/games.css",
       "shell/shared/editing.css",
       "shell/shared/community.css"
+    ],
+    "renderers": [
+      "shell/renderers/media-image.js"
     ],
     "html": "shell/screens/editar-arbitro.html",
     "css": "shell/screens/editar-arbitro.css"

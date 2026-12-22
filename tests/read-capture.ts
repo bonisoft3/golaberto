@@ -1,7 +1,11 @@
+import { suite } from "./battery.ts";
 import { EventEmitter } from "node:events";
 import { strict as assert } from "node:assert";
 import { crudReads } from "./reads.ts";
-Deno.test("capture rejection stays owned until settled reports it", async () => {
+
+const test = suite({ id: "read-capture", host: "omnishell" });
+
+test("capture rejection stays owned until settled reports it", async () => {
 	const page = new EventEmitter();
 	const reads = crudReads(page as never);
 	const failure = new Error("document closed");
@@ -16,7 +20,7 @@ Deno.test("capture rejection stays owned until settled reports it", async () => 
 		(error) => error instanceof AggregateError && error.errors[0] === failure,
 	);
 });
-Deno.test("capture combines SSR and network read addresses", async () => {
+test("capture combines SSR and network read addresses", async () => {
 	const page = new EventEmitter();
 	const reads = crudReads(page as never);
 	page.emit("request", { url: () => "https://localhost/crud/player?limit=41" });

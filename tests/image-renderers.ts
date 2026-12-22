@@ -1,8 +1,11 @@
+import { suite } from "./battery.ts";
 import { assertEquals } from "jsr:@std/assert@1";
 import badge from "../shell/renderers/team-badge.js";
 import flag from "../shell/renderers/country-flag.js";
 
-Deno.test("crests preserve imported hexadecimal IDs and seeded teams", () => {
+const test = suite({ id: "image-renderers", host: "omnishell" });
+
+test("crests preserve imported hexadecimal IDs and seeded teams", () => {
   assertEquals(badge("a0700000-0000-4000-8000-00000000000a|Ignored label")[0].attrs.src,
     "https://d24oxbyqb2c11t.cloudfront.net/teams/logos/10/thumb.png");
   assertEquals(badge("07000000-0000-4000-8000-000000000007|Atlético-MG")[0].attrs.src,
@@ -11,7 +14,7 @@ Deno.test("crests preserve imported hexadecimal IDs and seeded teams", () => {
     "https://d24oxbyqb2c11t.cloudfront.net/thumb.png");
   assertEquals(badge("a0700000-0000-4000-8000-000000000004|Atlético-MG")[0].attrs.alt, "");
 });
-Deno.test("country flags retain English archive names and Portuguese fixture aliases", () => {
+test("country flags retain English archive names and Portuguese fixture aliases", () => {
   for (const name of ["Brasil", "Brazil", "Brasil - Campeonato Brasileiro 2026"])
     assertEquals(flag(name)[0].attrs.src, "https://d24oxbyqb2c11t.cloudfront.net/countries/flags/brazil_15.png");
   assertEquals(flag("Inglaterra")[0].attrs.src, "https://d24oxbyqb2c11t.cloudfront.net/countries/flags/england_15.png");
@@ -22,7 +25,7 @@ Deno.test("country flags retain English archive names and Portuguese fixture ali
     "https://d24oxbyqb2c11t.cloudfront.net/countries/flags/script_15.png");
 });
 
-Deno.test("all 68 seed UUIDs retain their archive crest after renaming", () => {
+test("all 68 seed UUIDs retain their archive crest after renaming", () => {
   const expected = [
   [
     "07000000-0000-4000-8000-000000000001",
@@ -303,7 +306,7 @@ Deno.test("all 68 seed UUIDs retain their archive crest after renaming", () => {
   }
 });
 
-Deno.test("game flags require the championship switch and a known country", () => {
+test("game flags require the championship switch and a known country", () => {
   assertEquals(flag("false|Brazil"), []);
   assertEquals(flag("|Brazil"), []);
   assertEquals(flag("true|"), []);
@@ -312,7 +315,7 @@ Deno.test("game flags require the championship switch and a known country", () =
   assertEquals(flag("true|Argentina"), flag("Argentina"));
 });
 
-Deno.test("geography labels translate countries and tournament prefixes while preserving archive text", async () => {
+test("geography labels translate countries and tournament prefixes while preserving archive text", async () => {
   const { default: render } = await import("../shell/renderers/geography-label.js");
   const labels = JSON.stringify([["Germany", "Alemanha"], ["Europe", "Europa"]]);
   assertEquals(render(`Germany|${labels}`), ["Alemanha"]);
@@ -322,6 +325,6 @@ Deno.test("geography labels translate countries and tournament prefixes while pr
   assertEquals(render(`Germany|⟦${labels}⟧`), ["Alemanha"]);
 });
 
-Deno.test("Guinea-Bissau uses the archive CDN hyphenated filename", () => {
+test("Guinea-Bissau uses the archive CDN hyphenated filename", () => {
   assertEquals(flag("Guinea-Bissau")[0].attrs.src, "https://d24oxbyqb2c11t.cloudfront.net/countries/flags/guinea-bissau_15.png");
 });

@@ -21,6 +21,12 @@
       "shell/handlers/page-value.js",
       "shell/handlers/search-key.js"
     ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/catalog.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
     "renderers": [
       "shell/renderers/match-final-score.js",
       "shell/renderers/match-shootout.js",
@@ -31,12 +37,6 @@
       "shell/renderers/player-rate-per90.js",
       "shell/renderers/player-position.js",
       "shell/renderers/player-event-label.js"
-    ],
-    "shared": [
-      "shell/shared/chrome.css",
-      "shell/shared/catalog.css",
-      "shell/shared/games.css",
-      "shell/shared/team.css"
     ],
     "html": "shell/screens/jogadores.html",
     "css": "shell/screens/jogadores.css"

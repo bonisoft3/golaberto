@@ -1,0 +1,181 @@
+{
+  "name": "sofascore-fetch-build",
+  "project": "golaberto",
+  "dir": ".",
+  "activate": "",
+  "cmd": {
+    "builtin": {
+      "name": "builtin",
+      "priority": 0,
+      "shell": "exec",
+      "stop": false,
+      "srcs": {
+        "globs": [],
+        "defaultGlobs": null,
+        "exclude": [],
+        "defaultExclude": null
+      },
+      "dockerfile": {
+        "do": "mise x -C /opt/sofascore-rust -- sh -c 'cargo clean --locked --release --manifest-path /app/Cargo.toml -p sofascore-fetch-rust && cargo test --release --locked --manifest-path /app/Cargo.toml --bins --tests && cargo build --release --locked --manifest-path /app/Cargo.toml && cp /cargo-target/release/sofascore_fetch /usr/local/bin/sofascore_fetch'",
+        "mounts": [
+          {
+            "type": "cache",
+            "target": "/root/.cargo/registry",
+            "scope": "project",
+            "required": false
+          },
+          {
+            "type": "cache",
+            "target": "/root/.cargo/git",
+            "scope": "project",
+            "required": false
+          },
+          {
+            "type": "cache",
+            "target": "/cargo-target",
+            "scope": "project",
+            "required": false
+          }
+        ],
+        "shell": "sh"
+      }
+    }
+  },
+  "deps": [],
+  "dockerfile": {
+    "from": {
+      "ref": ":sofascore-fetch-toolchain",
+      "name": "golaberto-sofascore-fetch-toolchain"
+    },
+    "workdir": "/app",
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [
+      {
+        "from": null,
+        "srcs": [
+          "tools/sofascore-fetch/Cargo.toml",
+          "tools/sofascore-fetch/Cargo.lock"
+        ],
+        "dst": "/app/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "tools/sofascore-fetch/src/*.rs"
+        ],
+        "dst": "/app/src/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "tools/sofascore-fetch/tests/*.rs"
+        ],
+        "dst": "/app/tests/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "defaultCopy": null,
+    "healthcheck": null,
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "env": {
+    "CARGO_HOME": "/root/.cargo",
+    "CARGO_TARGET_DIR": "/cargo-target"
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "srcs": {
+    "globs": [
+      "tools/sofascore-fetch/Cargo.toml",
+      "tools/sofascore-fetch/Cargo.lock",
+      "tools/sofascore-fetch/src/*.rs",
+      "tools/sofascore-fetch/tests/*.rs"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "state": {
+    "globs": []
+  },
+  "taskfile": {
+    "run": "once",
+    "incremental": false,
+    "preconditions": []
+  },
+  "visibility": "public",
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-sofascore-fetch-build",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-sofascore-fetch-build"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-sofascore-fetch-build,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
+      ]
+    }
+  },
+  "cmds": [
+    {
+      "name": "builtin",
+      "dockerfile": {
+        "do": "mise x -C /opt/sofascore-rust -- sh -c 'cargo clean --locked --release --manifest-path /app/Cargo.toml -p sofascore-fetch-rust && cargo test --release --locked --manifest-path /app/Cargo.toml --bins --tests && cargo build --release --locked --manifest-path /app/Cargo.toml && cp /cargo-target/release/sofascore_fetch /usr/local/bin/sofascore_fetch'",
+        "mounts": [
+          {
+            "type": "cache",
+            "target": "/root/.cargo/registry",
+            "scope": "project",
+            "required": false
+          },
+          {
+            "type": "cache",
+            "target": "/root/.cargo/git",
+            "scope": "project",
+            "required": false
+          },
+          {
+            "type": "cache",
+            "target": "/cargo-target",
+            "scope": "project",
+            "required": false
+          }
+        ],
+        "shell": "sh"
+      },
+      "shell": "exec",
+      "stop": false,
+      "srcs": {
+        "globs": [],
+        "defaultGlobs": null,
+        "exclude": [],
+        "defaultExclude": null
+      }
+    }
+  ],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

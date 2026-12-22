@@ -133,6 +133,20 @@
       "name": "range_to",
       "type": "string",
       "required": true
+    },
+    {
+      "bounds": {
+        "kind": "array",
+        "maxItems": 10000,
+        "items": {
+          "kind": "integer",
+          "intMin": 1,
+          "intMax": 10000
+        }
+      },
+      "name": "position_numbers",
+      "type": "json",
+      "required": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { suite } from "./battery.ts";
 import {assertEquals} from 'jsr:@std/assert@1';
 import { evaluateRole } from "./platform.ts";
 
@@ -6,14 +7,16 @@ import { evaluateRole } from "./platform.ts";
 // deno-lint-ignore no-explicit-any
 const positional = (leaf: any) => (state: any, event?: any, ...rest: any[]) => leaf({ context: state, event }, ...rest);
 const handler = async (name:string) => evaluateRole(await Deno.readTextFile(new URL(`../shell/handlers/odds-progress-${name}.js`,import.meta.url)), 'handler').then(positional);
-Deno.test('chart inspection maps responsive plot coordinates onto recorded snapshots',async()=>{
+const test = suite({ id: "odds-progress-controls", host: "omnishell" });
+
+test('chart inspection maps responsive plot coordinates onto recorded snapshots',async()=>{
   const point=await handler('point');
   const state={items:[{snapshot_last:9,snapshot_index:9}]};
   assertEquals(point(state,{from:'odds-graph-group-team',pointerX:81}),0);
   assertEquals(point(state,{from:'odds-graph-group-team',pointerX:530}),5);
   assertEquals(point(state,{from:'position-graph-group-team',pointerX:81}),9);
 });
-Deno.test('chart controls retain other selections, validate range and accept known zone IDs',async()=>{
+test('chart controls retain other selections, validate range and accept known zone IDs',async()=>{
   const zone=await handler('zone');const slider=await handler('snapshot');
   const row={id:'group:team',zone_id:'same-name-id-1',snapshot_index:3,snapshot_last:9,series_json:JSON.stringify({zones:[{id:'same-name-id-1'},{id:'same-name-id-2'}]})};
   const state={items:[row]};

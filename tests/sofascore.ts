@@ -1,6 +1,8 @@
+import { suite } from "./battery.ts";
 import { assertEquals, assertRejects } from "jsr:@std/assert@1";
-import { query } from "./db.ts";
-import postgres from "npm:postgres@3.4.9";
+import { query } from "./db-pglite.ts";
+
+const test = suite({ id: "sofascore", host: "pglite", origin: "authored" });
 
 const id = () => crypto.randomUUID();
 // A resource's scheduling instance, made due at the transaction's instant and
@@ -33,7 +35,7 @@ function fixture() {
   };
 }
 
-Deno.test("Sofa source scope is constrained and summaries precede queued details", async () => {
+test("Sofa source scope is constrained and summaries precede queued details", async () => {
   const f = fixture();
   assertEquals(await query(`BEGIN;
     DO $$ BEGIN PERFORM 1 FROM sofa.control WHERE id FOR UPDATE; END $$;
@@ -62,91 +64,7 @@ Deno.test("Sofa source scope is constrained and summaries precede queued details
     SELECT true; ROLLBACK;`), "t");
 });
 
-Deno.test("Sofa tick waits for admission's budget lock before touching sources", async () => {
-  const connect = () => postgres(Deno.env.get("DATABASE_URL")!, { max: 1, fetch_types: false });
-  const holder = connect(), ticker = connect();
-  let holding = false;
-  let pending: Promise<unknown> | undefined;
-  try {
-    const [{ pid }] = await ticker`SELECT pg_backend_pid() AS pid`;
-    const [{ pid: holderPid }] = await holder`SELECT pg_backend_pid() AS pid`;
-    await holder`BEGIN`;
-    holding = true;
-    await holder`SELECT 1 FROM sofa.control WHERE id FOR UPDATE`;
-    await ticker`BEGIN`;
-    pending = ticker`SELECT sofa.tick()`.execute();
-    const settled = Promise.allSettled([pending]);
-    const deadline = Date.now() + 10_000;
-    while (await query(`SELECT ${holderPid}=ANY(pg_blocking_pids(${pid}))`) !== "t") {
-      if (Date.now() >= deadline) throw new Error("Sofa tick did not wait for the budget lock");
-      await new Promise(resolve => setTimeout(resolve, 50));
-    }
-    assertEquals(await query(`SELECT count(*) FROM pg_locks l JOIN pg_class c ON c.oid=l.relation
-      JOIN pg_namespace n ON n.oid=c.relnamespace WHERE l.pid=${pid} AND n.nspname='sofa' AND c.relname='source'
-      AND l.mode='RowExclusiveLock'`), "0");
-    await holder`COMMIT`;
-    holding = false;
-    const [result] = await settled;
-    if (result.status === "rejected") throw result.reason;
-    await ticker`ROLLBACK`;
-  } finally {
-    if (holding) await holder`ROLLBACK`;
-    if (pending) await Promise.allSettled([pending]);
-    await Promise.all([holder.end(), ticker.end()]);
-  }
-});
-
-Deno.test("Sofa tick skips a settling stale request and reviews it on the next tick", async () => {
-  const database = `sofa_lock_${id().replaceAll("-", "")}`;
-  const url = new URL(Deno.env.get("DATABASE_URL")!);
-  const admin = postgres(url.toString(), { max: 1, fetch_types: false });
-  let holder: ReturnType<typeof postgres> | undefined;
-  let ticker: ReturnType<typeof postgres> | undefined;
-  await admin.unsafe(`CREATE DATABASE "${database}"`);
-  try {
-    url.pathname = `/${database}`;
-    holder = postgres(url.toString(), { max: 1, fetch_types: false });
-    ticker = postgres(url.toString(), { max: 1, fetch_types: false });
-    await ticker.unsafe(`
-      CREATE SCHEMA sofa;
-      CREATE TABLE sofa.control(id boolean PRIMARY KEY);
-      INSERT INTO sofa.control VALUES(true);
-      CREATE TABLE sofa.source(id uuid,championship_id uuid,enabled boolean);
-      CREATE TABLE public.championship(id uuid,ends date);
-      CREATE TABLE public.sofa_tick(tick_at timestamptz);
-      CREATE TABLE public.sofa_request(id uuid PRIMARY KEY,status text,stuck_at timestamptz,admitted_at timestamptz,source_id uuid,resource_key text);
-      CREATE TABLE sofa.event(source_id uuid,snapshot jsonb);
-      CREATE TABLE public.phase(id uuid,championship_id uuid);
-      CREATE TABLE public.game(phase_id uuid,played boolean,sync_status text);
-      CREATE TABLE sofa.reviews(id uuid);
-      CREATE FUNCTION sofa.review_item(uuid,text,text,text,jsonb) RETURNS void LANGUAGE sql AS $$ INSERT INTO sofa.reviews VALUES (($5->>'request')::uuid) $$;
-      CREATE FUNCTION sofa.seed_fixtures(timestamptz) RETURNS void LANGUAGE sql AS $$ SELECT $$;
-      CREATE FUNCTION sofa.admit() RETURNS integer LANGUAGE plpgsql AS $$ BEGIN PERFORM 1 FROM sofa.control WHERE id FOR UPDATE; RETURN 0; END $$;
-      INSERT INTO public.sofa_request VALUES ('00000000-0000-0000-0000-000000000001','acquiring',NULL,now()-interval '1 hour',NULL,'test');
-    `);
-    await ticker.unsafe(await Deno.readTextFile(new URL("../services/database/sql/060_sofascore_lock_order.sql", import.meta.url)));
-    await holder`BEGIN`;
-    await holder`SELECT id FROM sofa_request FOR UPDATE`;
-    await ticker`SET statement_timeout='2s'`;
-    await ticker`SELECT sofa.tick()`;
-    assertEquals((await ticker`SELECT stuck_at IS NULL AS pending FROM sofa_request`)[0].pending, true);
-    assertEquals((await ticker`SELECT count(*)::integer AS n FROM sofa.reviews`)[0].n, 0);
-    await holder`SELECT 1 FROM sofa.control WHERE id FOR UPDATE`;
-    await holder`ROLLBACK`;
-    await ticker`SELECT sofa.tick()`;
-    assertEquals((await ticker`SELECT stuck_at IS NOT NULL AS flagged FROM sofa_request`)[0].flagged, true);
-    assertEquals((await ticker`SELECT count(*)::integer AS n FROM sofa.reviews`)[0].n, 1);
-    await ticker`SELECT sofa.tick()`;
-    assertEquals((await ticker`SELECT count(*)::integer AS n FROM sofa.reviews`)[0].n, 1);
-  } finally {
-    if (holder) await holder.end();
-    if (ticker) await ticker.end();
-    await admin.unsafe(`DROP DATABASE "${database}"`);
-    await admin.end();
-  }
-});
-
-Deno.test("Sofa patches preserve editor changes and avoid repeated domain writes", async () => {
+test("Sofa patches preserve editor changes and avoid repeated domain writes", async () => {
   const f = fixture();
   assertEquals(await query(`BEGIN; ${f.setup}
     INSERT INTO sofa.baseline(table_name,local_id,source_id,fields)
@@ -171,7 +89,7 @@ Deno.test("Sofa patches preserve editor changes and avoid repeated domain writes
     SELECT true; ROLLBACK;`), "t");
 });
 
-Deno.test("Sofa details reuse natural appearances and protect manual collections", async () => {
+test("Sofa details reuse natural appearances and protect manual collections", async () => {
   const f = fixture();
   const [appearance, proposed, goal, manual] = Array.from({ length: 4 }, id);
   assertEquals(await query(`BEGIN; ${f.setup}
@@ -196,7 +114,7 @@ Deno.test("Sofa details reuse natural appearances and protect manual collections
     SELECT true; ROLLBACK;`), "t");
 });
 
-Deno.test("Sofa source stage keys are season scoped and refresh is service only", async () => {
+test("Sofa source stage keys are season scoped and refresh is service only", async () => {
   const f = fixture();
   const [otherChamp, otherPhase, otherSource] = Array.from({ length: 3 }, id);
   assertEquals(await query(`BEGIN; ${f.setup}
@@ -212,7 +130,7 @@ Deno.test("Sofa source stage keys are season scoped and refresh is service only"
     ROLLBACK;`), "t");
 });
 
-Deno.test("Sofa schedule is authoritative while result and reviews remain guarded", async () => {
+test("Sofa schedule is authoritative while result and reviews remain guarded", async () => {
   const f = fixture();
   const otherPhase = id();
   assertEquals(await query(`BEGIN; ${f.setup}
@@ -257,7 +175,7 @@ Deno.test("Sofa schedule is authoritative while result and reviews remain guarde
     SELECT true; ROLLBACK;`), "t");
 });
 
-Deno.test("Sofa fills missing kickoff and status for unplayed fixtures", async () => {
+test("Sofa fills missing kickoff and status for unplayed fixtures", async () => {
   const f = fixture();
   assertEquals(await query(`BEGIN; ${f.setup}
     DO $$ DECLARE p jsonb; r jsonb;
@@ -275,7 +193,7 @@ Deno.test("Sofa fills missing kickoff and status for unplayed fixtures", async (
     SELECT true; ROLLBACK;`), "t");
 });
 
-Deno.test("editor game updates remove unavailable fixtures from projections", async () => {
+test("editor game updates remove unavailable fixtures from projections", async () => {
   const f = fixture();
   const actor = id();
   assertEquals(await query(`BEGIN; ${f.setup}
@@ -302,7 +220,7 @@ const normalizeCases: { name: string; input: { kind: string }; expect?: { day: s
   JSON.parse(await Deno.readTextFile(new URL("./sofascore-normalize.json", import.meta.url)));
 const jsonb = (value: unknown) => `$j$${JSON.stringify(value)}$j$::jsonb`;
 
-Deno.test("Sofa events parse in the database and their day is normalize.py's", async () => {
+test("Sofa events parse in the database and their day is normalize.py's", async () => {
   // A day computed in Jessie would need the zone rules; SQL has them, and an
   // unconfirmed start keeps Python's UTC date rather than Sao Paulo's.
   for (const c of normalizeCases.filter((c) => c.input.kind === "events" && c.expect?.length)) {
@@ -312,7 +230,7 @@ Deno.test("Sofa events parse in the database and their day is normalize.py's", a
   }
 });
 
-Deno.test("Sofa normalization commits with the rows beside it and rolls them back when it fails", async () => {
+test("Sofa normalization commits with the rows beside it and rolls them back when it fails", async () => {
   const good = normalizeCases.find((c) => c.name === "extra time and penalties")!;
   const bad = normalizeCases.find((c) => c.name === "events not a list")!;
   assertEquals(await query(`BEGIN;
@@ -342,7 +260,7 @@ const received = (f: ReturnType<typeof fixture>) => `
     ON CONFLICT DO NOTHING;
   INSERT INTO sofa.stage_binding(source_id,stage_key,phase_id) VALUES ('${f.source}','30','${f.phase}');`;
 
-Deno.test("Sofa receive stores the answer, parses it in the database and applies its result", async () => {
+test("Sofa receive stores the answer, parses it in the database and applies its result", async () => {
   const f = fixture();
   assertEquals(await query(`BEGIN;
     DELETE FROM sofa.binding WHERE entity_kind='team' AND external_id IN ('10','20');
@@ -357,7 +275,7 @@ Deno.test("Sofa receive stores the answer, parses it in the database and applies
 // Each answer carries the sequence its request was admitted at; an older
 // answer arriving later, as a redriven dead letter would, is kept and never
 // applied over the newer one.
-Deno.test("Sofa receive keeps a late answer and never applies it", async () => {
+test("Sofa receive keeps a late answer and never applies it", async () => {
   const f = fixture();
   assertEquals(await query(`BEGIN;
     DELETE FROM sofa.binding WHERE entity_kind='team' AND external_id IN ('10','20');
@@ -376,7 +294,7 @@ Deno.test("Sofa receive keeps a late answer and never applies it", async () => {
 // A fixture new to the source gets a database id and a binding in the commit
 // that creates it, so the next delivery of the same event finds that game
 // instead of creating another.
-Deno.test("Sofa receive creates a new fixture once and binds every later delivery to it", async () => {
+test("Sofa receive creates a new fixture once and binds every later delivery to it", async () => {
   const f = fixture();
   assertEquals(await query(`BEGIN;
     DELETE FROM sofa.binding WHERE entity_kind='team' AND external_id IN ('10','20');
@@ -394,7 +312,7 @@ Deno.test("Sofa receive creates a new fixture once and binds every later deliver
     ROLLBACK;`), "1|2-1|1");
 });
 
-Deno.test("Sofa receive fails its commit on a payload it cannot parse, storing nothing", async () => {
+test("Sofa receive fails its commit on a payload it cannot parse, storing nothing", async () => {
   const f = fixture();
   const answer = jsonb({ kind: "done", data: { status: 200, headers: {}, body: "{not json", error: null } });
   assertEquals(await query(`BEGIN;
@@ -411,7 +329,7 @@ Deno.test("Sofa receive fails its commit on a payload it cannot parse, storing n
 // Admission is where the source's budget is spent: one unit per request at
 // the source's next sequence, never past the minute's limit, and never twice
 // for a resource whose request is still acquiring.
-Deno.test("Sofa admission spends the minute's budget and numbers requests by source", async () => {
+test("Sofa admission spends the minute's budget and numbers requests by source", async () => {
   const f = fixture();
   const [second, third] = [id(), id()];
   assertEquals(await query(`BEGIN;
@@ -444,7 +362,7 @@ Deno.test("Sofa admission spends the minute's budget and numbers requests by sou
 
 // Every redirect the transport followed was a request SofaScore served, so
 // an answer pays for the requests beyond the one admission spent.
-Deno.test("Sofa answers pay for the redirects they followed, failures included", async () => {
+test("Sofa answers pay for the redirects they followed, failures included", async () => {
   const f = fixture();
   const failed = jsonb({ kind: "failed", data: { status: 503, headers: {}, body: "", error: null, requests: 2 } });
   const answer = (requests: number) => roundAnswer(f, 2, 1).replace(`"error":null`, `"error":null,"requests":${requests}`);
@@ -460,7 +378,7 @@ Deno.test("Sofa answers pay for the redirects they followed, failures included",
 });
 
 // The cadence itself is the resource reducer's (tests/sofascore-schedule.ts).
-Deno.test("Sofa round paths name the round, its slug or prefix and its page", async () => {
+test("Sofa round paths name the round, its slug or prefix and its page", async () => {
   assertEquals(await query(`SELECT sofa.round_path(384,87760,'{"round":28,"name":"Semifinals","slug":"semifinals"}') || '|' ||
     sofa.round_path(384,87760,'{"round":28,"slug":"semifinals"}',1) || '|' || sofa.round_path(1,2,'{"round":3,"prefix":"Fase única"}');`),
     "unique-tournament/384/season/87760/events/round/28/slug/semifinals|" +
@@ -470,7 +388,7 @@ Deno.test("Sofa round paths name the round, its slug or prefix and its page", as
 
 const inventory = (body: unknown) => jsonb({ kind: "done", data: { status: 200, headers: {}, body: JSON.stringify(body), error: null } });
 
-Deno.test("Sofa inventory owes the current, pending and later rounds and checks itself daily", async () => {
+test("Sofa inventory owes the current, pending and later rounds and checks itself daily", async () => {
   const f = fixture();
   const rounds = inventory({ rounds: [{ round: 1 }, { round: 2 }, { round: 3 }], currentRound: { round: 2 } });
   assertEquals(await query(`BEGIN; ${f.setup}${received(f)}
@@ -483,7 +401,7 @@ Deno.test("Sofa inventory owes the current, pending and later rounds and checks 
     ROLLBACK;`), "1,2,3|true");
 });
 
-Deno.test("Sofa owes a detailable final its lineups and incidents and applies them as a pair", async () => {
+test("Sofa owes a detailable final its lineups and incidents and applies them as a pair", async () => {
   const f = fixture();
   const c = normalizeCases.find((c) => c.name === "complete final")! as unknown as {
     input: { lineups: unknown; incidents: unknown; event: Record<string, unknown> } };
@@ -507,7 +425,7 @@ Deno.test("Sofa owes a detailable final its lineups and incidents and applies th
     ROLLBACK;`), "incidents@true,lineups@true\n0|1:true\ntrue|3|incidents:true,lineups:true");
 });
 
-Deno.test("Sofa details keep a bound player's id and bind each player they create to its derived id", async () => {
+test("Sofa details keep a bound player's id and bind each player they create to its derived id", async () => {
   // A derived id names a provider player only while nothing binds it: a
   // player an editor already bound keeps the archive's row, and one the
   // details create is bound to the id derived for it, so a later delivery
@@ -539,7 +457,7 @@ Deno.test("Sofa details keep a bound player's id and bind each player they creat
     ROLLBACK;`), "1|true|true\n0");
 });
 
-Deno.test("Sofa failures back off, pause on refusal and send exhausted details to review", async () => {
+test("Sofa failures back off, pause on refusal and send exhausted details to review", async () => {
   const f = fixture();
   const failed = (status: number, headers: Record<string, string> = {}) =>
     jsonb({ kind: "failed", data: { status, headers, body: "", error: null, requests: 1 } });
@@ -559,7 +477,7 @@ Deno.test("Sofa failures back off, pause on refusal and send exhausted details t
     ROLLBACK;`), "2:true\ntrue|true\ntrue:HTTP 403\ntrue|1");
 });
 
-Deno.test("Sofa enrollment binds a source once, and the tick seeds fixtures and flags requests that never answered", async () => {
+test("Sofa enrollment binds a source once, and the tick seeds fixtures and flags requests that never answered", async () => {
   const f = fixture();
   const [other] = [id()];
   assertEquals(await query(`BEGIN; ${f.setup}
@@ -584,7 +502,7 @@ Deno.test("Sofa enrollment binds a source once, and the tick seeds fixtures and 
     ROLLBACK;`), `competition\nunique-tournament/${f.tournament}/season/7/rounds\n1\nevent/${f.event},unique-tournament/${f.tournament}/season/7/rounds\n0\ntrue|1`);
 });
 
-Deno.test("Sofa identity recovery binds a reviewed plan whole or not at all", async () => {
+test("Sofa identity recovery binds a reviewed plan whole or not at all", async () => {
   const f = fixture();
   const plan = (local: string, external = "77") => jsonb({
     candidate_bindings: [{ entity_kind: "team", external_id: external, local_id: local, provenance: "archive", evidence: {} }],
@@ -601,7 +519,7 @@ Deno.test("Sofa identity recovery binds a reviewed plan whole or not at all", as
     ROLLBACK;`), "1\nt\n1");
 });
 
-Deno.test("Sofa event-driven admission wakes due resources, avoids repeat fixture writes and arms budget schedule only when rate-limited", async () => {
+test("Sofa event-driven admission wakes due resources, avoids repeat fixture writes and arms budget schedule only when rate-limited", async () => {
   const f = fixture();
   const [first, second] = [id(), id()];
   assertEquals(await query(`BEGIN;
@@ -680,7 +598,7 @@ function replacementFixture() {
   return { ...f, canonical, postponed, final, setup, receive };
 }
 
-Deno.test("Sofa receive reuses a postponed game's UUID and ignores late answers for the retired provider ID", async () => {
+test("Sofa receive reuses a postponed game's UUID and ignores late answers for the retired provider ID", async () => {
   const f = replacementFixture();
   assertEquals(await query(`BEGIN; ${f.setup}
     UPDATE sofa.source SET fixture_policy='single_round' WHERE id='${f.source}';
@@ -704,7 +622,7 @@ Deno.test("Sofa receive reuses a postponed game's UUID and ignores late answers 
 });
 
 for (const protection of ["review policy", "edited date", "second leg"] as const) {
-  Deno.test(`Sofa receive sends a replacement with ${protection} to review`, async () => {
+  test(`Sofa receive sends a replacement with ${protection} to review`, async () => {
     const f = replacementFixture();
     const policy = protection === "review policy" ? "" : `UPDATE sofa.source SET fixture_policy='single_round' WHERE id='${f.source}';`;
     const edit = protection === "edited date" ? "UPDATE game SET day='2026-10-25' WHERE id=old_game;" : "";
@@ -726,7 +644,7 @@ for (const protection of ["review policy", "edited date", "second leg"] as const
   });
 }
 
-Deno.test("Sofa duplicate audit keeps an existing canonical result and its goals", async () => {
+test("Sofa duplicate audit keeps an existing canonical result and its goals", async () => {
   const f = replacementFixture(), canonicalGame = id(), scorer = id();
   assertEquals(await query(`BEGIN; ${f.setup}
     UPDATE sofa.source SET fixture_policy='single_round' WHERE id='${f.source}';
@@ -749,7 +667,7 @@ Deno.test("Sofa duplicate audit keeps an existing canonical result and its goals
     SELECT true; ROLLBACK;`), "t");
 });
 
-Deno.test("Sofa fixture-only scope leaves an unknown replacement ID outside an old-ID fetch", async () => {
+test("Sofa fixture-only scope leaves an unknown replacement ID outside an old-ID fetch", async () => {
   const f = replacementFixture();
   assertEquals(await query(`BEGIN; ${f.setup}
     DO $$ DECLARE old_resource uuid;

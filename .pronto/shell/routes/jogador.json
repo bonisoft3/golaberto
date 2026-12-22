@@ -24,6 +24,11 @@
       "shell/handlers/player-csv-seed.js",
       "shell/handlers/search-key.js"
     ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
     "renderers": [
       "shell/renderers/appearance-off.js",
       "shell/renderers/match-final-score.js",
@@ -36,11 +41,6 @@
       "shell/renderers/player-position.js",
       "shell/renderers/player-height.js",
       "shell/renderers/player-event-label.js"
-    ],
-    "shared": [
-      "shell/shared/chrome.css",
-      "shell/shared/games.css",
-      "shell/shared/team.css"
     ],
     "html": "shell/screens/jogador.html",
     "css": "shell/screens/jogador.css"

@@ -1,10 +1,11 @@
+import { suite } from "./battery.ts";
 import { assertEquals } from "jsr:@std/assert@1";
-const { query } = await import(
-  Deno.env.get("COMMUNITY_DB_HELPER") ?? "./db.ts"
-);
+import { query } from "./db-pglite.ts";
+
+const test = suite({ id: "community-access", host: "pglite", origin: "authored" });
 const identity = (id: string, guest = false) =>
   `RESET ROLE; SET LOCAL app.scopes='public:,user:${id}'; SET LOCAL request.jwt.claims='{"sub":"${id}","acr":"${guest ? "0" : "phr"}","auth_time":1}'; SET LOCAL ROLE app_user;`;
-Deno.test("community UI eligibility follows the authenticated owner and biography lifecycle", async () => {
+test("community UI eligibility follows the authenticated owner and biography lifecycle", async () => {
   const [
     owner,
     other,

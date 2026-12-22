@@ -2,11 +2,7 @@
 
 package golaberto
 
-import (
-	"strings"
-
-	pronto "github.com/bonisoft3/pronto"
-)
+import "strings"
 
 _matchContextSql:     string @embed(file="services/database/sql/038_match_context.sql", type=text)
 _matchContextUpgrade: strings.Replace(strings.Replace(_matchContextSql, "\nBEGIN;\n", "\n", -1), "\nCOMMIT;\n", "\n", -1)
@@ -136,10 +132,9 @@ code: state: migrations: "038_match_context": {
 	operations: [{sql: {up: _matchContextUpgrade, onComplete: true}}]
 }
 
-loop: surface: checks: "match-context-renderer": {
-	verb: "test"
-	cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) --allow-env tests/match-context-renderer.ts"]
-	note: "the pure match renderer keeps validated coordinates, distance and route links inside the prose allowlist"
+_authored: "match-context-renderer": {
+	files: "tests/match-context-renderer.ts"
+	note:  "the pure match renderer keeps validated coordinates, distance and route links inside the prose allowlist"
 }
 
 code: meta: tests: "test-match-context": {

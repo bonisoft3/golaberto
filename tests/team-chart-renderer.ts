@@ -1,3 +1,6 @@
+/// <reference lib="dom" />
+
+import { suite } from "./battery.ts";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1.0.11";
 import renderNodes from "../shell/renderers/team-chart.js";
@@ -21,7 +24,9 @@ const walk = (node: any): any[] =>
 const withClass = (node: any, name: string): any[] =>
   walk(node).filter((item) => item.attrs?.class?.split(" ").includes(name));
 
-Deno.test("team chart handles empty, malformed, and invalid series as titled empty states", async () => {
+const test = suite({ id: "team-chart-renderer", host: "omnishell" });
+
+test("team chart handles empty, malformed, and invalid series as titled empty states", async () => {
   const source = await Deno.readTextFile(
     new URL("../shell/renderers/team-chart.js", import.meta.url),
   );
@@ -45,7 +50,7 @@ Deno.test("team chart handles empty, malformed, and invalid series as titled emp
   }
 });
 
-Deno.test("one point remains visible and gets localized accessible labels and a safe game link", async () => {
+test("one point remains visible and gets localized accessible labels and a safe game link", async () => {
   const chart = {
     kind: "line",
     series: [{
@@ -83,7 +88,7 @@ Deno.test("one point remains visible and gets localized accessible labels and a 
   assertEquals(caged(input(chart, "Histórico de avaliação", "pt-BR")), nodes);
 });
 
-Deno.test("multi-series lines and odds bars keep labels as text and reject non-local point links", () => {
+test("multi-series lines and odds bars keep labels as text and reject non-local point links", () => {
   const rawLabel = `<script>alert(1)</script>`;
   const lines = render(input({
     kind: "line",
@@ -131,7 +136,7 @@ Deno.test("multi-series lines and odds bars keep labels as text and reject non-l
   );
 });
 
-Deno.test("team chart folds game slugs into localized game links", async () => {
+test("team chart folds game slugs into localized game links", async () => {
   const fold = positional(await evaluateRole(
     await Deno.readTextFile(new URL("../shell/handlers/team-chart-fold.js", import.meta.url)),
     "handler",
@@ -191,7 +196,7 @@ Deno.test("team chart folds game slugs into localized game links", async () => {
   assertEquals(JSON.parse(comparison.updates[0].row.series_json).series[0].role, "comparison");
 });
 
-Deno.test("campaign context updates only its own metadata", async () => {
+test("campaign context updates only its own metadata", async () => {
   const fold = positional(await evaluateRole(
     await Deno.readTextFile(new URL("../shell/handlers/team-chart-context.js", import.meta.url)), "handler",
   ));
@@ -211,7 +216,7 @@ Deno.test("campaign context updates only its own metadata", async () => {
   assertEquals(fold(state), { updates: [] });
 });
 
-Deno.test("campaign geometry reads separate context without replacing series", async () => {
+test("campaign geometry reads separate context without replacing series", async () => {
   const chart = { kind: "line", groupSize: 2, zones: [], pointsMax: 4, series: [{
     label: "Team", points: [{ x: 1, y: 4, position: 2 }],
   }] };
@@ -227,7 +232,7 @@ Deno.test("campaign geometry reads separate context without replacing series", a
   assertEquals(withClass(initial, "team-chart__point--position")[0].attrs.cy, 220);
 });
 
-Deno.test("team chart nodes build recursively in the SVG namespace", () => {
+test("team chart nodes build recursively in the SVG namespace", () => {
   const svgNS = "http://www.w3.org/2000/svg";
   const htmlNS = "http://www.w3.org/1999/xhtml";
   const { document } = parseHTML("<html><body></body></html>");
@@ -299,7 +304,7 @@ Deno.test("team chart nodes build recursively in the SVG namespace", () => {
   assertEquals(hostile.children[0].children[0].textContent, "point");
 });
 
-Deno.test("campaign metric changes project the same observations without a source mutation", () => {
+test("campaign metric changes project the same observations without a source mutation", () => {
   const chart = {kind:"line",series:[{label:"Team",points:[{x:1,y:3,position:1,label:"2026-01-01",href:"/jogo/1"}]}]};
   const value = input(chart,"Campaign","en-GB") + "\u001f\u001fposition";
   const svg = render(value)[0].children[1];
@@ -307,7 +312,7 @@ Deno.test("campaign metric changes project the same observations without a sourc
   assertEquals(link.attrs["aria-label"], "Team: 2026-01-01, 1");
 });
 
-Deno.test("custom rating dates filter the bounded series and report inverted dates", () => {
+test("custom rating dates filter the bounded series and report inverted dates", () => {
   const day = (value: string) => Date.parse(`${value}T00:00:00Z`);
   const chart = {kind:"line",series:[{label:"Rating",points:[
     {x:day("2026-01-01"),y:10,label:"2026-01-01"},
@@ -329,7 +334,7 @@ Deno.test("custom rating dates filter the bounded series and report inverted dat
   assertEquals(inverted.children.at(-1).children, ["Invalid range"]);
 });
 
-Deno.test("campaign paints outcome bars, rank zones, and better ranks higher", async () => {
+test("campaign paints outcome bars, rank zones, and better ranks higher", async () => {
   const chart = {
     kind: "line", groupSize: 4, pointsMax: 10,
     zones: [
@@ -368,7 +373,7 @@ Deno.test("campaign paints outcome bars, rank zones, and better ranks higher", a
   assertEquals((await evaluateRole(source, "renderer"))(value), [figure]);
 });
 
-Deno.test("campaign points deductions remain visible below zero", () => {
+test("campaign points deductions remain visible below zero", () => {
   const chart = render(combinedInput({ kind: "line", series: [{
     label: "Team", points: [{ x: 1, y: 3, position: 1 }, { x: 2, y: -2, position: 2 }],
   }] }))[0];
@@ -377,7 +382,7 @@ Deno.test("campaign points deductions remain visible below zero", () => {
   assert(negative.attrs.height > 0);
 });
 
-Deno.test("campaign comparison aligns paired bars around each shared match", () => {
+test("campaign comparison aligns paired bars around each shared match", () => {
   const figure = render(combinedInput({ kind: "line", groupSize: 2, series: [
     { label: "A", points: [{ x: 1, y: 3, position: 2, result: "w" }] },
     { label: "B", points: [{ x: 1, y: 1, position: 1, result: "d" }] },
@@ -396,7 +401,7 @@ Deno.test("campaign comparison aligns paired bars around each shared match", () 
   assertEquals(groups.map((group: any) => group.attrs["aria-label"]), ["A", "B", "A", "B"]);
 });
 
-Deno.test("a comparison without primary history retains its identity", () => {
+test("a comparison without primary history retains its identity", () => {
   const figure = render(combinedInput({ kind: "line", groupSize: 2, series: [{
     role: "comparison", label: "B", points: [
       { x: 1, y: 3, position: 2, href: "/jogo/1" },
@@ -411,7 +416,7 @@ Deno.test("a comparison without primary history retains its identity", () => {
   assertEquals(withClass(figure, "team-chart__legend--2")[0].children, ["B"]);
 });
 
-Deno.test("campaign preserves missing dimensions, safe links, and single observations", () => {
+test("campaign preserves missing dimensions, safe links, and single observations", () => {
   const chart = { kind: "line", groupSize: 1, series: [{ label: "Team", points: [
     { x: 1, y: 3, position: 1, href: "/jogo/1" },
     { x: 2, y: 6, position: null, href: "//outside.example" },
@@ -434,7 +439,7 @@ Deno.test("campaign preserves missing dimensions, safe links, and single observa
 });
 
 
-Deno.test("campaign samples share a localized tooltip for each observation", async () => {
+test("campaign samples share a localized tooltip for each observation", async () => {
   const chart = { id: "group:team", kind: "line", groupSize: 4, series: [
     { label: "Home <team>", points: [{ x: 1, y: 3.5, position: 2, label: "2026-01-01", href: "/jogo/1", game: { home: "Home <team>", away: "Away", home_score: 0, away_score: 1 } }] },
     { label: "Away", role: "comparison", points: [{ x: 1, y: null, position: 1, href: "//unsafe", game: { home: "Home", away: "Away", home_score: 0, away_score: 1 } }, { x: 2, y: 0, position: null, game: { home: null, away: "Away", home_score: -1, away_score: 1.5 } }] },
@@ -461,7 +466,7 @@ Deno.test("campaign samples share a localized tooltip for each observation", asy
   assertEquals((await evaluateRole(source, "renderer"))(value), [figure]);
 });
 
-Deno.test("legacy position mode tick labels follow the inverted geometry", () => {
+test("legacy position mode tick labels follow the inverted geometry", () => {
   const figure = render(input({ kind: "line", series: [{ label: "Team", points: [
     { x: 1, y: 30, position: 1 }, { x: 2, y: 0, position: 5 },
   ] }] }) + `${SEP}${SEP}position`)[0];
@@ -469,7 +474,7 @@ Deno.test("legacy position mode tick labels follow the inverted geometry", () =>
   assertEquals(withClass(figure, "team-chart__point").map((point) => point.attrs.cy), [18, 282]);
 });
 
-Deno.test("final-position inputs accept only their row-owned controls", async () => {
+test("final-position inputs accept only their row-owned controls", async () => {
   const source = await Deno.readTextFile(new URL("../shell/handlers/chart-position-bound.js", import.meta.url));
   const handler = positional(await evaluateRole(source, "handler"));
   const row = {id:"group:team",range_from:"2",range_to:"8"};
@@ -494,7 +499,7 @@ Deno.test("final-position inputs accept only their row-owned controls", async ()
   }
 });
 
-Deno.test("rating series fold puts the selected period beside the date range", async () => {
+test("rating series fold puts the selected period beside the date range", async () => {
   const source = await Deno.readTextFile(new URL("../shell/handlers/team-rating-series.js", import.meta.url));
   const fold = positional(await evaluateRole(source, "handler"));
   const view = {id: "team-rating-history-t", series_json: "{}", date_from: "2024-01-01"};

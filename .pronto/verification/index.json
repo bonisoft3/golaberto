@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "kind": "reducer",
+      "name": "sofa_resource",
+      "path": ".pronto/verification/reducer/sofa_resource.json"
+    },
+    {
+      "kind": "reducer",
+      "name": "sofa_provider",
+      "path": ".pronto/verification/reducer/sofa_provider.json"
+    },
+    {
+      "kind": "row",
+      "name": "SofaRequestMachine",
+      "path": ".pronto/verification/row/SofaRequestMachine.json"
+    },
+    {
+      "kind": "screen",
+      "name": "arbitro",
+      "path": ".pronto/shell/routes/arbitro.json"
+    },
+    {
+      "kind": "screen",
+      "name": "arbitros",
+      "path": ".pronto/shell/routes/arbitros.json"
+    },
+    {
+      "kind": "screen",
+      "name": "arquivo",
+      "path": ".pronto/shell/routes/arquivo.json"
+    },
+    {
+      "kind": "screen",
+      "name": "arquivo-campeonato",
+      "path": ".pronto/shell/routes/arquivo-campeonato.json"
+    },
+    {
+      "kind": "screen",
+      "name": "campeonato",
+      "path": ".pronto/shell/routes/campeonato.json"
+    },
+    {
+      "kind": "screen",
+      "name": "campeonato-jogadores",
+      "path": ".pronto/shell/routes/campeonato-jogadores.json"
+    },
+    {
+      "kind": "screen",
+      "name": "campeonatos",
+      "path": ".pronto/shell/routes/campeonatos.json"
+    },
+    {
+      "kind": "screen",
+      "name": "chances",
+      "path": ".pronto/shell/routes/chances.json"
+    },
+    {
+      "kind": "screen",
+      "name": "editar",
+      "path": ".pronto/shell/routes/editar.json"
+    },
+    {
+      "kind": "screen",
+      "name": "editar-arbitro",
+      "path": ".pronto/shell/routes/editar-arbitro.json"
+    },
+    {
+      "kind": "screen",
+      "name": "editar-competicao",
+      "path": ".pronto/shell/routes/editar-competicao.json"
+    },
+    {
+      "kind": "screen",
+      "name": "editar-equipe",
+      "path": ".pronto/shell/routes/editar-equipe.json"
+    },
+    {
+      "kind": "screen",
+      "name": "editar-estadio",
+      "path": ".pronto/shell/routes/editar-estadio.json"
+    },
+    {
+      "kind": "screen",
+      "name": "editar-jogador",
+      "path": ".pronto/shell/routes/editar-jogador.json"
+    },
+    {
+      "kind": "screen",
+      "name": "editar-jogo",
+      "path": ".pronto/shell/routes/editar-jogo.json"
+    },
+    {
+      "kind": "screen",
+      "name": "equipe",
+      "path": ".pronto/shell/routes/equipe.json"
+    },
+    {
+      "kind": "screen",
+      "name": "equipe-campeonato",
+      "path": ".pronto/shell/routes/equipe-campeonato.json"
+    },
+    {
+      "kind": "screen",
+      "name": "equipes",
+      "path": ".pronto/shell/routes/equipes.json"
+    },
+    {
+      "kind": "screen",
+      "name": "escalacao-jogo",
+      "path": ".pronto/shell/routes/escalacao-jogo.json"
+    },
+    {
+      "kind": "screen",
+      "name": "estadio",
+      "path": ".pronto/shell/routes/estadio.json"
+    },
+    {
+      "kind": "screen",
+      "name": "estadios",
+      "path": ".pronto/shell/routes/estadios.json"
+    },
+    {
+      "kind": "screen",
+      "name": "gerenciar",
+      "path": ".pronto/shell/routes/gerenciar.json"
+    },
+    {
+      "kind": "screen",
+      "name": "gerenciar-competicoes",
+      "path": ".pronto/shell/routes/gerenciar-competicoes.json"
+    },
+    {
+      "kind": "screen",
+      "name": "gols-jogo",
+      "path": ".pronto/shell/routes/gols-jogo.json"
+    },
+    {
+      "kind": "screen",
+      "name": "historico-jogo",
+      "path": ".pronto/shell/routes/historico-jogo.json"
+    },
+    {
+      "kind": "screen",
+      "name": "inscricoes-jogador",
+      "path": ".pronto/shell/routes/inscricoes-jogador.json"
+    },
+    {
+      "kind": "screen",
+      "name": "jogador",
+      "path": ".pronto/shell/routes/jogador.json"
+    },
+    {
+      "kind": "screen",
+      "name": "jogador-campeonato",
+      "path": ".pronto/shell/routes/jogador-campeonato.json"
+    },
+    {
+      "kind": "screen",
+      "name": "jogadores",
+      "path": ".pronto/shell/routes/jogadores.json"
+    },
+    {
+      "kind": "screen",
+      "name": "jogo",
+      "path": ".pronto/shell/routes/jogo.json"
+    },
+    {
+      "kind": "screen",
+      "name": "jogos",
+      "path": ".pronto/shell/routes/jogos.json"
+    },
+    {
+      "kind": "screen",
+      "name": "nova-competicao",
+      "path": ".pronto/shell/routes/nova-competicao.json"
+    },
+    {
+      "kind": "screen",
+      "name": "novo-arbitro",
+      "path": ".pronto/shell/routes/novo-arbitro.json"
+    },
+    {
+      "kind": "screen",
+      "name": "novo-equipe",
+      "path": ".pronto/shell/routes/novo-equipe.json"
+    },
+    {
+      "kind": "screen",
+      "name": "novo-estadio",
+      "path": ".pronto/shell/routes/novo-estadio.json"
+    },
+    {
+      "kind": "screen",
+      "name": "novo-jogador",
+      "path": ".pronto/shell/routes/novo-jogador.json"
+    },
+    {
+      "kind": "screen",
+      "name": "novo-jogo",
+      "path": ".pronto/shell/routes/novo-jogo.json"
+    },
+    {
+      "kind": "screen",
+      "name": "principal",
+      "path": ".pronto/shell/routes/principal.json"
+    },
+    {
+      "kind": "screen",
+      "name": "publico",
+      "path": ".pronto/shell/routes/publico.json"
+    },
+    {
+      "kind": "screen",
+      "name": "usuario",
+      "path": ".pronto/shell/routes/usuario.json"
+    },
+    {
+      "kind": "screen",
+      "name": "usuarios",
+      "path": ".pronto/shell/routes/usuarios.json"
+    }
+  ]
+}

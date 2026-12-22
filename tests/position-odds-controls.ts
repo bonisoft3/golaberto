@@ -1,3 +1,4 @@
+import { suite } from "./battery.ts";
 import {assertEquals} from 'jsr:@std/assert@1';
 import { evaluateRole } from "./platform.ts";
 
@@ -14,8 +15,10 @@ const inspection = async () => {
  }]}});
 };
 const positions = [{position:1,percent:62.5,current:true,reach:''},{position:2,percent:37.5,current:false,reach:''}];
-const view = () => ({id:'group:team',group_id:'group',team_id:'team',current_json:JSON.stringify({positions,zones:[]}),position_number:1,position_last:2,table_mode:'history',snapshot_index:3,snapshot_last:9});
-Deno.test('current inspection and historical dates use isolated controls',async()=>{
+const view = () => ({id:'group:team',group_id:'group',team_id:'team',current_json:JSON.stringify({positions,zones:[]}),position_numbers:[1,2],position_number:1,position_last:2,table_mode:'history',snapshot_index:3,snapshot_last:9});
+const test = suite({ id: "position-odds-controls", host: "omnishell" });
+
+test('current inspection and historical dates use isolated controls',async()=>{
  const control=await handler('position-odds-control');
  const snapshot=await handler('odds-progress-snapshot');
  const point=await handler('odds-progress-point');
@@ -32,12 +35,13 @@ Deno.test('current inspection and historical dates use isolated controls',async(
  assertEquals(control(state,{from:'unrelated',value:'current'},{field:'table_mode'}),'history');
  assertEquals(control(state,{from:'unrelated',pointerX:1000},{field:'guard-pointer'}),false);
 });
-Deno.test('current source folding retains historical state and reacts to metadata and removals',async()=>{
+test('current source folding retains historical state and reacts to metadata and removals',async()=>{
  const fold=await inspection();
  const seed=view();
  const zone={id:'z',name:'Zone',color:'#8a2be2',first:1,last:2,positions:''};
  const initial=fold({items:[seed],rows:{view:[],positions,zones:[zone]}}).updates[0];
  assertEquals(initial.op,'put');
+ assertEquals(initial.row.position_numbers,[1,2]);
  assertEquals(initial.row.position_number,1);
  assertEquals(initial.row.snapshot_index,-1);
  const arriving={series_json:JSON.stringify({snapshots:[{},{},{}],zones:[]})};
@@ -56,7 +60,7 @@ Deno.test('current source folding retains historical state and reacts to metadat
  assertEquals(JSON.parse(removed.row.current_json),{positions:[],zones:[]});
 });
 
-Deno.test('one initializer writes both distributions regardless of which source triggers it',async()=>{
+test('one initializer writes both distributions regardless of which source triggers it',async()=>{
  const fold=await inspection();
  const seed={...view(),snapshot_index:-1};
  const history={...seed,series_json:JSON.stringify({snapshots:[{},{}],zones:[]})};
@@ -73,7 +77,7 @@ Deno.test('one initializer writes both distributions regardless of which source 
  assertEquals(fold({items:[],rows:{...rows,view:[restored]}}),{updates:[]});
 });
 
-Deno.test('a reader on the latest recorded day follows a new capture; an earlier day stays put',async()=>{
+test('a reader on the latest recorded day follows a new capture; an earlier day stays put',async()=>{
  const fold=await inspection();
  const days=(n:number)=>({series_json:JSON.stringify({snapshots:Array.from({length:n},()=>({})),zones:[]})});
  const latest={...view(),snapshot_index:1,snapshot_last:1,series_json:days(2).series_json};

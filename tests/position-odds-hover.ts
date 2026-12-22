@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+import { suite } from "./battery.ts";
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { ensureSes, createStore, interpretScreen } from "./platform.ts";
@@ -6,7 +7,9 @@ import { loadShell } from "@bonisoft3/omnishell/load-shell.ts";
 
 await ensureSes();
 
-Deno.test("odds inspection stays local while source changes still refresh the chart", async () => {
+const test = suite({ id: "position-odds-hover", host: "omnishell" });
+
+test("odds inspection stays local while source changes still refresh the chart", async () => {
   const app = new URL("../", import.meta.url);
   const config = await loadShell(app, { inlineSeed: false }) as {
     carriers: unknown;

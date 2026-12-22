@@ -1,10 +1,13 @@
+import { suite } from "./battery.ts";
 import {
   assertEquals,
   assertMatch,
   assertThrows,
-} from "jsr:@std/assert@1.0.11";
+} from "jsr:@std/assert@1.0.19";
 import renderNodes from "../shell/renderers/match-context-map.js";
 import { built } from "./terminal-nodes.ts";
+
+const test = suite({ id: "match-context-renderer", host: "omnishell" });
 
 const render = (value: string) => built(renderNodes(value));
 
@@ -23,7 +26,7 @@ const tags = (value: unknown): string[] => {
   );
 };
 
-Deno.test("match map keeps zero coordinates and links only validated numbers to OpenStreetMap", () => {
+test("match map keeps zero coordinates and links only validated numbers to OpenStreetMap", () => {
   const output = node([
     0,
     0,
@@ -58,7 +61,7 @@ Deno.test("match map keeps zero coordinates and links only validated numbers to 
   assertEquals(tags(output).includes("iframe"), false);
 });
 
-Deno.test("match map states missing coordinates and rejects corrupt coordinates or distance", () => {
+test("match map states missing coordinates and rejects corrupt coordinates or distance", () => {
   const missing = node([
     "",
     "",

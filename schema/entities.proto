@@ -1142,6 +1142,7 @@ message TeamOddsProgressState {
   optional string table_mode = 13 [json_name = "table_mode"];
   optional string range_from = 14 [json_name = "range_from"];
   optional string range_to = 15 [json_name = "range_to"];
+  google.protobuf.Value position_numbers = 16 [json_name = "position_numbers"];
 }
 
 message TeamPlayer {

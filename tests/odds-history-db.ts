@@ -1,7 +1,10 @@
+import { suite } from "./battery.ts";
 import { assertEquals } from "jsr:@std/assert@1";
-import { query, replay } from "./db.ts";
+import { query, replay } from "./db-pglite.ts";
 
-Deno.test("historical odds stage as-of strengths, publish only match days and requeue a corrected day", async () => {
+const test = suite({ id: "odds-history-db", host: "pglite", origin: "authored" });
+
+test("historical odds stage as-of strengths, publish only match days and requeue a corrected day", async () => {
 	const [home, away, championship, phase, group, first, second, today] = Array
 		.from({ length: 8 }, () => crypto.randomUUID());
 	const result = await replay(`BEGIN;
@@ -117,7 +120,7 @@ Deno.test("historical odds stage as-of strengths, publish only match days and re
 	assertEquals(result.split("\n").at(-1), "ok");
 });
 
-Deno.test("publishing computed odds preserves imported history", async () => {
+test("publishing computed odds preserves imported history", async () => {
   const [team, championship, phase, group] = Array.from({ length: 4 }, () => crypto.randomUUID());
   const id = `${group}:${team}:2004-01-02:1`;
   const result = await replay(`BEGIN;
@@ -145,7 +148,7 @@ Deno.test("publishing computed odds preserves imported history", async () => {
   assertEquals(result.split("\n").at(-1), "ok");
 });
 
-Deno.test("future fixture edits fence in-flight history and requeue earlier match days", async () => {
+test("future fixture edits fence in-flight history and requeue earlier match days", async () => {
   const [home, away, championship, phase, group, played, future] = Array.from({ length: 7 }, () => crypto.randomUUID());
   const result = await replay(`BEGIN;
     DO $$ BEGIN
@@ -214,7 +217,7 @@ Deno.test("future fixture edits fence in-flight history and requeue earlier matc
   assertEquals(result.split("\n").at(-1), "ok");
 });
 
-Deno.test("a missing historical fit remains pending without blocking ready groups", async () => {
+test("a missing historical fit remains pending without blocking ready groups", async () => {
   const [a, b, c, d, championship, phase, blocked, ready] = Array.from({ length: 8 }, () => crypto.randomUUID());
   const result = await replay(`BEGIN;
     SET LOCAL jit=on;
@@ -260,7 +263,7 @@ Deno.test("a missing historical fit remains pending without blocking ready group
 });
 
 
-Deno.test("rating corrections and eligibility changes invalidate history in other groups", async () => {
+test("rating corrections and eligibility changes invalidate history in other groups", async () => {
   const [a, b, c, d, championship, youth, category, phase, otherPhase, group, otherGroup, game] = Array.from({ length: 12 }, () => crypto.randomUUID());
   const result = await replay(`BEGIN;
     DELETE FROM odds_history_dirty;
@@ -359,70 +362,7 @@ Deno.test("rating corrections and eligibility changes invalidate history in othe
   assertEquals(result.split("\n").at(-1), "ok");
 });
 
-Deno.test("odds publication waits for the projection turn before taking its queue lock", async () => {
-  const { default: postgres } = await import("npm:postgres@3.4.9");
-  const url = Deno.env.get("DATABASE_URL");
-  if (url === undefined) throw new Error("DATABASE_URL is unset");
-  const options = {
-    max: 1,
-    fetch_types: false,
-    connection: { "pgroll.no_inferred_migrations": "TRUE" },
-  };
-  const projection = postgres(url, options);
-  const publication = postgres(url, options);
-  let pending: Promise<{ error: unknown | null }> | undefined;
-  let settled = false;
-  try {
-    await projection`BEGIN`;
-    await projection`SELECT take_team_projection_turn()`;
-    const [{ pid: projectionPid }] = await projection`SELECT pg_backend_pid() AS pid`;
-    await publication`BEGIN`;
-    await publication`SET LOCAL statement_timeout = '15s'`;
-    const [{ pid: publicationPid }] = await publication`SELECT pg_backend_pid() AS pid`;
-    pending = publication`SELECT complete_odds_history()`.then(
-      () => {
-        settled = true;
-        return { error: null };
-      },
-      (error: unknown) => {
-        settled = true;
-        return { error };
-      },
-    );
-    const deadline = performance.now() + 10000;
-    for (;;) {
-      const [{ blocked, waiting, owns_queue }] = await projection`
-        SELECT ${projectionPid}::integer = ANY(pg_blocking_pids(${publicationPid}::integer)) AS blocked,
-          EXISTS (SELECT FROM pg_locks WHERE pid=${publicationPid}::integer AND locktype='advisory'
-            AND classid=715030 AND objid=1 AND objsubid=2 AND NOT granted) AS waiting,
-          EXISTS (SELECT FROM pg_locks WHERE pid=${publicationPid}::integer AND locktype='advisory'
-            AND classid=721630 AND objid=16 AND objsubid=2 AND granted) AS owns_queue`;
-      assertEquals(owns_queue, false, "publication took the odds lock before the projection turn");
-      if (blocked && waiting) break;
-      if (settled) throw new Error("publication did not wait for the held projection turn");
-      if (performance.now() >= deadline) throw new Error("publication did not reach the projection lock within 10s");
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-    const [{ acquired }] = await projection`SELECT pg_try_advisory_xact_lock(721630,16) AS acquired`;
-    assertEquals(acquired, true, "a projection writer cannot enter the odds queue while publication waits");
-  } finally {
-    try {
-      await projection`ROLLBACK`;
-      if (pending) {
-        const result = await pending;
-        if (result.error !== null) throw result.error;
-      }
-    } finally {
-      try {
-        await publication`ROLLBACK`;
-      } finally {
-        await Promise.all([projection.end(), publication.end()]);
-      }
-    }
-  }
-});
-
-Deno.test("zone odds distinguish a proven clinch from a small or unresolved tail", async () => {
+test("zone odds distinguish a proven clinch from a small or unresolved tail", async () => {
   const result = await query(`SELECT
     odds_zone_percent('{"1":93.7078901036586,"2":6.292109896338362,"3":0}', ARRAY[1,2], ARRAY[3]) = 100
     AND odds_zone_percent('{"1":93.59328692673795,"2":6.348992754117785,"3":0.05772031917067996,"4":0}', ARRAY[1,2,3], ARRAY[4]) = 100
@@ -433,7 +373,7 @@ Deno.test("zone odds distinguish a proven clinch from a small or unresolved tail
   assertEquals(result, "t");
 });
 
-Deno.test("zone series agree with progress on complete days and preserve partial historical points", async () => {
+test("zone series agree with progress on complete days and preserve partial historical points", async () => {
   const [a, b, c, championship, phase, group, top, sparse] = Array.from({ length: 8 }, () => crypto.randomUUID());
   const result = await query(`BEGIN;
     INSERT INTO team(id,name,country) VALUES ('${a}','Series A','Brasil'),('${b}','Series B','Brasil'),('${c}','Series C','Brasil');

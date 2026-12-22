@@ -1,5 +1,8 @@
-import { assert, assertEquals } from "jsr:@std/assert@1.0.11";
+import { suite } from "./battery.ts";
+import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import { fixturePath } from "./addresses.ts";
+
+const test = suite({ id: "route-localization", host: "omnishell" });
 
 const shellRoot = new URL("../.pronto/shell/", import.meta.url);
 const indexConfig = JSON.parse(await Deno.readTextFile(new URL("index.json", shellRoot))) as {
@@ -21,7 +24,7 @@ const config = {
   )),
 };
 
-Deno.test("every navigable route declares an address in every site language", () => {
+test("every navigable route declares an address in every site language", () => {
   assertEquals(config.routes.filter((route: { path: string; paths?: unknown }) => route.path !== "/" && !route.paths), []);
   const locales = Object.keys(config.i18n.locales).sort();
   for (const route of config.routes) {
@@ -38,7 +41,7 @@ Deno.test("every navigable route declares an address in every site language", ()
   }
 });
 
-Deno.test("context, collection actions and record actions use one resource hierarchy", () => {
+test("context, collection actions and record actions use one resource hierarchy", () => {
   assert(!config.routes.some((route: { screen: string }) => route.screen === "campeonato-equipes"));
   for (const locale of Object.keys(config.i18n.locales)) {
     const at = (name: string): string => config.routes.find((route) => route.screen === name)!.paths![locale];
@@ -63,7 +66,7 @@ Deno.test("context, collection actions and record actions use one resource hiera
   }
 });
 
-Deno.test("nested fixture addresses resolve each resource without swapping context", async () => {
+test("nested fixture addresses resolve each resource without swapping context", async () => {
   const id = "11111111-1111-4111-8111-111111111111";
   const reads: string[] = [];
   const actual = await fixturePath(`/campeonato/${id}/equipe/${id}/jogador/${id}?lang=pt-BR#stats`, async sql => {

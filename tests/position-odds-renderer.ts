@@ -1,3 +1,4 @@
+import { suite } from "./battery.ts";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { assert, assertEquals, assertStringIncludes, assertThrows } from "jsr:@std/assert@1";
 import render from "../shell/renderers/position-odds.js";
@@ -36,7 +37,9 @@ const all = (value: string) => render(value).flatMap(walk);
 const byClass = (nodes: any[], name: string) => nodes.filter(node => node.attrs?.class?.split(" ").includes(name));
 const text = (node: any): string => typeof node === "string" ? node : (node.children ?? []).map(text).join("");
 
-Deno.test("current histogram has centered equal bins, honest zero/tiny heights and a fixed probability scale", () => {
+const test = suite({ id: "position-odds-renderer", host: "omnishell" });
+
+test("current histogram has centered equal bins, honest zero/tiny heights and a fixed probability scale", () => {
   const nodes = all(input());
   const bars = byClass(nodes, "position-odds__bar");
   assertEquals(bars.length, 4);
@@ -54,7 +57,7 @@ Deno.test("current histogram has centered equal bins, honest zero/tiny heights a
   assertEquals(render(input(chart(), { history: changedHistory, snapshot: 0, tableMode: "history" })), render(input()));
 });
 
-Deno.test("the first zone holding a position paints it, by role token or by source hex", () => {
+test("the first zone holding a position paints it, by role token or by source hex", () => {
   const bands = byClass(all(input()), "position-odds__band");
   assertEquals(bands.map(band => band.attrs.fill), ["#aabbcc", "#112233", "#aabbcc"]);
   // A source hex once kept its full light colour in dark mode beside its dimmed swatch.
@@ -72,7 +75,7 @@ Deno.test("the first zone holding a position paints it, by role token or by sour
   assertThrows(() => render(input(value)), Error, "zone is malformed");
 });
 
-Deno.test("selection is bounded and independent from the source current-position marker", () => {
+test("selection is bounded and independent from the source current-position marker", () => {
   const selected = all(input(chart(), { position: 999 }));
   assertStringIncludes(text(byClass(selected, "position-odds__bar--selected")[0]), "Position 4");
   assertEquals(byClass(selected, "position-odds__current")[0].attrs["aria-label"], "Current position: 2");
@@ -93,7 +96,7 @@ Deno.test("selection is bounded and independent from the source current-position
   assertStringIncludes(text(render(input(noCurrent, { mode: "inspector" }))[0]), "Position 3");
 });
 
-Deno.test("one semantic table shows only the current distribution or selected historical snapshot", () => {
+test("one semantic table shows only the current distribution or selected historical snapshot", () => {
   const value = input(chart(), { mode: "table", tableMode: "history", snapshot: 0, locale: "en-US" });
   const tables = all(value).filter(node => node.tag === "table");
   assertEquals(tables.length, 1);
@@ -123,7 +126,7 @@ Deno.test("one semantic table shows only the current distribution or selected hi
   assertEquals(tinyPositive.children[0].attrs.title, "1.230e-4%");
 });
 
-Deno.test("decimal percentages round without binary multiplication and compact both extremes accessibly", () => {
+test("decimal percentages round without binary multiplication and compact both extremes accessibly", () => {
   const value = chart();
   value.positions = [
     { position: 1, percent: 0, current: false, reach: "impossible" },
@@ -159,7 +162,7 @@ Deno.test("decimal percentages round without binary multiplication and compact b
   assertEquals(edgeCells[3].children[0].attrs.class, undefined);
 });
 
-Deno.test("the chances-screen cell formatter uses the same accessible compact odds output", () => {
+test("the chances-screen cell formatter uses the same accessible compact odds output", () => {
   const tiny: any = render(["0.0000004", "en-US", "compact-percent"].join("\u001f"))[0];
   assertEquals(text(tiny), "0.6..4%");
   assertEquals(tiny.attrs.title, "0.[06]4%");
@@ -177,7 +180,7 @@ Deno.test("the chances-screen cell formatter uses the same accessible compact od
   assertThrows(() => render(["101", "en-US", "compact-percent"].join("\u001f")), Error, "out of range");
 });
 
-Deno.test("absent odds and history say so; malformed ones fail loudly", () => {
+test("absent odds and history say so; malformed ones fail loudly", () => {
   for (const absent of [{}, { positions: [] }]) assertStringIncludes(text(render(input(absent))[0]), "Unavailable");
   for (const invalid of ["{", { positions: [{ position: 0, percent: 20 }] },
     { positions: [{ position: 1, percent: 20 }, { position: 1, percent: 80 }] },
@@ -193,7 +196,7 @@ Deno.test("absent odds and history say so; malformed ones fail loudly", () => {
   ]) assertThrows(() => render(input(chart(), { mode: "table", tableMode: "history", history: malformed })));
 });
 
-Deno.test("an inclusive final-position range totals its odds; a partial, reversed or outside range says so", () => {
+test("an inclusive final-position range totals its odds; a partial, reversed or outside range says so", () => {
   const selection = (from: string, to: string, locale = "en-GB") =>
     byClass(all(input(chart(), { from, to, locale })), "position-odds__selection");
   assertEquals(selection("", "").length, 0);
@@ -207,7 +210,7 @@ Deno.test("an inclusive final-position range totals its odds; a partial, reverse
   }
 });
 
-Deno.test("renderer evaluates in the sandbox and keeps untrusted source text inert through the safe builder", async () => {
+test("renderer evaluates in the sandbox and keeps untrusted source text inert through the safe builder", async () => {
   const caged = await evaluateRole(await Deno.readTextFile(new URL("../shell/renderers/position-odds.js", import.meta.url)), "renderer");
   for (const mode of ["graph", "table", "inspector"]) {
     const value = input(chart(), { mode });
@@ -231,7 +234,7 @@ Deno.test("renderer evaluates in the sandbox and keeps untrusted source text ine
   }
 });
 
-Deno.test("current zone cells distinguish a sub-ULP outside chance from a clinch", () => {
+test("current zone cells distinguish a sub-ULP outside chance from a clinch", () => {
   const cell = (mode: string, outside: string) => render(["100", "en-US", mode, outside].join("\u001f"))[0] as any;
   assertEquals(cell("compact-percent", "1e-40").attrs.title, "99.[39]9%");
   assertEquals(text(cell("exact-number", "1e-40")), "99." + "9".repeat(40));

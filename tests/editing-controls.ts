@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import { suite } from "./battery.ts";
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@1.0.11";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { evaluateRole, batched, interpretScreen, parseFilter, parseLimit } from "./platform.ts";
@@ -223,7 +224,9 @@ async function mountScreen(
   };
 }
 
-Deno.test("editing adapters preserve zero, null and typed references", async () => {
+const test = suite({ id: "editing-controls", host: "omnishell" });
+
+test("editing adapters preserve zero, null and typed references", async () => {
   const adapters = new Map();
   for (const name of adapterNames) {
     adapters.set(
@@ -247,7 +250,7 @@ Deno.test("editing adapters preserve zero, null and typed references", async () 
   assertEquals(adapters.get("editing-text").parse("  João  "), "João");
 });
 
-Deno.test("the UTC kickoff adapter converts offsets and validates native local datetimes", async () => {
+test("the UTC kickoff adapter converts offsets and validates native local datetimes", async () => {
   const adapter = await evaluateRole(
     await Deno.readTextFile(
       new URL("shell/handlers/editing-timestamp.js", app),
@@ -294,7 +297,7 @@ Deno.test("the UTC kickoff adapter converts offsets and validates native local d
   ) assertThrows(() => adapter.format(value), Error, "Invalid kickoff instant");
 });
 
-Deno.test("played requires two known scores including zero after clearing the other side", async () => {
+test("played requires two known scores including zero after clearing the other side", async () => {
   const played = positional(await evaluateRole(
     await Deno.readTextFile(new URL("shell/handlers/editing-played.js", app)),
     "handler",
@@ -321,7 +324,7 @@ Deno.test("played requires two known scores including zero after clearing the ot
   );
 });
 
-Deno.test("editing item templates have exactly one root and immutable merge offers create only", async () => {
+test("editing item templates have exactly one root and immutable merge offers create only", async () => {
   for (const screen of screens) {
     const { document } = parseHTML(await source(screen));
     const visit = (scope: ParentNode) => {
@@ -357,7 +360,7 @@ Deno.test("editing item templates have exactly one root and immutable merge offe
   assertEquals(forms[0].dataset.action, "create");
 });
 
-Deno.test({
+test({
   name:
     "editing routes hide every mutation from readers without an Editor grant",
   sanitizeOps: false,
@@ -378,7 +381,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+test({
   name:
     "a match form submits paired typed scores and derived played through ordinary native CRUD",
   sanitizeOps: false,
@@ -451,7 +454,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+test({
   name:
     "a bounded asynchronous reference retains an existing selection outside the first forty choices",
   sanitizeOps: false,
@@ -531,7 +534,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+test({
   name:
     "native catalogue create and update retain the typed record when dependent deletion is refused",
   sanitizeOps: false,

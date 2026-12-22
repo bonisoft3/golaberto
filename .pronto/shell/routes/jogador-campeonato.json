@@ -20,6 +20,12 @@
     "handlers": [
       "shell/handlers/page-value.js"
     ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/catalog.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
     "renderers": [
       "shell/renderers/appearance-off.js",
       "shell/renderers/match-final-score.js",
@@ -31,12 +37,6 @@
       "shell/renderers/player-rate-per90.js",
       "shell/renderers/player-position.js",
       "shell/renderers/player-event-label.js"
-    ],
-    "shared": [
-      "shell/shared/chrome.css",
-      "shell/shared/catalog.css",
-      "shell/shared/games.css",
-      "shell/shared/team.css"
     ],
     "html": "shell/screens/jogador-campeonato.html",
     "css": "shell/screens/jogador-campeonato.css"

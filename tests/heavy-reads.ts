@@ -1,9 +1,12 @@
 // Page reads that were recomputed per request, against the cluster's
 // Postgres; every fixture is rolled back.
+import { suite } from "./battery.ts";
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { query } from "./db.ts";
+import { query } from "./db-pglite.ts";
 
-Deno.test("a player's games keep a player-first plan once PostgREST's statement goes generic", async () => {
+const test = suite({ id: "heavy-reads", host: "pglite", origin: "authored" });
+
+test("a player's games keep a player-first plan once PostgREST's statement goes generic", async () => {
   // A generic plan has no selectivity for `category_key LIKE $3`: a player's
   // games were planned from every championship, 0.5-0.8 s against 1 ms.
   const plan = await query(`BEGIN;
@@ -20,7 +23,7 @@ Deno.test("a player's games keep a player-first plan once PostgREST's statement 
   assert(/Index Cond: \(id = a\.game_id\)/.test(plan), plan);
 });
 
-Deno.test("a user's counts follow comments and edits without scanning them on read", async () => {
+test("a user's counts follow comments and edits without scanning them on read", async () => {
   const [user, champ, phase, home, away, game] = Array.from({ length: 6 }, () => crypto.randomUUID());
   const counts = `SELECT comment_count||'/'||edit_count||'/'||(last_edit_at IS NOT NULL) FROM user_directory WHERE id='${user}'`;
   const output = await query(`BEGIN;
@@ -50,7 +53,7 @@ Deno.test("a user's counts follow comments and edits without scanning them on re
   assertEquals(output.split("\n"), ["0/0/false", "3/3/true", "2/3/true"]);
 });
 
-Deno.test("a player directory read uses maintained entries without joining player, rating or geography on read", async () => {
+test("a player directory read uses maintained entries without joining player, rating or geography on read", async () => {
   const player = crypto.randomUUID();
   const alias = `Alias-${player.slice(0, 8)}`;
   const row = `SELECT name||'/'||coalesce(rating::text,'none')||'/'||country_id||'/'||position_key FROM player_directory WHERE id='${player}'`;

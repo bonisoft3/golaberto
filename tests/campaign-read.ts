@@ -1,6 +1,9 @@
+import { suite } from "./battery.ts";
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1";
 
-import { query as psql } from "./db.ts";
+import { query as psql } from "./db-pglite.ts";
+
+const test = suite({ id: "campaign-read", host: "pglite", origin: "authored" });
 
 type Plan = {
   "Node Type": string;
@@ -18,7 +21,7 @@ const nodes = (
 // Campaign history was computed on every read, ranking each round of the whole
 // group: a full archive's league page spent 1.4 s per read at the edge. It is
 // now stored per group and refreshed by the team-chart queue's drain.
-Deno.test("campaign history ranks the whole group, follows source edits through the queue, and reads by index", async () => {
+test("campaign history ranks the whole group, follows source edits through the queue, and reads by index", async () => {
   const [a, b, c, d, champ, phase, group, otherPhase, otherGroup] = Array.from({
     length: 9,
   }, () => crypto.randomUUID());
@@ -153,7 +156,7 @@ Deno.test("campaign history ranks the whole group, follows source edits through 
   }
 });
 
-Deno.test("home feed computed relationships retain the guest reader's access", async () => {
+test("home feed computed relationships retain the guest reader's access", async () => {
   const [home, away, champ, phase, game] = Array.from({ length: 5 }, () => crypto.randomUUID());
   const output = await psql(`BEGIN;
     INSERT INTO team(id,name,country) VALUES ('${home}','Feed home','Brasil'),('${away}','Feed away','Brasil');

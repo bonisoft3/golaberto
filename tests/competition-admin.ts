@@ -1,5 +1,8 @@
+import { suite } from "./battery.ts";
 import { assertEquals, assertRejects } from "jsr:@std/assert@1";
-import { query } from "./db.ts";
+import { query } from "./db-pglite.ts";
+
+const test = suite({ id: "competition-admin", host: "pglite", origin: "authored" });
 
 const identity = (user: string, guest = false) =>
   `RESET ROLE;
@@ -65,7 +68,7 @@ const refusal = async (script: string, code: string) => {
   assertEquals((error as Error & { code: string }).code, code);
 };
 
-Deno.test("competition CRUD requires a signed-in editor and preserves attribution", async () => {
+test("competition CRUD requires a signed-in editor and preserves attribution", async () => {
   const f = fixture();
   const [champ, phase, group, zone, member] = Array.from(
     { length: 5 },
@@ -141,7 +144,7 @@ Deno.test("competition CRUD requires a signed-in editor and preserves attributio
   );
 });
 
-Deno.test("zones canonicalize sparse positive positions and reject ambiguous memberships", async () => {
+test("zones canonicalize sparse positive positions and reject ambiguous memberships", async () => {
   const f = fixture();
   assertEquals(
     await query(
@@ -168,7 +171,7 @@ Deno.test("zones canonicalize sparse positive positions and reject ambiguous mem
   );
 });
 
-Deno.test("a private phase clone copies structure and rules exactly once without matches or registrations", async () => {
+test("a private phase clone copies structure and rules exactly once without matches or registrations", async () => {
   const f = fixture();
   const command = crypto.randomUUID();
   const insert = `INSERT INTO phase_clone(id,source_phase_id,name,begins,ends)
@@ -218,7 +221,7 @@ const cached = (f: ReturnType<typeof fixture>) =>
     ('${f.group}:${f.home}:2026-02-01:1','${f.group}','${f.home}','2026-02-01',1,20,'imported'),
     ('${f.group}:${f.home}:2026-02-01:3','${f.group}','${f.home}','2026-02-01',3,30,'imported'),
     ('${f.group}:${f.home}:2026-02-01:5','${f.group}','${f.home}','2026-02-01',5,10,'imported');`;
-Deno.test("moving membership or a match invalidates both scopes while retaining probability snapshots", async () => {
+test("moving membership or a match invalidates both scopes while retaining probability snapshots", async () => {
   const f = fixture();
   for (
     const change of [
@@ -240,7 +243,7 @@ Deno.test("moving membership or a match invalidates both scopes while retaining 
 
 // Inserts and group moves once cleared every sibling group, which no recount
 // then restored: a group event recounts that group alone.
-Deno.test("new rows and a moved group leave other groups' standings and chances in place", async () => {
+test("new rows and a moved group leave other groups' standings and chances in place", async () => {
   const f = fixture();
   const added = crypto.randomUUID();
   await query(
@@ -262,7 +265,7 @@ Deno.test("new rows and a moved group leave other groups' standings and chances 
   );
 });
 
-Deno.test("a stale standings publication cannot restore a removed member and a current recount succeeds", async () => {
+test("a stale standings publication cannot restore a removed member and a current recount succeeds", async () => {
   const f = fixture();
   await query(`BEGIN;${f.setup}${cached(f)}
     -- A setting, not a temp table: pgroll records DDL in its ledger, and
@@ -290,7 +293,7 @@ Deno.test("a stale standings publication cannot restore a removed member and a c
         THEN RAISE EXCEPTION 'the current recount did not publish exactly current membership'; END IF;
     END $$;ROLLBACK;`);
 });
-Deno.test("sparse historical zone charts sum selected positions and retain the missing-position gap", async () => {
+test("sparse historical zone charts sum selected positions and retain the missing-position gap", async () => {
   const f = fixture();
   await query(`BEGIN;${f.setup}${cached(f)}
     DO $$ DECLARE chart jsonb; BEGIN
@@ -301,7 +304,7 @@ Deno.test("sparse historical zone charts sum selected positions and retain the m
     END $$;ROLLBACK;`);
 });
 
-Deno.test("moving a game or its phase clears former player scopes for a full career recount", async () => {
+test("moving a game or its phase clears former player scopes for a full career recount", async () => {
   const f = fixture();
   for (
     const change of [
@@ -321,7 +324,7 @@ Deno.test("moving a game or its phase clears former player scopes for a full car
   }
 });
 
-Deno.test("deleting an attribution account preserves competition archive records", async () => {
+test("deleting an attribution account preserves competition archive records", async () => {
   const f = fixture();
   const created = crypto.randomUUID();
   await query(`BEGIN;${f.setup}${identity(f.actor)}

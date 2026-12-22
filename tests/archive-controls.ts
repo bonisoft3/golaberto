@@ -1,3 +1,4 @@
+import { suite } from "./battery.ts";
 import { assertEquals, assertThrows } from "jsr:@std/assert@1.0.19";
 import { evaluateRole } from "./platform.ts";
 
@@ -6,7 +7,9 @@ import { evaluateRole } from "./platform.ts";
 // deno-lint-ignore no-explicit-any
 const positional = (leaf: any) => (state: any, event?: any, ...rest: any[]) => leaf({ context: state, event }, ...rest);
 
-Deno.test("archive calendar weeks retain civil dates across leap years and ISO year boundaries", async () => {
+const test = suite({ id: "archive-controls", host: "omnishell" });
+
+test("archive calendar weeks retain civil dates across leap years and ISO year boundaries", async () => {
   const handler = positional(await evaluateRole(
     await Deno.readTextFile(
       new URL("../shell/handlers/archive-week.js", import.meta.url),
@@ -44,7 +47,7 @@ Deno.test("archive calendar weeks retain civil dates across leap years and ISO y
   }
 });
 
-Deno.test("archive round filters preserve all rounds when cleared and reject invalid integer queries", async () => {
+test("archive round filters preserve all rounds when cleared and reject invalid integer queries", async () => {
   const handler = positional(await evaluateRole(
     await Deno.readTextFile(
       new URL("../shell/handlers/archive-round.js", import.meta.url),

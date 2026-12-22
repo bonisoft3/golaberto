@@ -555,17 +555,26 @@ DO $$ BEGIN
 END $$;
 SQL
 
-pronto_replay_generated() (
-  mode=$1
+# The re-runnable steps not yet replayed this run, in their own order, up
+# to the first sorting at or past $2 where it is given: a pending step
+# runs after the replayed steps below it, as a fresh database applies
+# them, and never before a step one below it depends on (validations
+# follow the machines whatever their digits).
+replayed=' '
+pronto_replay_generated() {
+  replay_mode=$1
+  replay_bound=${2:-}
   set --
-  for f in /docker-entrypoint-initdb.d/000_extensions.sql /docker-entrypoint-initdb.d/005_create_tables.sql /docker-entrypoint-initdb.d/006_policies.sql /docker-entrypoint-initdb.d/007_txid.sql /docker-entrypoint-initdb.d/008_publication.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_functions.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_machines.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_validations.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_mecha_actors.sql /docker-entrypoint-initdb.d/802_signals.sql; do
-    case ' 003_rls.sql 004_types.sql 005_create_tables.sql 006_policies.sql 008_publication.sql 009_functions.sql 063_mecha_actors.sql 010_game_days.sql 011_comment_writes.sql 012_editor_writes.sql 013_home_games.sql 014_home_championships.sql 015_home_performance.sql 016_matches_performance.sql 017_game_countries.sql 018_route_performance.sql 019_normalized_game_flags.sql 020_home_reference_order.sql 021_home_highlights.sql 022_recent_championships.sql 023_search_collation.sql 024_team_directory.sql 025_search_letter_equivalences.sql 026_team_geography.sql 027_team_directory_type.sql 028_team_profiles.sql 029_team_enrichment.sql 030_campaign_read.sql 031_readable_addresses.sql 032_archive_compatibility.sql 034_idempotent_odds_capture.sql 035_read_parity.sql 036_editing_parity.sql 037_competition_admin.sql 038_match_context.sql 039_match_probability.sql 040_community.sql 041_native_media.sql 042_team_odds_progress.sql 043_queued_odds_refresh.sql 044_heavy_reads.sql 045_drain_feed.sql 046_team_projection_turn.sql 047_home_games_at_read.sql 048_matches_start.sql 049_match_rating_history_bound.sql 050_home_feed_relationships.sql 051_home_feed_relationship_names.sql 052_sofascore_sync.sql 053_sofascore_apply.sql 054_fixture_availability.sql 055_sofa_seats.sql 062_player_directory_read.sql 066_user_directory_read.sql 067_zone_chance_outside.sql 900_seed.sql ' in *" ${f##*/} "*) continue ;; esac
-    if [ -f "$f" ]; then
-      set -- "$@" "$f"
-    fi
+  for step in /docker-entrypoint-initdb.d/000_extensions.sql /docker-entrypoint-initdb.d/005_create_tables.sql /docker-entrypoint-initdb.d/006_policies.sql /docker-entrypoint-initdb.d/007_txid.sql /docker-entrypoint-initdb.d/008_publication.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_functions.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_machines.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_validations.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_mecha_actors.sql /docker-entrypoint-initdb.d/800_schedule.sql /docker-entrypoint-initdb.d/801_schedule_seed.sql /docker-entrypoint-initdb.d/802_signals.sql; do
+    case ' 003_rls.sql 004_types.sql 005_create_tables.sql 006_policies.sql 008_publication.sql 009_functions.sql 063_mecha_actors.sql 010_game_days.sql 011_comment_writes.sql 012_editor_writes.sql 013_home_games.sql 014_home_championships.sql 015_home_performance.sql 016_matches_performance.sql 017_game_countries.sql 018_route_performance.sql 019_normalized_game_flags.sql 020_home_reference_order.sql 021_home_highlights.sql 022_recent_championships.sql 023_search_collation.sql 024_team_directory.sql 025_search_letter_equivalences.sql 026_team_geography.sql 027_team_directory_type.sql 028_team_profiles.sql 029_team_enrichment.sql 030_campaign_read.sql 031_readable_addresses.sql 032_archive_compatibility.sql 034_idempotent_odds_capture.sql 035_read_parity.sql 036_editing_parity.sql 037_competition_admin.sql 038_match_context.sql 039_match_probability.sql 040_community.sql 041_native_media.sql 042_team_odds_progress.sql 043_queued_odds_refresh.sql 044_heavy_reads.sql 045_drain_feed.sql 046_team_projection_turn.sql 047_home_games_at_read.sql 048_matches_start.sql 049_match_rating_history_bound.sql 050_home_feed_relationships.sql 051_home_feed_relationship_names.sql 052_sofascore_sync.sql 053_sofascore_apply.sql 054_fixture_availability.sql 055_sofa_seats.sql 062_player_directory_read.sql 066_user_directory_read.sql 067_zone_chance_outside.sql 900_seed.sql ' in *" ${step##*/} "*) continue ;; esac
+    case "$replayed" in *" ${step##*/} "*) continue ;; esac
+    [ -f "$step" ] || continue
+    if [ -n "$replay_bound" ] && ! expr "x${step##*/}" \< "x$replay_bound" >/dev/null; then break; fi
+    set -- "$@" "$step"
+    replayed="$replayed${step##*/} "
   done
-  pronto_generated_set "$mode" "$@"
-)
+  if [ $# -gt 0 ]; then pronto_generated_set "$replay_mode" "$@"; fi
+}
 marker=$(psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -XtAc "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = current_database()")
 if [ "$marker" = "pronto initdb" ]; then
   echo "initdb: already built"
@@ -577,13 +586,14 @@ if [ "$marker" = "pronto initdb" ]; then
       case "$base" in *seed*) continue ;; esac
       case ' 003_rls.sql 004_types.sql 005_create_tables.sql 006_policies.sql 008_publication.sql 009_functions.sql 063_mecha_actors.sql 010_game_days.sql 011_comment_writes.sql 012_editor_writes.sql 013_home_games.sql 014_home_championships.sql 015_home_performance.sql 016_matches_performance.sql 017_game_countries.sql 018_route_performance.sql 019_normalized_game_flags.sql 020_home_reference_order.sql 021_home_highlights.sql 022_recent_championships.sql 023_search_collation.sql 024_team_directory.sql 025_search_letter_equivalences.sql 026_team_geography.sql 027_team_directory_type.sql 028_team_profiles.sql 029_team_enrichment.sql 030_campaign_read.sql 031_readable_addresses.sql 032_archive_compatibility.sql 034_idempotent_odds_capture.sql 035_read_parity.sql 036_editing_parity.sql 037_competition_admin.sql 038_match_context.sql 039_match_probability.sql 040_community.sql 041_native_media.sql 042_team_odds_progress.sql 043_queued_odds_refresh.sql 044_heavy_reads.sql 045_drain_feed.sql 046_team_projection_turn.sql 047_home_games_at_read.sql 048_matches_start.sql 049_match_rating_history_bound.sql 050_home_feed_relationships.sql 051_home_feed_relationship_names.sql 052_sofascore_sync.sql 053_sofascore_apply.sql 054_fixture_availability.sql 055_sofa_seats.sql 062_player_directory_read.sql 066_user_directory_read.sql 067_zone_chance_outside.sql 900_seed.sql ' in
         *" $base "*) ;;
-        *) case "$base" in 000_extensions.sql|005_create_tables.sql|006_policies.sql|007_txid.sql|008_publication.sql|[0-7][0-9][0-9]_functions.sql|[0-7][0-9][0-9]_machines.sql|[0-7][0-9][0-9]_validations.sql|[0-7][0-9][0-9]_mecha_actors.sql|802_signals.sql) continue ;; esac ;;
+        *) case "$base" in 000_extensions.sql|005_create_tables.sql|006_policies.sql|007_txid.sql|008_publication.sql|[0-7][0-9][0-9]_functions.sql|[0-7][0-9][0-9]_machines.sql|[0-7][0-9][0-9]_validations.sql|[0-7][0-9][0-9]_mecha_actors.sql|800_schedule.sql|802_signals.sql) continue ;; esac ;;
       esac
       applied=$(psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -XtA -v name="$base" <<'SQL'
 SELECT count(*) FROM public._pronto_migrations WHERE name = :'name';
 SQL
 )
       if [ "$applied" = "0" ]; then
+        pronto_replay_generated apply "$base"
         echo "Applying pending migration $f..."
         psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X -f "$f"
         psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X -v name="$base" <<'SQL'
@@ -592,7 +602,13 @@ SQL
       fi
     done
   fi
+  interleaved=$replayed
   pronto_replay_generated apply
+  # The whole set's digest, as an unchanged restart computes it.
+  if [ "$interleaved" != ' ' ]; then
+    replayed=' '
+    pronto_replay_generated record
+  fi
 else
   psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X -c "CREATE TABLE IF NOT EXISTS public._pronto_migrations (name text primary key, applied_at timestamptz default now())"
   docker_process_sql() { psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X "$@"; }
@@ -728,10 +744,12 @@ COPY --parents .bayt/process-compose.yaml .pronto/docker/*.yaml computations/sta
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
 RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+USER 65534:65534
 FROM scratch AS release-docker_srcs
 COPY --from=release-docker_ctxs /monorepo /monorepo
 COPY --from=golaberto-database_srcs /monorepo /monorepo
 COPY --from=golaberto-caddy_srcs /monorepo /monorepo
+USER 65534:65534
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS release-docker_bayt_ctxs
 ARG BAYT_DIR
@@ -741,6 +759,7 @@ COPY --parents .bayt/compose.release-docker.yaml .bayt/Dockerfile.release-docker
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
 RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+USER 65534:65534
 FROM scratch AS release-docker_bayt
 COPY --from=release-docker_bayt_ctxs /monorepo /monorepo
 COPY --from=golaberto-database_bayt /monorepo /monorepo
@@ -762,3 +781,4 @@ COPY --from=golaberto-compute_bayt /monorepo /monorepo
 COPY --from=golaberto-risingwave_bayt /monorepo /monorepo
 COPY --from=golaberto-sofascore-appliance_bayt /monorepo /monorepo
 COPY --from=golaberto-served_bayt /monorepo /monorepo
+USER 65534:65534

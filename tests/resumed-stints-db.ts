@@ -1,7 +1,10 @@
+import { suite } from "./battery.ts";
 import { assertEquals } from "jsr:@std/assert@1";
-import { replay } from "./db.ts";
+import { replay } from "./db-pglite.ts";
 
-Deno.test("a resumed appearance counts both intervals and refuses an overlapping second one", async () => {
+const test = suite({ id: "resumed-stints-db", host: "pglite", origin: "authored" });
+
+test("a resumed appearance counts both intervals and refuses an overlapping second one", async () => {
   const [home, away, championship, phase, game, player, appearance] = Array.from({ length: 7 }, () => crypto.randomUUID());
   const result = await replay(`BEGIN;
     INSERT INTO team(id,name,country) VALUES ('${home}','Stint home','Brasil'),('${away}','Stint away','Brasil');

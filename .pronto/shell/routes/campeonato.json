@@ -21,6 +21,11 @@
   "files": {
     "adapters": [],
     "handlers": [],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
     "renderers": [
       "shell/renderers/zone-positions.js",
       "shell/renderers/match-final-score.js",
@@ -28,11 +33,6 @@
       "shell/renderers/team-badge.js",
       "shell/renderers/country-flag.js",
       "shell/renderers/geography-label.js"
-    ],
-    "shared": [
-      "shell/shared/chrome.css",
-      "shell/shared/games.css",
-      "shell/shared/team.css"
     ],
     "html": "shell/screens/campeonato.html",
     "css": "shell/screens/campeonato.css"

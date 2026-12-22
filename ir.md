@@ -13586,9 +13586,9 @@ One team's recorded finishing-position distribution in one group: at most 360 wh
 
 
 
-**durability** tab **access** — **id** 0x99ef78c734c07674 **level** ephemeral **delivery** exactly-once  15 fields · 0 referrers · 1 machine  
+**durability** tab **access** — **id** 0x99ef78c734c07674 **level** ephemeral **delivery** exactly-once  16 fields · 0 referrers · 1 machine  
 
-fields id*pk* group\_id team\_id state*⚙* zone\_id snapshot\_index snapshot\_last pointer\_x series\_json current\_json position\_number position\_last table\_mode range\_from range\_to  
+fields id*pk* group\_id team\_id state*⚙* zone\_id snapshot\_index snapshot\_last pointer\_x series\_json current\_json position\_number position\_last table\_mode range\_from range\_to position\_numbers  
 
 <details><summary>all fields, with their metadata</summary>
 
@@ -13609,6 +13609,7 @@ fields id*pk* group\_id team\_id state*⚙* zone\_id snapshot\_index snapshot\_l
 | 13 | table\_mode | string |  | this in \['current', 'history'\] | default: 'current' |
 | 14 | range\_from | string |  | this.size() \<= 12 | default: ''; selected final-position lower bound, as typed; the chart judges it |
 | 15 | range\_to | string |  | this.size() \<= 12 | default: ''; selected final-position upper bound, as typed; the chart judges it |
+| 16 | position\_numbers | json |  | type(this) == list && size(this) \<= 10000 && this.all(e1, e1 == int(e1) && e1 \>= 1 && e1 \<= 10000) |  |
 
  
 
@@ -13634,7 +13635,7 @@ ir: "TeamOddsProgressState"
 id: "0x99ef78c734c07674"
 table: "team_odds_progress_state"
 durability: "tab"
-fields [15]
+fields [16]
   0 id
     name: "id"
     ordinal: 1
@@ -13761,6 +13762,14 @@ fields [15]
     required: true
     default: "''"
     cel: "this.size() <= 12"
+  15 position_numbers
+    name: "position_numbers"
+    ordinal: 16
+    retired: false
+    type: "json"
+    pk: false
+    required: true
+    cel: "type(this) == list && size(this) <= 10000 && this.all(e1, e1 == int(e1) && e1 >= 1 && e1 <= 10000)"
 seed: [0]
 level: "ephemeral"
 server: false
@@ -13783,7 +13792,7 @@ cel {3}
     table_mode [2]
       0: "current"
       1: "history"
-  bounds {7}
+  bounds {8}
     snapshot_index {2}
       intMin: -1
       intMax: 359
@@ -13803,6 +13812,13 @@ cel {3}
       sizeMax: 12
     range_to {1}
       sizeMax: 12
+    position_numbers {3}
+      kind: "array"
+      maxItems: 10000
+      items {3}
+        kind: "integer"
+        intMin: 1
+        intMax: 10000
 uniques [0]
 validations {0}
 ```

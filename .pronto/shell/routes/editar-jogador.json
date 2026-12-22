@@ -27,14 +27,14 @@
       "shell/handlers/editing-choice-event.js",
       "shell/handlers/search-key.js"
     ],
-    "renderers": [
-      "shell/renderers/media-image.js"
-    ],
     "shared": [
       "shell/shared/chrome.css",
       "shell/shared/games.css",
       "shell/shared/editing.css",
       "shell/shared/community.css"
+    ],
+    "renderers": [
+      "shell/renderers/media-image.js"
     ],
     "html": "shell/screens/editar-jogador.html",
     "css": "shell/screens/editar-jogador.css"

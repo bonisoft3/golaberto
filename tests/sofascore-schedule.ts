@@ -1,3 +1,4 @@
+import { verification } from "@bonisoft3/pronto/verification-files.ts";
 import { suite } from "./battery.ts";
 const testCase = suite({ id: "sofascore-schedule", host: "reducer", origin: "authored" });
 
@@ -7,7 +8,6 @@ import { executeMecha, type Machine, walk } from "./platform.ts";
 // The schedule's machines as pronto emitted them, stepped in the executor
 // PLV8 runs.
 const APP = new URL("../", import.meta.url);
-const emitted = async <T>(path: string) => JSON.parse(await Deno.readTextFile(new URL(path, APP))) as T;
 const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 // ScheduleTest's instant.
 const NOW = Date.parse("2026-10-27T12:00:00Z");
@@ -15,12 +15,10 @@ const NOW = Date.parse("2026-10-27T12:00:00Z");
 type Spec = Machine & { name: string };
 type State = Record<string, unknown> & { phase: string; due: number };
 type Answer = { kind: string; state?: State; reason?: string; actions?: { type: string; params: { delay?: number } }[] };
-const reducers = (await emitted<{ reducers: Record<string, Spec> }>(".pronto/check-inputs.json")).reducers;
-const compiled = await emitted<Record<string, { source: string }>>(".pronto/mecha-reducers.json");
+const reducers = await (await verification(APP)).reducers<Spec>();
 const machine = (name: string) => {
-  const spec = reducers[name];
-  const source = compiled[name]?.source;
-  if (!spec || !source) throw new Error(`unknown mecha machine ${name}`);
+  if (!Object.hasOwn(reducers, name)) throw Error("missing schedule reducer " + name);
+  const { declaration: spec, compiled: { source } } = reducers[name];
   const run = (input: unknown) => executeMecha(source, spec.fuel, input) as Promise<Answer>;
   const spawn = async (payload: unknown, now = NOW) =>
     (await run({ initialize: true, payload, viewers: [], context: { tier: "mecha", now } })).state!;

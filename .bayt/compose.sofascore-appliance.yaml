@@ -2,6 +2,8 @@
 services:
   golaberto-sofascore-appliance:
     build:
+      additional_contexts:
+        golaberto-sofascore-fetch-build: service:golaberto-sofascore-fetch-build
       context: ".."
       dockerfile: .bayt/Dockerfile.sofascore-appliance
       target: sofascore-appliance
@@ -12,18 +14,18 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/golaberto}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-sofascore-appliance
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-sofascore-appliance
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-sofascore-appliance,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
+        output:
+        - type=${BAYT_COMPOSE_OUTPUT:-docker}
     image: bayt-golaberto-sofascore-appliance:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
-    scale: 0
-  golaberto-sofascore-appliance_srcs:
-    build:
-      context: ".."
-      dockerfile: .bayt/Dockerfile.sofascore-appliance
-      target: sofascore-appliance_srcs
-      args:
-        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/golaberto}
-        BUILDKIT_SYNTAX: >-
-          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
-    image: bayt-golaberto-sofascore-appliance_srcs:latest
     scale: 0
   golaberto-sofascore-appliance_bayt:
     build:
@@ -34,5 +36,14 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/golaberto}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-golaberto-sofascore-appliance_bayt
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-golaberto-sofascore-appliance_bayt
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-golaberto-sofascore-appliance_bayt,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
     image: bayt-golaberto-sofascore-appliance_bayt:latest
     scale: 0

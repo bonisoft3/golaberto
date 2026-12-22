@@ -2,11 +2,7 @@
 
 package golaberto
 
-import (
-	"strings"
-
-	pronto "github.com/bonisoft3/pronto"
-)
+import "strings"
 
 _matchProbabilitySql:     string @embed(file="services/database/sql/039_match_probability.sql", type=text)
 _matchProbabilityUpgrade: strings.Replace(strings.Replace(_matchProbabilitySql, "\nBEGIN;\n", "\n", -1), "\nCOMMIT;\n", "\n", -1)
@@ -92,10 +88,9 @@ code: state: migrations: "039_match_probability": {
 	operations: [{sql: {up: _matchProbabilityUpgrade, onComplete: true}}]
 }
 
-loop: surface: checks: "match-probability-renderer": {
-	verb: "test"
-	cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) --allow-read --allow-env tests/match-probability-renderer.ts tests/match-probability-events.ts"]
-	note: "Rails probability vectors, individually editable scenarios and accessible Jessie SVG output stay pure and bounded"
+_authored: "match-probability-renderer": {
+	files: "tests/match-probability-renderer.ts tests/match-probability-events.ts"
+	note:  "Rails probability vectors, individually editable scenarios and accessible Jessie SVG output stay pure and bounded"
 }
 
 code: meta: tests: "test-match-probability": {

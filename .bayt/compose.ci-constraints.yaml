@@ -47,7 +47,6 @@ services:
         golaberto-check-constraints_srcs: service:golaberto-check-constraints_srcs
         golaberto-check-constraints_bayt: service:golaberto-check-constraints_bayt
         golaberto-sofascore_srcs: service:golaberto-sofascore_srcs
-        golaberto-sofascore-appliance_srcs: service:golaberto-sofascore-appliance_srcs
         golaberto-caddy_srcs: service:golaberto-caddy_srcs
         golaberto-airlock_srcs: service:golaberto-airlock_srcs
         golaberto-served-source_srcs: service:golaberto-served-source_srcs
@@ -62,7 +61,7 @@ services:
         golaberto-airlock-mesh_srcs: service:golaberto-airlock-mesh_srcs
         golaberto-setup_srcs: service:golaberto-setup_srcs
         bayt: >-
-          ${BAYT_RUNTIME:-docker-image://bonitao/bayt-runtime:1.7.0@sha256:1b79d641cfd960fd5a078a621e7d9c163c1dc0c44ebab3b9a37d75afcd76b9f8}
+          ${BAYT_RUNTIME:-docker-image://bonitao/bayt-runtime:1.12.0@sha256:63c57059f211c7a7fbfc2991123fed86db8ffcc842e000ab845897387c10f6b3}
         workspaceroot-pronto-sources_srcs: >-
           ${MONOREPO_COMPOSE_MODE:-docker-image://busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223}${MONOREPO_COMPOSE_MODE:+:workspaceroot-pronto-sources_srcs}
         libraries_mecha-database-image_bayt: >-
@@ -142,6 +141,17 @@ services:
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
         MONOREPO_COMPOSE_MODE: ${MONOREPO_COMPOSE_MODE:-}
         BAYT_RUNTIME: ${BAYT_RUNTIME:-}
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-ci-constraints
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-ci-constraints
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-ci-constraints,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
+        output:
+        - type=${BAYT_COMPOSE_OUTPUT:-docker}
     image: bayt-golaberto-ci-constraints:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
     secrets:
     - docker_host
@@ -169,7 +179,6 @@ services:
       additional_contexts:
         golaberto-check-constraints_bayt: service:golaberto-check-constraints_bayt
         golaberto-sofascore_bayt: service:golaberto-sofascore_bayt
-        golaberto-sofascore-appliance_bayt: service:golaberto-sofascore-appliance_bayt
         golaberto-caddy_bayt: service:golaberto-caddy_bayt
         golaberto-airlock_bayt: service:golaberto-airlock_bayt
         golaberto-served-source_bayt: service:golaberto-served-source_bayt
@@ -190,5 +199,14 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/golaberto}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-golaberto-ci-constraints_bayt
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-golaberto-ci-constraints_bayt
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-golaberto-ci-constraints_bayt,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
     image: bayt-golaberto-ci-constraints_bayt:latest
     scale: 0

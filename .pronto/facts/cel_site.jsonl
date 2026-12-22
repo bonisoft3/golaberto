@@ -265,6 +265,7 @@
 {"entity":"TeamOddsProgressState","col":"table_mode","cel":"this in ['current', 'history']"}
 {"entity":"TeamOddsProgressState","col":"range_from","cel":"this.size() <= 12"}
 {"entity":"TeamOddsProgressState","col":"range_to","cel":"this.size() <= 12"}
+{"entity":"TeamOddsProgressState","col":"position_numbers","cel":"type(this) == list && size(this) <= 10000 && this.all(e1, e1 == int(e1) && e1 >= 1 && e1 <= 10000)"}
 {"entity":"Substitution","col":"side","cel":"this in ['home', 'away']"}
 {"entity":"Substitution","col":"minute","cel":"this >= 0 && this <= 130"}
 {"entity":"Substitution","col":"added_time","cel":"this >= 0"}

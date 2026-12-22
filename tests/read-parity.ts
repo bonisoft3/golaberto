@@ -1,5 +1,8 @@
+import { suite } from "./battery.ts";
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1";
-import { query, replay } from "./db.ts";
+import { query, replay } from "./db-pglite.ts";
+
+const test = suite({ id: "read-parity", host: "pglite", origin: "authored" });
 
 type Plan = {
   "Node Type": string;
@@ -23,7 +26,7 @@ const total = (predicate: string, group = "championship_id") =>
   sum(contribution) AS contribution,sum(contribution)*90/nullif(sum(minutes),0) AS contribution_per90
   FROM player_stat WHERE ${predicate} GROUP BY ${group}`;
 
-Deno.test("parity reads preserve scoped goals, bench rows, filters and missing attendance", async () => {
+test("parity reads preserve scoped goals, bench rows, filters and missing attendance", async () => {
   const [
     team,
     otherTeam,
@@ -324,7 +327,7 @@ Deno.test("parity reads preserve scoped goals, bench rows, filters and missing a
   );
 });
 
-Deno.test("latest club excludes newer national and scheduled appearances", async () => {
+test("latest club excludes newer national and scheduled appearances", async () => {
   const [
     club,
     nextClub,
@@ -375,7 +378,7 @@ Deno.test("latest club excludes newer national and scheduled appearances", async
     ROLLBACK;`);
 });
 
-Deno.test("generated read placeholders become invoker views and replay without stored rows", async () => {
+test("generated read placeholders become invoker views and replay without stored rows", async () => {
   const migration = (await Deno.readTextFile(
     new URL("../services/database/sql/035_read_parity.sql", import.meta.url),
   ))
@@ -429,7 +432,7 @@ Deno.test("generated read placeholders become invoker views and replay without s
   );
 });
 
-Deno.test("phase choices find a championship season beyond forty repeated phase names and reflect source edits", async () => {
+test("phase choices find a championship season beyond forty repeated phase names and reflect source edits", async () => {
   const prefix = `Phase-${crypto.randomUUID()}`;
   const phasePrefix = crypto.randomUUID().slice(0, 24);
   const championships = Array.from({ length: 50 }, () => crypto.randomUUID());

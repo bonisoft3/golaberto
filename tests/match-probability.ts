@@ -1,6 +1,9 @@
-import { query, replay } from "./db.ts";
+import { suite } from "./battery.ts";
+import { query, replay } from "./db-pglite.ts";
 
-Deno.test("rating-bound migration preserves existing view grants and public security", async () => {
+const test = suite({ id: "match-probability", host: "pglite", origin: "authored" });
+
+test("rating-bound migration preserves existing view grants and public security", async () => {
   const migration = (await Deno.readTextFile(new URL("../services/database/sql/049_match_rating_history_bound.sql", import.meta.url)))
     .replace(/^BEGIN;\s*$/m, "").replace(/^COMMIT;\s*$/m, "");
   await replay(`BEGIN;
@@ -28,7 +31,7 @@ Deno.test("rating-bound migration preserves existing view grants and public secu
     ROLLBACK;`);
 });
 
-Deno.test("match probability selects historical ratings and bounds timed events", async () => {
+test("match probability selects historical ratings and bounds timed events", async () => {
   const [
     championship,
     phase,
@@ -165,7 +168,7 @@ Deno.test("match probability selects historical ratings and bounds timed events"
     ROLLBACK;`);
 });
 
-Deno.test("historical probability lookups bound the indexed rating date for both teams", async () => {
+test("historical probability lookups bound the indexed rating date for both teams", async () => {
   await query(`BEGIN;
     SET LOCAL enable_seqscan=off;
     SET LOCAL app.scopes='public:';
@@ -183,7 +186,7 @@ Deno.test("historical probability lookups bound the indexed rating date for both
 
 // The Rails oracle, against the formula the view computes: a JavaScript copy
 // once held these cases while production read the SQL.
-Deno.test("match powers match the independent Rails oracle, its floor and its ceiling", async () => {
+test("match powers match the independent Rails oracle, its floor and its ceiling", async () => {
   const advantage = { left: 0.16133676871779334, neutral: 0, right: -0.16133676871779334 };
   const oracle: [keyof typeof advantage, number, number][] = [
     ["left", 1.7132705603476661, 0.7115873134210589],

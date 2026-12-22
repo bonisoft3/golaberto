@@ -165,9 +165,12 @@ _sofaProviderMachine: pronto.#Machine & {
 	}
 }
 
-loop: surface: checks: "sofascore-schedule": {
-	verb: "test"
-	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read --allow-env tests/sofascore-schedule.ts"]
+_testSuites: tests: "sofascore-schedule": {
+	env: ["BATTERY_REPORT_DIR"]
+	seeded: false
+	srcs: [for f in _batteryInputs {f}, "tests/platform.ts", ".pronto/verification/index.json", ".pronto/verification/reducer/**"]
+	files: ["tests/sofascore-schedule.ts"]
+	do: "\(_battery.check); deno test \(_battery.flags) --allow-read --allow-env tests/sofascore-schedule.ts"
 	note: "the resource and provider reducers schedule as tools/sofascore/schedule.py did, give up as it did, and hold their invariants under a random walk"
 }
 code: state: mecha: reducers: {

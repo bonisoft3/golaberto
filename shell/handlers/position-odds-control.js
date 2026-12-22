@@ -12,11 +12,10 @@
   let position = row.position_number;
   if (from.startsWith('position-slider-') && event.value !== '') {
     const value = Number(event.value);
-    const positions = JSON.parse(row.current_json).positions ?? [];
-    if (Number.isInteger(value) && positions.some(item => item.position === value)) position = value;
+    if (Number.isInteger(value) && row.position_numbers.includes(value)) position = value;
   } else if (graph && Number.isFinite(event.pointerX)) {
-    const ordered = [...(JSON.parse(row.current_json).positions ?? [])].sort((a,b) => a.position-b.position);
-    if (ordered.length) position = ordered[Math.min(ordered.length-1,Math.floor(at(event.pointerX)*ordered.length))].position;
+    const ordered = row.position_numbers;
+    if (ordered.length) position = ordered[Math.min(ordered.length-1,Math.floor(at(event.pointerX)*ordered.length))];
   }
   if (params?.field === 'guard-pointer') return position !== row.position_number;
   return position;

@@ -24,6 +24,15 @@
       "shell/handlers/match-probability-seed.js",
       "shell/handlers/page-value.js"
     ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css",
+      "shell/shared/match-context.css",
+      "shell/shared/match-probability.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
     "renderers": [
       "shell/renderers/appearance-off.js",
       "shell/renderers/match-final-score.js",
@@ -33,15 +42,6 @@
       "shell/renderers/geography-label.js",
       "shell/renderers/match-context-map.js",
       "shell/renderers/match-probability.js"
-    ],
-    "shared": [
-      "shell/shared/chrome.css",
-      "shell/shared/games.css",
-      "shell/shared/team.css",
-      "shell/shared/match-context.css",
-      "shell/shared/match-probability.css",
-      "shell/shared/editing.css",
-      "shell/shared/community.css"
     ],
     "html": "shell/screens/jogo.html",
     "css": "shell/screens/jogo.css"

@@ -19,6 +19,10 @@
     "handlers": [
       "shell/handlers/page-value.js"
     ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css"
+    ],
     "renderers": [
       "shell/renderers/match-final-score.js",
       "shell/renderers/match-shootout.js",
@@ -26,10 +30,6 @@
       "shell/renderers/country-flag.js",
       "shell/renderers/weekday.js",
       "shell/renderers/geography-label.js"
-    ],
-    "shared": [
-      "shell/shared/chrome.css",
-      "shell/shared/games.css"
     ],
     "html": "shell/screens/jogos.html",
     "css": "shell/screens/jogos.css"

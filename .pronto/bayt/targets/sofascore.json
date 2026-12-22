@@ -26,7 +26,7 @@
   "deps": [],
   "dockerfile": {
     "from": {
-      "name": "node:26-slim@sha256:193fe51b64e77981119c98c2002c9e32a70e2f006fb4d25068ce0558998917f0"
+      "name": "debian:13.7-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2"
     },
     "workdir": "/simulator",
     "preamble": [
@@ -84,6 +84,25 @@
       }
     },
     "restart": "unless-stopped"
+  },
+  "taskfile": {
+    "run": "once",
+    "incremental": false,
+    "preconditions": []
+  },
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-sofascore",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-sofascore"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-sofascore,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
+      ]
+    }
   },
   "process-compose": {
     "activate": "mise x --"

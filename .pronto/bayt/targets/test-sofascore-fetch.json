@@ -1,0 +1,87 @@
+{
+  "name": "test-sofascore-fetch",
+  "project": "golaberto",
+  "dir": ".",
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-test-sofascore-fetch",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-test-sofascore-fetch"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:golaberto-bake-cache-v1-${CACHE_SCOPE:-unscoped}-test-sofascore-fetch,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
+      ]
+    }
+  },
+  "cache": {
+    "test": true,
+    "full": true,
+    "similar": false
+  },
+  "cmd": {
+    "builtin": {
+      "name": "builtin",
+      "priority": 0,
+      "shell": "nu",
+      "do": "docker compose --profile '*' -f .bayt/compose.sofascore-fetch-toolchain.yaml -f .bayt/compose.sofascore-fetch-test.yaml config | docker buildx bake $\"--allow=fs.read=($env.PWD)\" -f - --set '*.output=type=cacheonly' --set '*.cache-from=' --set '*.cache-to=' golaberto-sofascore-fetch-test",
+      "stop": false,
+      "srcs": {
+        "globs": [],
+        "defaultGlobs": null,
+        "exclude": [],
+        "defaultExclude": null
+      }
+    }
+  },
+  "cmds": [
+    {
+      "name": "builtin",
+      "shell": "nu",
+      "do": "docker compose --profile '*' -f .bayt/compose.sofascore-fetch-toolchain.yaml -f .bayt/compose.sofascore-fetch-test.yaml config | docker buildx bake $\"--allow=fs.read=($env.PWD)\" -f - --set '*.output=type=cacheonly' --set '*.cache-from=' --set '*.cache-to=' golaberto-sofascore-fetch-test",
+      "stop": false,
+      "srcs": {
+        "globs": [],
+        "defaultGlobs": null,
+        "exclude": [],
+        "defaultExclude": null
+      }
+    }
+  ],
+  "deps": [],
+  "env": {},
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "srcs": {
+    "env": [],
+    "globs": [
+      ".mise.toml",
+      "mise.lock",
+      "[m]ise.local.toml",
+      "tools/sofascore-fetch/Cargo.toml",
+      "tools/sofascore-fetch/Cargo.lock",
+      "tools/sofascore-fetch/src/*.rs",
+      "tools/sofascore-fetch/tests/*.rs",
+      ".bayt/Dockerfile.sofascore-fetch-toolchain",
+      ".bayt/compose.sofascore-fetch-toolchain.yaml",
+      ".bayt/Dockerfile.sofascore-fetch-test",
+      ".bayt/compose.sofascore-fetch-test.yaml"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "state": {
+    "globs": []
+  },
+  "taskfile": {
+    "run": "once",
+    "incremental": true,
+    "preconditions": []
+  },
+  "visibility": "internal"
+}

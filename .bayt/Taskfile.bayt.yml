@@ -28,10 +28,6 @@ includes:
     taskfile: ./Taskfile.ci-replay.yaml
     dir: ../
     optional: true
-  ci-statistics-live:
-    taskfile: ./Taskfile.ci-statistics-live.yaml
-    dir: ../
-    optional: true
   ci-visual:
     taskfile: ./Taskfile.ci-visual.yaml
     dir: ../
@@ -74,6 +70,42 @@ includes:
     optional: true
   setup:
     taskfile: ./Taskfile.setup.yaml
+    dir: ../
+    optional: true
+  sofascore-appliance:
+    taskfile: ./Taskfile.sofascore-appliance.yaml
+    dir: ../
+    optional: true
+  sofascore-fetch-build:
+    taskfile: ./Taskfile.sofascore-fetch-build.yaml
+    dir: ../
+    optional: true
+  sofascore-fetch-test:
+    taskfile: ./Taskfile.sofascore-fetch-test.yaml
+    dir: ../
+    optional: true
+  sofascore-fetch-toolchain:
+    taskfile: ./Taskfile.sofascore-fetch-toolchain.yaml
+    dir: ../
+    optional: true
+  sofascore:
+    taskfile: ./Taskfile.sofascore.yaml
+    dir: ../
+    optional: true
+  test-duckstream:
+    taskfile: ./Taskfile.test-duckstream.yaml
+    dir: ../
+    optional: true
+  test-released-migrations:
+    taskfile: ./Taskfile.test-released-migrations.yaml
+    dir: ../
+    optional: true
+  test-sofascore-fetch:
+    taskfile: ./Taskfile.test-sofascore-fetch.yaml
+    dir: ../
+    optional: true
+  test-sofascore-schedule:
+    taskfile: ./Taskfile.test-sofascore-schedule.yaml
     dir: ../
     optional: true
   test:

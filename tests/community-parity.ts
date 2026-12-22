@@ -1,14 +1,17 @@
+import { suite } from "./battery.ts";
 import { assertEquals, assertRejects } from "jsr:@std/assert@1";
 
-import { query, replay } from "./db.ts";
+import { query, replay } from "./db-pglite.ts";
 import { fixture, identity } from "./community-fixture.ts";
+
+const test = suite({ id: "community-parity", host: "pglite", origin: "authored" });
 
 async function refused(script: string, code = "42501", run = query) {
 	const error = await assertRejects(() => run(`BEGIN;${script}`));
 	assertEquals((error as Error & { code: string }).code, code);
 }
 
-Deno.test("community biographies are public, self-owned, bounded and independent of authentication handles", async () => {
+test("community biographies are public, self-owned, bounded and independent of authentication handles", async () => {
 	const f = fixture();
 	await query(`BEGIN;${f.setup}${identity(f.reader)}
     INSERT INTO user_biography(display_name,location,about_me)
@@ -54,7 +57,7 @@ Deno.test("community biographies are public, self-owned, bounded and independent
 	}
 });
 
-Deno.test("guests, other authors and editors cannot claim profiles by matching a legacy byline", async () => {
+test("guests, other authors and editors cannot claim profiles by matching a legacy byline", async () => {
 	const f = fixture();
 	await refused(
 		`${f.setup}${
@@ -104,7 +107,7 @@ Deno.test("guests, other authors and editors cannot claim profiles by matching a
     END $$;ROLLBACK;`);
 });
 
-Deno.test("comment deletion requires its signed-in author and refuses guest or editor impersonation", async () => {
+test("comment deletion requires its signed-in author and refuses guest or editor impersonation", async () => {
 	const f = fixture();
 	for (
 		const [table, id] of [["comment", f.comment], [
@@ -125,6 +128,11 @@ Deno.test("comment deletion requires its signed-in author and refuses guest or e
 			);
 		}
 	}
+	await refused(
+		`${f.setup}${
+			identity(f.reader, true)
+		}INSERT INTO comment(game_id,body) VALUES ('${f.game}','Golaço!');`,
+	);
 	await query(`BEGIN;${f.setup}${identity(f.actor)}
     DELETE FROM comment WHERE id='${f.comment}';
     DELETE FROM team_comment WHERE id='${f.teamComment}';
@@ -134,7 +142,7 @@ Deno.test("comment deletion requires its signed-in author and refuses guest or e
     END $$;ROLLBACK;`);
 });
 
-Deno.test("game corrections retain immutable actor snapshots, field diffs and scoped paginated history", async () => {
+test("game corrections retain immutable actor snapshots, field diffs and scoped paginated history", async () => {
 	const f = fixture();
 	await query(`BEGIN;${f.setup}${identity(f.actor)}
     UPDATE game SET home_score=2,attendance=0 WHERE id='${f.game}';
@@ -194,7 +202,7 @@ Deno.test("game corrections retain immutable actor snapshots, field diffs and sc
     END $$;ROLLBACK;`);
 });
 
-Deno.test("clients cannot forge, revise, remove or directly invoke the history writer", async () => {
+test("clients cannot forge, revise, remove or directly invoke the history writer", async () => {
 	const f = fixture();
 	const recorded = `${f.setup}${
 		identity(f.actor)
@@ -223,7 +231,7 @@ Deno.test("clients cannot forge, revise, remove or directly invoke the history w
 	);
 });
 
-Deno.test("community migration replays without changing biography or history and converts a generated view placeholder", async () => {
+test("community migration replays without changing biography or history and converts a generated view placeholder", async () => {
 	const migrationPath = new URL(
 		"../services/database/sql/040_community.sql",
 		import.meta.url,

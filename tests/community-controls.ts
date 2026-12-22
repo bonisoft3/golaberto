@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import { suite } from "./battery.ts";
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@1.0.11";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { evaluateRole, interpretScreen, batched, compileCatalog, parseFilter, parseLimit } from "./platform.ts";
@@ -143,7 +144,9 @@ const profile = {
   last_edit_at: null,
   search_key: "Public",
 };
-Deno.test("community profile forms require server eligibility and use biography keys", async () => {
+const test = suite({ id: "community-controls", host: "omnishell" });
+
+test("community profile forms require server eligibility and use biography keys", async () => {
   for (const exists of [false, true]) {
     const f = await mount({
       user_directory: [profile],
@@ -206,7 +209,7 @@ Deno.test("community profile forms require server eligibility and use biography 
   }
   await new Promise((resolve) => setTimeout(resolve, 650));
 });
-Deno.test("community history renders zero and unknown values as text and rejects unapproved fields", async () => {
+test("community history renders zero and unknown values as text and rejects unapproved fields", async () => {
   const renderNodes = await evaluateRole(
     await Deno.readTextFile(asset("community-history.js")),
     "renderer",

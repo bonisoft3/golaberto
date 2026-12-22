@@ -1,8 +1,11 @@
-import { query } from "./db.ts";
+import { suite } from "./battery.ts";
+import { query } from "./db-pglite.ts";
+
+const test = suite({ id: "match-context", host: "pglite", origin: "authored" });
 
 const ids = Array.from({ length: 33 }, () => crypto.randomUUID());
 
-Deno.test("match context bounds prior form, category head-to-head, lineup contribution and distance", async () => {
+test("match context bounds prior form, category head-to-head, lineup contribution and distance", async () => {
   const [
     category,
     otherCategory,

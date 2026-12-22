@@ -9,6 +9,10 @@
   "files": {
     "adapters": [],
     "handlers": [],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css"
+    ],
     "renderers": [
       "shell/renderers/match-final-score.js",
       "shell/renderers/match-shootout.js",
@@ -17,10 +21,6 @@
       "shell/renderers/weekday.js",
       "shell/renderers/geography-label.js",
       "shell/renderers/position-odds.js"
-    ],
-    "shared": [
-      "shell/shared/chrome.css",
-      "shell/shared/games.css"
     ],
     "html": "shell/screens/principal.html",
     "css": "shell/screens/principal.css"

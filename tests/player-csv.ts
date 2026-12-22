@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+import { suite } from "./battery.ts";
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@1.0.8";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { evaluateRole, batched, interpretScreen, parseFilter, parseLimit, compileCatalog } from "./platform.ts";
@@ -214,7 +215,9 @@ async function mountPlayerCsv(html: string) {
   };
 }
 
-Deno.test("CSV folding exports the current ordered page and persists only changed page data", async () => {
+const test = suite({ id: "player-csv", host: "omnishell" });
+
+test("CSV folding exports the current ordered page and persists only changed page data", async () => {
   const seed = await role("player-csv-seed", "handler");
   const fold = await role("player-csv-fold", "handler");
   const view = { id: "championship-players-fixture", csv_rows: "[]", q: "" };
@@ -281,7 +284,7 @@ Deno.test("CSV folding exports the current ordered page and persists only change
   );
 });
 
-Deno.test("generated player CSV seed and fold settle on their shared archive row", async () => {
+test("generated player CSV seed and fold settle on their shared archive row", async () => {
   const generated = await Deno.readTextFile(
     new URL("../shell/screens/jogador.html", import.meta.url),
   );
@@ -311,7 +314,7 @@ Deno.test("generated player CSV seed and fold settle on their shared archive row
   }
 });
 
-Deno.test("CSV uses native download links with faithful numbers and escaped text in every locale", async () => {
+test("CSV uses native download links with faithful numbers and escaped text in every locale", async () => {
   const fold = await role("player-csv-fold", "handler");
   const csv = await role("player-csv", "renderer");
   const position = await role("player-position", "renderer");

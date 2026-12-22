@@ -1,3 +1,4 @@
+import { suite } from "./battery.ts";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { assert, assertEquals, assertStringIncludes, assertThrows } from "jsr:@std/assert@1";
 import render from "../shell/renderers/odds-progress.js";
@@ -91,7 +92,9 @@ const input = (
 
 const walk = (node: any): any[] => [node, ...(node.children ?? []).flatMap(walk)];
 
-Deno.test("stacked areas keep the fixed 0–100 scale and filter overlapping zones once", () => {
+const test = suite({ id: "odds-progress-renderer", host: "omnishell" });
+
+test("stacked areas keep the fixed 0–100 scale and filter overlapping zones once", () => {
   const full = render(input(chart()))[0] as any;
   const svg = full.children.find((node: any) => node.tag === "svg");
   const paths = svg.children.filter((node: any) => node.tag === "path");
@@ -121,7 +124,7 @@ Deno.test("stacked areas keep the fixed 0–100 scale and filter overlapping zon
   );
 });
 
-Deno.test("selected date gets a crosshair, exact zone inspector, and a local game link", () => {
+test("selected date gets a crosshair, exact zone inspector, and a local game link", () => {
   const figure = render(input(chart(), { index: 1, locale: "pt-BR" }))[0] as any;
   const svg = figure.children.find((node: any) => node.tag === "svg");
   const crosshair = svg.children.find((node: any) => node.attrs?.class === "team-odds-progress__crosshair");
@@ -145,7 +148,7 @@ Deno.test("selected date gets a crosshair, exact zone inspector, and a local gam
   assertEquals(noGame.children[1].children.at(-1), "Sin partido");
 });
 
-Deno.test("single observations stay visible and use localized civil-date labels", () => {
+test("single observations stay visible and use localized civil-date labels", () => {
   const figure = render(input(chart(1), { locale: "en-US" }))[0] as any;
   const svg = figure.children.find((node: any) => node.tag === "svg");
   const path = svg.children.find((node: any) => node.tag === "path");
@@ -156,14 +159,14 @@ Deno.test("single observations stay visible and use localized civil-date labels"
   assertEquals(dateLabel.children[0].children, ["2/2/2026"]);
 });
 
-Deno.test("sampling summary separates invalid dates from retained eligible dates", () => {
+test("sampling summary separates invalid dates from retained eligible dates", () => {
   const sampled = { ...chart(), sourceCount: 404, omittedCount: 4 };
   const figure = render(input(sampled))[0] as any;
   const note = figure.children.find((node: any) => node.attrs?.class === "team-odds-progress__note");
   assertEquals(note.children.map((node: any) => node.children), [["Snapshots", " ", "3/400"], ["Omitted", " ", "4"]]);
 });
 
-Deno.test("table mode is accessible and preserves exact zone totals", () => {
+test("table mode is accessible and preserves exact zone totals", () => {
   const figure = render(input(chart(), { mode: "table" }))[0] as any;
   const table = figure.children.find((node: any) => node.tag === "table");
   assertEquals(table.children[0].tag, "caption");
@@ -192,7 +195,7 @@ Deno.test("table mode is accessible and preserves exact zone totals", () => {
   assertEquals(filteredTable.children[2].children[0].children.slice(2).map((node: any) => node.children), [["25%"], ["25%"]]);
 });
 
-Deno.test("table mode keeps every uncovered position when there are no zones or a stale filter", () => {
+test("table mode keeps every uncovered position when there are no zones or a stale filter", () => {
   const noZones = chart();
   noZones.zones = [];
   noZones.positions = noZones.positions.map((position: any) => ({ ...position, color: null, zoneIds: [] }));
@@ -217,7 +220,7 @@ Deno.test("table mode keeps every uncovered position when there are no zones or 
   }
 });
 
-Deno.test("an absent history is a titled empty state; a malformed one fails loudly", async () => {
+test("an absent history is a titled empty state; a malformed one fails loudly", async () => {
   const empty = render(`{}${SEP}Odds${SEP}en-GB${SEP}Unavailable`)[0] as any;
   assertEquals(empty.attrs.class, "team-odds-progress team-odds-progress--empty");
   assertEquals(empty.children[0].children, ["Odds"]);
@@ -242,7 +245,7 @@ Deno.test("an absent history is a titled empty state; a malformed one fails loud
   assertEquals(caged(input(chart(), { index: 1 })), render(input(chart(), { index: 1 })));
 });
 
-Deno.test("renderer output obeys the interpreter schema and keeps reader text inert", () => {
+test("renderer output obeys the interpreter schema and keeps reader text inert", () => {
   const nodes = render(input(chart(), { title: "<script>caption</script>" }));
   const svgNS = "http://www.w3.org/2000/svg";
   const htmlNS = "http://www.w3.org/1999/xhtml";

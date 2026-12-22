@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "SofaRequestMachine",
+  "declaration": {
+    "name": "SofaRequestMachine",
+    "ir": "SofaRequestMachine",
+    "entity": "SofaRequest",
+    "guards": {},
+    "level": "external",
+    "hatches": [
+      "sofascore-receive"
+    ],
+    "field": "status",
+    "initial": "acquiring",
+    "states": {
+      "acquiring": {
+        "invoke": {
+          "src": "acquire",
+          "onDone": {
+            "target": "applied",
+            "actions": [
+              {
+                "hatch": {
+                  "name": "sofascore-receive",
+                  "call": "sofa.receive",
+                  "args": [
+                    {
+                      "raw": "NEW.id"
+                    },
+                    {
+                      "raw": "NEW.source_id"
+                    },
+                    {
+                      "raw": "NEW.family"
+                    },
+                    {
+                      "raw": "NEW.resource_key"
+                    },
+                    {
+                      "raw": "NEW.seq"
+                    },
+                    {
+                      "raw": "outcome"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "onError": {
+            "target": "failed",
+            "actions": [
+              {
+                "assign": {
+                  "failure": {
+                    "raw": "coalesce(outcome->'data'->>'error', outcome->'data'->>'reason', outcome->>'kind')"
+                  }
+                }
+              },
+              {
+                "hatch": {
+                  "name": "sofascore-receive",
+                  "call": "sofa.fail",
+                  "args": [
+                    {
+                      "raw": "NEW.resource_id"
+                    },
+                    {
+                      "raw": "outcome"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "applied": {
+        "type": "final"
+      },
+      "failed": {
+        "type": "final"
+      }
+    }
+  }
+}

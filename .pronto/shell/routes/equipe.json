@@ -23,6 +23,13 @@
       "shell/handlers/search-key.js",
       "shell/handlers/team-rating-series.js"
     ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css",
+      "shell/shared/editing.css",
+      "shell/shared/community.css"
+    ],
     "renderers": [
       "shell/renderers/match-final-score.js",
       "shell/renderers/match-shootout.js",
@@ -32,13 +39,6 @@
       "shell/renderers/team-chart.js",
       "shell/renderers/team-location.js",
       "shell/renderers/media-image.js"
-    ],
-    "shared": [
-      "shell/shared/chrome.css",
-      "shell/shared/games.css",
-      "shell/shared/team.css",
-      "shell/shared/editing.css",
-      "shell/shared/community.css"
     ],
     "html": "shell/screens/equipe.html",
     "css": "shell/screens/equipe.css"

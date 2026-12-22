@@ -1,8 +1,11 @@
+import { suite } from "./battery.ts";
 import { assertEquals } from "jsr:@std/assert@1";
 import render from "../shell/renderers/weekday.js";
 import { evaluateRole } from "./platform.ts";
 
-Deno.test("home civil dates retain weekdays across calendar boundaries in the renderer cage", async () => {
+const test = suite({ id: "weekday-renderer", host: "omnishell" });
+
+test("home civil dates retain weekdays across calendar boundaries in the renderer cage", async () => {
   const source = await Deno.readTextFile(new URL("../shell/renderers/weekday.js", import.meta.url));
   const caged = await evaluateRole(source, "renderer");
   const names = "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday";
@@ -20,7 +23,7 @@ Deno.test("home civil dates retain weekdays across calendar boundaries in the re
   assertEquals(caged(null), []);
 });
 
-Deno.test("home weekday names follow every supported language", async () => {
+test("home weekday names follow every supported language", async () => {
   for (const [locale, weekday] of [["en-US","Saturday"],["pt-BR","sábado"],["es-AR","sábado"],
     ["it-IT","sabato"],["de-DE","Samstag"],["fr-FR","samedi"]]) {
     const messages = JSON.parse(await Deno.readTextFile(new URL(`../messages/${locale}.json`,import.meta.url)));

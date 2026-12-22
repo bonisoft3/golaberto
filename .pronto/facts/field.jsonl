@@ -810,6 +810,7 @@
 {"entity":"TeamOddsProgressState","name":"table_mode","type":"string","cel":"this in ['current', 'history']"}
 {"entity":"TeamOddsProgressState","name":"range_from","type":"string","cel":"this.size() <= 12"}
 {"entity":"TeamOddsProgressState","name":"range_to","type":"string","cel":"this.size() <= 12"}
+{"entity":"TeamOddsProgressState","name":"position_numbers","type":"json","cel":"type(this) == list && size(this) <= 10000 && this.all(e1, e1 == int(e1) && e1 >= 1 && e1 <= 10000)"}
 {"entity":"PhaseDirectory","name":"id","type":"uuid","cel":null}
 {"entity":"PhaseDirectory","name":"name","type":"string","cel":null}
 {"entity":"PhaseDirectory","name":"championship_id","type":"uuid","cel":null}

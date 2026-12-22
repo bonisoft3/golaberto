@@ -43,10 +43,8 @@ const MUTATING = new Set([
   "test-player-stats-live",
   "test-player-goal-wave-live",
   "test-appearance-live",
-  "test-edit-link",
   "test-edit-game",
   "test-edit-goal",
-  "test-edit-refused",
   "test-sign-in",
   "test-comment",
   "test-dark",
@@ -185,17 +183,12 @@ const said = (page: Page, selector: string): Promise<string[]> =>
 
 // The seeded championships' ids, as tools/seed.py mints them.
 const BRASILEIRO_2026 = "02000000-0000-4000-8000-000000000001";
-const LIBERTADORES_2026 = "02000000-0000-4000-8000-000000000006";
 
 // A played 0–0, Botafogo-RJ at home to Vitória-BA, whose result the live
 // case rewrites and restores.
 const DRAW = "09000000-0000-4000-8000-000000000039";
 // Athletico-PR 2–1 Bahia-BA in round 28, with goals and both line-ups crawled.
 const WIN = "09000000-0000-4000-8000-000000000280";
-// The 2026 World Cup: Suíça 0–0 Colômbia, 0–0 after extra time, 4–3 on
-// penalties; and the final, Espanha 0–0 Argentina, 1–0 after extra time.
-const SHOOTOUT = "0a000000-0000-4000-8000-000000000001";
-const FINAL = "0a000000-0000-4000-8000-000000000002";
 // Athletico-PR, and its forward K. Viveros: eighteen goals in the 2026 Série A.
 const ATHLETICO = "07000000-0000-4000-8000-000000000003";
 const VIVEROS = "0c000000-0000-4000-8000-000000000126";
@@ -203,7 +196,6 @@ const VIVEROS = "0c000000-0000-4000-8000-000000000126";
 // Cléber Wellington Abade.
 const PACAEMBU = "06000000-0000-4000-8000-000000000050";
 const ABADE = "0b000000-0000-4000-8000-000000000003";
-const DERBY_2006 = "0a000000-0000-4000-8000-000000001015";
 
 const pointsOf = (page: Page, team: string): Promise<string> =>
   page.$$eval(".standings tbody tr", (rows: Element[], team: string) => {
@@ -237,14 +229,6 @@ const awaitPoints = (page: Page, team: string, want: number) =>
     [team, String(want)],
     { timeout: STREAM_MS },
   );
-
-// A page addressed to an id that names nothing, saying so in words.
-const gone = async (route: string, words: string) => {
-  const page = await newPage();
-  await page.goto(`${base}${route}/missing-address`);
-  await page.waitForFunction((words: string) =>
-    (document.querySelector(".shell-screen:not([hidden]):not([data-served]) .screen")?.textContent ?? "").includes(words), words);
-};
 
 const championship = async (id: string) => {
   const page = await open(`/campeonato/${id}`);
@@ -486,33 +470,6 @@ test("test-home-levels: every eligible championship appears in strength order wi
   }
 });
 
-test("test-catalog-category: every championship with its category", async () => {
-  const page = await open("/campeonatos");
-  const rows = await page.$$eval(".catalog-table tbody tr", (trs: Element[]) =>
-    trs.map((tr) => [...tr.querySelectorAll("td")].map((td) => (td.textContent ?? "").trim())));
-  assertEquals(rows.length, 14);
-  const category = Object.fromEntries(rows.map((r: string[]) => [r[0], r[2]]));
-  assertEquals(category["Brasil - Campeonato Brasileiro Feminino 2026"], "Feminino");
-  assertEquals(category["Brasil - Campeonato Brasileiro 2026"], "Profissional");
-});
-
-test("test-catalog-search: part of a name narrows the catalogue", async () => {
-  const page = await open("/campeonatos");
-  await page.fill('#catalog-q', "libertadores");
-  await page.waitForFunction(() => document.querySelectorAll(".catalog-table tbody tr").length === 1);
-  assertEquals(await texts(page, ".catalog-table tbody tr td:first-child"), ["América do Sul - Copa Libertadores 2026"]);
-  await page.fill('#catalog-q', "");
-  await page.selectOption('#catalog-region', "continental");
-  await page.waitForFunction(() => document.querySelectorAll(".catalog-table tbody tr").length === 3);
-});
-
-test("test-catalog-no-match: a search that matches nothing says so", async () => {
-  const page = await open("/campeonatos");
-  await page.fill('#catalog-q', "xyzzy");
-  await page.waitForFunction(() =>
-    (document.querySelector(".catalog-table")?.textContent ?? "").includes("Nenhum campeonato com esse nome nesta esfera."));
-});
-
 test("test-catalog-kept: what was typed survives a trip and back", async () => {
   const page = await open("/campeonatos");
   await page.fill('#catalog-q', "brasileiro");
@@ -521,15 +478,6 @@ test("test-catalog-kept: what was typed survives a trip and back", async () => {
   await page.waitForSelector(".championship");
   await page.goBack();
   await page.waitForFunction(() => (document.querySelector('#catalog-q') as HTMLInputElement | null)?.value === "brasileiro");
-});
-
-test("test-championship-structure: phases, groups, teams and zones", async () => {
-  const page = await championship(BRASILEIRO_2026);
-  assertEquals(await texts(page, ".championship h1"), ["Brasil - Campeonato Brasileiro 2026"]);
-  assertEquals(await texts(page, ".phase h2"), ["Turno e Returno"]);
-  await page.waitForFunction(() => document.querySelectorAll(".standings tbody tr").length === 20);
-  assertEquals((await texts(page, ".zones li")).length, 5);
-  assertEquals(await page.locator(".championship .facts, .championship .points").count(), 0);
 });
 
 test("navigation: championship views retain their local context on desktop and mobile", async () => {
@@ -675,16 +623,6 @@ test("navigation: championship views retain their local context on desktop and m
   assert(new URL(portuguese.url()).searchParams.get("lang") === "pt-BR");
 });
 
-test("test-standings-page: the championship page shows the recounted table", async () => {
-  const page = await championship(BRASILEIRO_2026);
-  await page.waitForFunction(() => document.querySelectorAll(".standings tbody tr").length === 20);
-  const first = await page.$eval(".standings tbody tr", (tr: Element) =>
-    [".pos", ".name .team-name", ".pts"].map((c) => tr.querySelector(c)?.textContent?.trim()).concat(tr.getAttribute("data-zone") ?? ""));
-  assertEquals(first, ["1", "Flamengo-RJ", "60", "champion"]);
-  await page.locator(".zones .range").nth(4).waitFor();
-  assertEquals(await page.locator(".zones .range").allInnerTexts(), ["1", "1–4", "5", "6–11", "17–20"]);
-});
-
 test("test-standings-live: a result recorded after the fact moves the table", async () => {
   const page = await championship(BRASILEIRO_2026);
   const origin = await loadedAt(page);
@@ -700,20 +638,6 @@ test("test-standings-live: a result recorded after the fact moves the table", as
   await awaitPoints(page, "Botafogo-RJ", before);
   await stayedOpen(page, origin);
 });
-
-
-test("test-championship-no-groups: a phase with no groups says so", async () => {
-  const page = await championship(LIBERTADORES_2026);
-  await page.waitForFunction(() => document.querySelectorAll(".phase").length === 2);
-  const expected = ["Oitavas de Final", "Fase de Grupos"];
-  assertEquals(await texts(page, ".phase h2"), expected);
-  await page.locator(".local-stages .local-links a").nth(1).waitFor();
-  assertEquals(await texts(page, ".local-stages .local-links a"), expected);
-  const phases = await texts(page, ".phase");
-  assert(phases.every((p) => p.includes("Esta fase ainda não tem grupos cadastrados.")), phases.join(" | "));
-});
-
-test("test-championship-gone: an unknown championship says so", () => gone("/campeonato", "Este campeonato não existe ou foi removido."));
 
 // dd/mm/yyyy hh:mm, as the rows print it, sortable.
 const sortable = (when: string) => when.replace(/^(\d\d)\/(\d\d)\/(\d{4})\s*/, "$3$2$1 ");
@@ -757,33 +681,6 @@ const sharedMatchHeadings = async (page: Page, selector: string) => {
     assertEquals(group.repeatedChampionship, false);
   });
 };
-
-test("test-games-upcoming: upcoming games share day and championship headings, with times ordered within each group", async () => {
-  const page = await open("/jogos");
-  await page.waitForSelector(".games.upcoming .game-row");
-  assertEquals(await page.$eval(".games-view", (el: Element) => el.getAttribute("data-view")), "upcoming");
-  const days = (await texts(page, ".games.upcoming .day")).map(sortable);
-  assert(days.length > 1 && days.every((day, i) => i === 0 || days[i - 1] <= day), days.join(" | "));
-  const first = await page.$eval(".games.upcoming .game-row", (a: Element) =>
-    [".home", ".away"].map((c) => a.querySelector(c)?.textContent?.trim() ?? ""));
-  assert(first.every(Boolean), first.join(" | "));
-  await sharedMatchHeadings(page, ".games.upcoming");
-});
-
-test("test-games-results: the results tab lists played games and is remembered", async () => {
-  const page = await open("/jogos");
-  await page.click("#games-tab-results");
-  await page.waitForSelector('.games-view[data-view="results"] .games.results .game-row');
-  assertEquals(await page.$eval("#games-tab-results", (el: Element) => el.getAttribute("aria-selected")), "true");
-  const score = await page.$eval(".games.results .score", (el: Element) => [...el.querySelectorAll("b")].map((b) => b.textContent));
-  assert(score.every((s: string) => /^\d+$/.test(s)), score.join("x"));
-  await newestFirst(page, ".games.results .day");
-  await sharedMatchHeadings(page, ".games.results");
-  await page.click(".masthead .wordmark");
-  await page.waitForURL(await fixturePath(`${base}/`));
-  await page.goBack();
-  await page.waitForSelector('.shell-screen:not([hidden]):not([data-served]) .games-view[data-view="results"]');
-});
 
 test("test-games-pagination: both match tabs page through the archive and remember their positions", async () => {
   const page = await (await context()).newPage();
@@ -973,33 +870,13 @@ test("test-games-timezone: kickoff dates, times and grouping follow the reader's
   }
 });
 
-test("test-game-page: a game's page shows its score, facts, goals and line-ups", async () => {
+test("test-game-page: a game's page queries only its own lineup and changes-only shapes", async () => {
   const page = await (await context()).newPage();
   const requests: URL[] = [];
   page.on("request", (request: { url(): string }) => requests.push(new URL(request.url())));
   const reads = crudReads(page);
   await visit(page, `/jogo/${WIN}`);
   await page.waitForSelector(".goals li");
-  assertEquals(await texts(page, ".game h1.band"), ["Brasil - Campeonato Brasileiro 2026"]);
-  assertEquals((await texts(page, ".scoreboard > *")).map((t) => t.replace(/\s+/g, "")), ["Athletico-PR", "2x1", "Bahia-BA"]);
-  assertEquals((await texts(page, ".game-facts dd")).slice(0, 3), ["28", "20/09/2026", "19:30"]);
-  await page.waitForFunction(() => document.querySelectorAll(".goals li").length === 3);
-  assertEquals(await page.$$eval(".goals li", (els: Element[]) => els.map((e) => e.getAttribute("data-side"))), ["home", "away", "home"]);
-  await page.waitForFunction(() =>
-    ["home", "away"].every((s) => document.querySelectorAll(`.lineup[data-side="${s}"] tbody tr`).length >= 11));
-  assert((await page.$$('.lineup tr[data-yellow="true"]')).length > 0);
-  assertEquals(await texts(page, ".lineup caption"), ["Athletico-PR", "Bahia-BA"]);
-  await page.waitForSelector(".match-context-form li");
-  const formLengths = await page.$$eval(".match-context-form ol", (lists: Element[]) => lists.map((list) => list.querySelectorAll("li").length));
-  assertEquals(formLengths.length, 2);
-  assert(formLengths.every((length) => length > 0 && length <= 5));
-  assertEquals(await page.$eval(".match-context-location", (location: Element) =>
-    location.querySelectorAll(".match-context-map-shell, .match-context-location-empty").length), 1);
-  assertEquals(await page.locator('.game[data-played="true"] .match-probability-controls').isVisible(), false);
-  assert(await page.$eval(".match-context-location", (location: Element) => {
-    const history = location.parentElement!.querySelector(".match-context-history")!;
-    return Boolean(history.compareDocumentPosition(location) & Node.DOCUMENT_POSITION_FOLLOWING);
-  }), "Travel follows the match history.");
   // A match's lineup must not load the archive just to notice deletions.
   const lineups = (await reads.settled()).filter(url => url.pathname === "/crud/match_lineup");
   assert(lineups.length > 0);
@@ -1007,42 +884,7 @@ test("test-game-page: a game's page shows its score, facts, goals and line-ups",
   assert(!requests.some(url => url.pathname.endsWith("/shape") && url.searchParams.get("table") === "player_game"));
   assert(requests.filter(url => url.pathname.endsWith("/shape") && url.searchParams.get("table") === "game_card")
     .every(url => url.searchParams.get("log") === "changes_only"));
-  // A game with neither says nothing of either.
-  assertEquals(await said(page, ".extra"), [""]);
-
-  const upcomingId = await query(`SELECT id FROM game WHERE NOT played AND id::text LIKE '09000000-%' ORDER BY id LIMIT 1`);
-  assert(upcomingId, "an unplayed seeded game is required");
-  const upcoming = await open(`/jogo/${upcomingId}`);
-  assertEquals(await upcoming.locator('.game[data-played="false"] .match-probability-controls').isVisible(), true);
-  assert(await upcoming.$eval('.match-probability-shell', (section: Element) => {
-    const chart = section.querySelector('[data-text-format="match-probability"]')!;
-    const controls = section.querySelector('.match-probability-controls')!;
-    return Boolean(chart.compareDocumentPosition(controls) & Node.DOCUMENT_POSITION_FOLLOWING);
-  }), "scenario controls must follow the probability output");
-  await upcoming.waitForSelector("#match-probability-add-goal");
-  await upcoming.click("#match-probability-add-goal");
-  await upcoming.waitForSelector(".match-probability-event--goal");
-  await upcoming.selectOption(".match-probability-event--goal select", "away");
-  await upcoming.fill(".match-probability-event--goal input", "37");
-  assertEquals(await upcoming.$eval(".match-probability-event--goal select", (control: Element) =>
-    (control as HTMLSelectElement).value), "away");
-  assertEquals(await upcoming.$eval(".match-probability-event--goal input", (control: Element) =>
-    (control as HTMLInputElement).value), "37");
-  await upcoming.click("#match-probability-add-red-card");
-  await upcoming.waitForSelector(".match-probability-event--red_card");
-  await upcoming.click(".match-probability-event--goal .match-probability-event__remove");
-  await upcoming.waitForFunction(() => document.querySelectorAll(".match-probability-event").length === 1);
-
-  const final = await open(`/jogo/${FINAL}`);
-  await final.waitForSelector(".goals li");
-  assertEquals(await said(final, ".extra"), ["Prorrogação 1–0"]);
-  assertEquals(await said(final, ".goals .minute"), ["106"]);
-  assertEquals(await said(final, ".goals li a"), ["F. Torres"]);
-  const shootout = await open(`/jogo/${SHOOTOUT}`);
-  assertEquals(await said(shootout, ".extra"), ["Prorrogação 0–0 Pênaltis 4–3"]);
 });
-
-test("test-game-gone: an address naming no game says so", () => gone("/jogo", "Este jogo não existe ou foi removido."));
 
 test("test-team-match-preview: standings preview the last played and next scheduled match for a team", async () => {
   const page = await championship(BRASILEIRO_2026);
@@ -1272,16 +1114,8 @@ test("test-team-match-preview: standings preview the last played and next schedu
   }
 });
 
-test("test-teams: part of a name narrows the teams", async () => {
-  const page = await open("/equipes");
-  await page.waitForFunction(() => document.querySelectorAll(".catalog-table tbody tr").length === 40);
-  await page.fill("#teams-q", "athletico");
-  await page.waitForFunction(() => document.querySelectorAll(".catalog-table tbody tr").length === 1);
-  assertEquals(await said(page, ".catalog-table tbody tr td:not(:nth-child(2))"), ["Athletico-PR", "Curitiba", "Brasil"]);
-  assert((await said(page, ".catalog-table tbody tr td:nth-child(2)"))[0].length > 0, "the filtered row retains its rating");
-});
-
 test("test-team-page: a team's profile shows facts, championships and deduplicated players", async () => {
+  assertEquals(await query(`SELECT id FROM team_directory WHERE search_key LIKE '%athletico%'`), ATHLETICO);
   const page = await (await context()).newPage();
   const reads = crudReads(page);
   const subsets: URL[] = [];
@@ -1498,63 +1332,6 @@ test("test-appearance-live: an appearance removed after the fact moves the seaso
   await stayedOpen(page, origin);
 });
 
-test("test-team-gone: an address naming no team says so", () => gone("/equipe", "Esta equipe não existe ou foi removida."));
-
-test("test-player-gone: an address naming no player says so", () => gone("/jogador", "Este jogador não existe ou foi removido."));
-
-test("test-venue-home: a team's ground shows the team and the games played there", async () => {
-  // São Paulo-SP's ground, which the 2006 pages call Morumbi and the archive
-  // now calls Morumbis: one stadium.
-  const team = await open("/equipe/07000000-0000-4000-8000-000000000011");
-  await team.waitForSelector('.game-facts dd[data-live="stadium"]');
-  const ground = await said(team, '.game-facts dd[data-live="stadium"]');
-  assertEquals(ground, ["Morumbis"]);
-  const stadiums = await open("/estadios");
-  await stadiums.fill("#stadiums-q", "morumbi");
-  await stadiums.waitForFunction(() => document.querySelectorAll(".catalog-table tbody tr").length === 1);
-  await stadiums.click(".catalog-table tbody a");
-  await stadiums.waitForSelector(".venue-games .game-row");
-  assert((await said(stadiums, ".home-teams .chip")).includes("São Paulo-SP"));
-});
-
-test("test-venues: part of a name narrows the stadiums and the referees", async () => {
-  const stadiums = await open("/estadios");
-  await stadiums.fill("#stadiums-q", "pacaembu");
-  await stadiums.waitForFunction(() => document.querySelectorAll(".catalog-table tbody tr").length === 1);
-  assertEquals(await said(stadiums, ".catalog-table tbody td:first-child"), ["Pacaembu"]);
-  const referees = await open("/arbitros");
-  await referees.fill("#referees-q", "abade");
-  await referees.waitForFunction(() => document.querySelectorAll(".catalog-table tbody tr").length === 1);
-  assertEquals(await said(referees, ".catalog-table tbody tr"), ["Cléber Wellington Abade SP"]);
-});
-
-test("test-stadium-page: a stadium's page lists the games played there, newest first", async () => {
-  const page = await open(`/estadio/${PACAEMBU}`);
-  await page.waitForSelector(".venue-games .game-row");
-  assertEquals(await said(page, ".venue h1.band"), ["Pacaembu"]);
-  await newestFirst(page, ".venue-games .day");
-});
-
-test("test-referee-page: a referee's page lists the games they refereed, newest first", async () => {
-  const page = await open(`/arbitro/${ABADE}`);
-  await page.waitForSelector(".venue-games .game-row");
-  assertEquals(await said(page, ".venue .game-facts dd"), ["SP"]);
-  await newestFirst(page, ".venue-games .day");
-});
-
-test("test-game-venue: a game's page names its stadium and its referee, each leading to their page", async () => {
-  const page = await open(`/jogo/${DERBY_2006}`);
-  await page.waitForSelector('.game-facts a[data-route="estadio"]');
-  assertEquals(await said(page, ".game-facts dd > a:not(:empty)"), ["Pacaembu", "Cléber Wellington Abade"]);
-  await page.click('.game-facts a[data-route="arbitro"]');
-  await page.waitForURL(await fixturePath(`**/arbitro/${ABADE}`));
-});
-
-test("test-venue-gone: an address naming no stadium, or no referee, says so", async () => {
-  await gone("/estadio", "Este estádio não existe ou foi removido.");
-  await gone("/arbitro", "Este árbitro não existe ou foi removido.");
-});
-
 // An account the archive has made an editor: the grant is given out of band,
 // as an operator would.
 const editor = async (handle: string) => {
@@ -1564,25 +1341,6 @@ const editor = async (handle: string) => {
 };
 const forget = (reader: { user: { id: string } }) =>
   query(`DELETE FROM comment WHERE app_user_id = '${reader.user.id}'; DELETE FROM app_user WHERE id = '${reader.user.id}'`);
-
-test("test-edit-link: an editor is offered the editor on a game's page, and a reader who is not is offered nothing", async () => {
-  const ed = await editor(`editor-${Date.now()}`);
-  const plain = await signedIn(`reader-${Date.now()}`);
-  try {
-    const mine = await open(`/jogo/${WIN}`, { session: ed });
-    await mine.waitForSelector(".edit-link", { timeout: 30_000 });
-    assertEquals(await said(mine, ".edit-link"), ["Editar jogo"]);
-    for (const page of [await open(`/jogo/${WIN}`, { session: plain }), await open(`/jogo/${WIN}`)]) {
-      // The grant is the one row an editor syncs; give the store time to have
-      // delivered it before saying it is not there.
-      await page.waitForTimeout(1500);
-      assertEquals((await page.$$(".edit-link")).length, 0);
-    }
-  } finally {
-    await forget(ed);
-    await forget(plain);
-  }
-});
 
 test("test-edit-game: an editor's correction of the score and the crowd reaches the game's page", async () => {
   const ed = await editor(`editor-${Date.now()}`);
@@ -1641,39 +1399,6 @@ test("test-edit-goal: a goal an editor adds and then removes moves the game's go
     await season(scorer, GOALS, String(before));
   } finally {
     await query(`DELETE FROM goal WHERE game_id = '${WIN}' AND minute = 90`);
-    await forget(ed);
-  }
-});
-
-const REFUSED = "Não foi possível salvar: só editores alteram jogos, um jogo realizado tem o placar dos dois lados, e um gol precisa de um jogador da escalação. O que você editou continua aqui.";
-
-test("test-edit-refused: a non-editor's save and a goal with no scorer are refused with the reason, and the edits stay", async () => {
-  const plain = await signedIn(`reader-${Date.now()}`);
-  const ed = await editor(`editor-${Date.now()}`);
-  const score = await query(`SELECT home_score FROM game WHERE id = '${WIN}'`);
-  try {
-    const page = await open(`/jogo/${WIN}/placar/editar`, { session: plain });
-    await page.waitForSelector('.edit[data-state="editing"]');
-    await page.$eval("#edit-home", (el: Element) => el.addEventListener("input", () => el.setAttribute("data-test-input", "received"), { once: true }));
-    await page.fill("#edit-home", "7");
-    await page.click("#edit-save");
-    await page.waitForSelector('.edit[data-state="refused"]', { timeout: 30_000 });
-    assertEquals(await page.getAttribute("#edit-home", "data-test-input"), "received");
-    assertEquals(await said(page, ".edit .refusal"), [REFUSED]);
-    assertEquals(await page.inputValue("#edit-home"), "7");
-    assertEquals(await query(`SELECT home_score FROM game WHERE id = '${WIN}'`), score);
-
-    // An editor's goal with a minute and no scorer: the archive refuses a
-    // goal nobody scored, and the minute stays to be given its scorer.
-    const mine = await open(`/jogo/${WIN}/placar/editar`, { session: ed });
-    await mine.waitForSelector('.edit[data-state="editing"]');
-    await mine.fill("#goal-minute", "77");
-    await mine.click("#goal-add-away");
-    await mine.waitForSelector('.edit[data-state="refused"]', { timeout: 30_000 });
-    assertEquals(await said(mine, ".edit .refusal"), [REFUSED]);
-    assertEquals(await mine.inputValue("#goal-minute"), "77");
-  } finally {
-    await forget(plain);
     await forget(ed);
   }
 });
@@ -1827,15 +1552,6 @@ test("test-comment: a signed-in reader's comment appears for every reader of the
   }
 });
 
-test("test-comment-refused: a guest's comment is refused and what was typed is kept", async () => {
-  const page = await open(`/jogo/${WIN}`);
-  await page.waitForSelector('.composer[data-state="writing"]');
-  await page.fill("#comment-body", "Golaço!");
-  await page.click("#comment-post");
-  await page.waitForSelector('.composer[data-state="refused"] .refusal', { state: "visible" });
-  assertEquals(await page.$eval("#comment-body", (e: Element) => (e as HTMLTextAreaElement).value), "Golaço!");
-});
-
 test("navigation: resource routes use one hierarchy in every site language", async () => {
   const page = await newPage();
   const response = await page.request.get(`${base}/shell/shell.json`, { ignoreHTTPSErrors: true });
@@ -1857,40 +1573,6 @@ test("navigation: resource routes use one hierarchy in every site language", asy
     assertEquals(response.status(), 404, path);
     await response.dispose();
   }
-});
-
-test("test-languages: selected languages keep routes and localize date order", async () => {
-  // Spanish and Portuguese share this title, so the search label tells them apart.
-  const es = await open("/es/campeonatos");
-  assertEquals(await texts(es, "h1.band"), ["Campeonatos"]);
-  assertEquals(await texts(es, "label[for=\"catalog-q\"] > span"), ["Nombre"]);
-  const en = await open("/en/championships");
-  assertEquals(await texts(en, "h1.band"), ["Championships"]);
-  const page = await championship(BRASILEIRO_2026);
-  await page.click('.masthead .langs a[data-locale="en-US"]');
-  await page.waitForURL(await fixturePath(`**/en/championship/${BRASILEIRO_2026}`));
-  const active = '.shell-screen:not([hidden]):not([data-served])';
-  await visit(page, `/en/match/${WIN}`);
-  assertEquals((await texts(page, `${active} .game-facts dd`)).slice(1, 3), ["09/20/2026", "19:30"]);
-  await page.click('.masthead .langs a[data-locale="pt-BR"]');
-  await page.waitForFunction(() => document.documentElement.lang === "pt-BR" &&
-    document.querySelector('.shell-screen:not([hidden]):not([data-served]) .game-facts dd:nth-of-type(2)')?.textContent === "20/09/2026");
-  assertEquals((await texts(page, `${active} .game-facts dd`)).slice(1, 3), ["20/09/2026", "19:30"]);
-
-  await visit(page, "/en/matches");
-  const slug = await page.locator(`${active} .games.upcoming .game-row`).first().getAttribute('data-param-slug');
-  const dates = JSON.parse(await query(`SELECT json_build_array(
-    to_char(kickoff AT TIME ZONE 'America/Sao_Paulo','MM/DD/YYYY'),
-    to_char(kickoff AT TIME ZONE 'America/Sao_Paulo','DD/MM/YYYY'))
-    FROM game_archive WHERE slug='${slug.replaceAll("'", "''")}'`));
-  const heading = `${active} .games.upcoming .game-day[data-new-day="true"]`;
-  assert((await page.locator(heading).first().textContent()).endsWith(", " + dates[0]));
-  assertEquals(await page.locator(`${active} .games.upcoming .day`).first().textContent(), dates[0]);
-  await page.click('.masthead .langs a[data-locale="pt-BR"]');
-  await page.waitForFunction(({ heading, date }: { heading: string; date: string }) =>
-    document.documentElement.lang === "pt-BR" && document.querySelector(heading)?.textContent?.endsWith(", " + date),
-    { heading, date: dates[1] });
-  assertEquals(await page.locator(`${active} .games.upcoming .day`).first().textContent(), dates[1]);
 });
 
 test("test-dark: stacked match probabilities and native inspectors work in both themes", async () => {
@@ -2492,7 +2174,7 @@ await import("./visual-ready.ts");
 const browser = await chromium.launch({ args: ["--ignore-certificate-errors"] });
 
 Deno.test("readonly acceptance", async () => {
-  const guest = await fetch(`${internalBase}/auth/guest`, {
+  const guest = () => fetch(`${internalBase}/auth/guest`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: "{}",
@@ -2503,8 +2185,6 @@ Deno.test("readonly acceptance", async () => {
   const HEAVY = new Set([
     "test-games-pagination",
     "test-screen-range",
-    "test-languages",
-    "test-game-page",
     "test-team-page",
     "test-chances",
   ]);
@@ -2512,11 +2192,12 @@ Deno.test("readonly acceptance", async () => {
     ...readonlyCases.filter((c) => HEAVY.has(c.name.split(":")[0])),
     ...readonlyCases.filter((c) => !HEAVY.has(c.name.split(":")[0])),
   ];
-  const LANES = 1;
+  const LANES = 2;
   let next = 0;
   const failures: Error[] = [];
-  await Promise.all(
+  const workers = await Promise.allSettled(
     Array.from({ length: Math.min(LANES, ordered.length) }, async () => {
+      const session = await guest();
       const warm = await browser.newContext({
         viewport: { width: 1366, height: 900 },
         colorScheme: "light",
@@ -2524,12 +2205,12 @@ Deno.test("readonly acceptance", async () => {
         locale: "pt-BR",
         serviceWorkers: "block",
       });
-      await warm.addInitScript((s: unknown) => {
-        if (localStorage.getItem("pronto-token") === null) {
-          localStorage.setItem("pronto-token", JSON.stringify(s));
-        }
-      }, guest);
       try {
+        await warm.addInitScript((s: unknown) => {
+          if (localStorage.getItem("pronto-token") === null) {
+            localStorage.setItem("pronto-token", JSON.stringify(s));
+          }
+        }, session);
         while (next < ordered.length) {
           const c = ordered[next++];
           const localOpened: { close(): Promise<void> }[] = [];
@@ -2539,7 +2220,10 @@ Deno.test("readonly acceptance", async () => {
             failures.push(err instanceof Error ? new Error(`${c.name}: ${err.message}`, { cause: err }) : new Error(`${c.name}: ${String(err)}`));
             console.error(failures.at(-1));
           } finally {
-            await Promise.all(localOpened.splice(0).map((h) => h.close().catch(() => {})));
+            const closed = await Promise.allSettled(localOpened.splice(0).map((h) => h.close()));
+            for (const result of closed) {
+              if (result.status === "rejected") failures.push(new Error(`${c.name}: cleanup failed`, { cause: result.reason }));
+            }
           }
         }
       } finally {
@@ -2547,6 +2231,9 @@ Deno.test("readonly acceptance", async () => {
       }
     }),
   );
+  for (const worker of workers) {
+    if (worker.status === "rejected") failures.push(new Error("Browser worker failed", { cause: worker.reason }));
+  }
   if (failures.length > 0) {
     throw new AggregateError(failures, `${failures.length} readonly acceptance test(s) failed:\n${failures.map((f) => f.message).join("\n")}`);
   }

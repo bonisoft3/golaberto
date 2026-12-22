@@ -74,13 +74,6 @@ services:
     profiles:
     - check-renderer
     scale: 1
-  check-statistics-live:
-    extends:
-      file: ./compose.check-statistics-live.yaml
-      service: golaberto-check-statistics-live
-    profiles:
-    - check-statistics-live
-    scale: 1
   ci-acceptance:
     extends:
       file: ./compose.ci-acceptance.yaml
@@ -115,13 +108,6 @@ services:
       service: golaberto-ci-replay
     profiles:
     - ci-replay
-  ci-statistics-live:
-    extends:
-      file: ./compose.ci-statistics-live.yaml
-      service: golaberto-ci-statistics-live
-    profiles:
-    - ci-statistics-live
-    scale: 1
   ci-visual:
     extends:
       file: ./compose.ci-visual.yaml
@@ -288,6 +274,24 @@ services:
     profiles:
     - sofascore-appliance
     scale: 1
+  sofascore-fetch-build:
+    extends:
+      file: ./compose.sofascore-fetch-build.yaml
+      service: golaberto-sofascore-fetch-build
+    profiles:
+    - sofascore-fetch-build
+  sofascore-fetch-test:
+    extends:
+      file: ./compose.sofascore-fetch-test.yaml
+      service: golaberto-sofascore-fetch-test
+    profiles:
+    - sofascore-fetch-test
+  sofascore-fetch-toolchain:
+    extends:
+      file: ./compose.sofascore-fetch-toolchain.yaml
+      service: golaberto-sofascore-fetch-toolchain
+    profiles:
+    - sofascore-fetch-toolchain
   sofascore:
     extends:
       file: ./compose.sofascore.yaml

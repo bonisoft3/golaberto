@@ -1,3 +1,4 @@
+import { suite } from "./battery.ts";
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1.0.19";
 import { executeFunction } from "./platform.ts";
 
@@ -18,17 +19,19 @@ const withoutDay = (value: unknown): unknown => {
   return value;
 };
 
-Deno.test("the database function answers what normalize.py answers, the day aside", async () => {
+const test = suite({ id: "sofascore-normalize", host: "omnishell" });
+
+test("the database function answers what normalize.py answers, the day aside", async () => {
   for (const c of cases.filter((c) => "expect" in c)) {
     assertEquals(withoutDay(await normalize(c.input)), withoutDay(c.expect), c.name);
   }
 });
 
-Deno.test("the database function refuses every payload normalize.py raises on", async () => {
+test("the database function refuses every payload normalize.py raises on", async () => {
   for (const c of cases.filter((c) => c.raises)) await assertRejects(() => normalize(c.input), Error, undefined, c.name);
 });
 
-Deno.test("an event's start is its UTC instant, and its kickoff is withheld while unconfirmed", async () => {
+test("an event's start is its UTC instant, and its kickoff is withheld while unconfirmed", async () => {
   for (const c of cases.filter((c) => c.input.kind === "events" && "expect" in c)) {
     const events = await normalize(c.input) as { start_at: string; kickoff: string | null }[];
     for (const [i, e] of events.entries()) {
@@ -42,7 +45,7 @@ Deno.test("an event's start is its UTC instant, and its kickoff is withheld whil
 // Measured 5 November 2026: the fixtures at most 2,331 steps, a 20-event round
 // 4,430, two 23-player lineups with 40 incidents 3,244. Fuel is the only bound
 // plv8 enforces, so it is declared at tenfold or more over the largest.
-Deno.test("fuel: the declared budget covers a full round with room to spare", async () => {
+test("fuel: the declared budget covers a full round with room to spare", async () => {
   const fixture = Math.max(...await Promise.all(cases.filter((c) => "expect" in c).map((c) => measure(c.input))));
   const roundCase = cases.find((c) => c.name === "extra time and penalties")!;
   const detailCase = cases.find((c) => c.name === "complete final")!;

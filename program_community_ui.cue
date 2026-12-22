@@ -1,7 +1,5 @@
 package golaberto
 
-import pronto "github.com/bonisoft3/pronto"
-
 code: capabilities: auth: self: {route: "usuario"}
 
 code: state: entities: {
@@ -52,8 +50,7 @@ code: meta: tests: {
 	"test-community-history": {of: "historico-jogo", says: "game edits retain their author and field changes across public pages", given: {edits: 41}, when: "read both history pages and the author's profile", then: "output.paginated && output.attributed && output.safe_text"}
 }
 
-loop: surface: checks: "community-controls": {
-	verb: "test"
-	cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) --allow-read --allow-env tests/community-controls.ts"]
-	note: "native profile forms address the biography row and immutable diffs render untrusted values as text"
+_authored: "community-controls": {
+	files: "tests/community-controls.ts"
+	note:  "native profile forms address the biography row and immutable diffs render untrusted values as text"
 }

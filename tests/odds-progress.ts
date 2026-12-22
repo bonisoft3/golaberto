@@ -1,12 +1,15 @@
 // Odds progress against the cluster's Postgres: every fixture is rolled back.
+import { suite } from "./battery.ts";
 import { assertEquals } from "jsr:@std/assert@1";
-import { query, replay } from "./db.ts";
+import { query, replay } from "./db-pglite.ts";
+
+const test = suite({ id: "odds-progress", host: "pglite", origin: "authored" });
 
 const id = () => crypto.randomUUID();
 const migration = (await Deno.readTextFile(new URL("../services/database/sql/042_team_odds_progress.sql", import.meta.url)))
   .replaceAll("\nBEGIN;\n", "\n").replaceAll("\nCOMMIT;\n", "\n");
 
-Deno.test("042 replays over itself without touching recorded history", async () => {
+test("042 replays over itself without touching recorded history", async () => {
   const fingerprint = `(SELECT md5(coalesce(string_agg(md5(to_jsonb(h)::text),'' ORDER BY id),'')) FROM team_odds_history h)`;
   // One snapshot for both fingerprints: the running cluster's workers commit
   // history meanwhile, which only the migration's own writes may change.
@@ -18,7 +21,7 @@ Deno.test("042 replays over itself without touching recorded history", async () 
     ROLLBACK;`), "t\nt");
 });
 
-Deno.test("odds progress keeps whole complete days, sparse zone sums and capture cutoffs", async () => {
+test("odds progress keeps whole complete days, sparse zone sums and capture cutoffs", async () => {
   const [a, b, c, champ, phase, group, zoneA, zoneB, zoneC, before, after, unknown] = Array.from({ length: 12 }, id);
   const progress = (team: string, path: string) =>
     `(SELECT series_json::jsonb#>>'{${path}}' FROM team_odds_progress WHERE group_id='${group}' AND team_id='${team}')`;
@@ -142,7 +145,7 @@ Deno.test("odds progress keeps whole complete days, sparse zone sums and capture
   }
 });
 
-Deno.test("capture records history and leaves the refresh to the queue's drain", async () => {
+test("capture records history and leaves the refresh to the queue's drain", async () => {
   const [team, champ, phase, group] = Array.from({ length: 4 }, id);
   assertEquals(await query(`BEGIN;
     -- Capture once refreshed every group inline, outside the drain's advisory

@@ -1,3 +1,4 @@
+import { suite } from "./battery.ts";
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1.0.19";
 import { executeFunction } from "./platform.ts";
 
@@ -32,17 +33,19 @@ const generatedAsNull = (input: Record<string, unknown>, expect: unknown): unkno
   return walk(expect);
 };
 
-Deno.test("the database function answers what the Python checks and event_patch answer", async () => {
+const test = suite({ id: "sofascore-reconcile", host: "omnishell" });
+
+test("the database function answers what the Python checks and event_patch answer", async () => {
   for (const c of cases.filter((c) => "expect" in c)) assertEquals(await reconcile(c.input), generatedAsNull(c.input, c.expect), c.name);
 });
 
-Deno.test("the database function refuses every response the Python checks refuse", async () => {
+test("the database function refuses every response the Python checks refuse", async () => {
   for (const c of cases.filter((c) => c.error)) await assertRejects(() => reconcile(c.input), Error, undefined, c.name);
 });
 
 // Measured 5 November 2026; the declared fuel keeps tenfold headroom over a
 // 40-event round against 400 championship games.
-Deno.test("fuel: the declared budget covers a large round with room to spare", async () => {
+test("fuel: the declared budget covers a large round with room to spare", async () => {
   const base = cases.find((c) => c.name === "new fixture with a final")!.input as {
     raw_events: Record<string, unknown>[]; events: Record<string, unknown>[]; ctx: { games: unknown[] };
   };

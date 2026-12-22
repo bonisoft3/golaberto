@@ -27,13 +27,13 @@
       "shell/handlers/editing-choice-event.js",
       "shell/handlers/search-key.js"
     ],
-    "renderers": [
-      "shell/renderers/zone-positions.js"
-    ],
     "shared": [
       "shell/shared/chrome.css",
       "shell/shared/editing.css",
       "shell/shared/competition.css"
+    ],
+    "renderers": [
+      "shell/renderers/zone-positions.js"
     ],
     "html": "shell/screens/editar-competicao.html",
     "css": "shell/screens/editar-competicao.css"

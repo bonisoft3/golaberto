@@ -60,6 +60,7 @@ code: state: entities: {
 			{ordinal: 13, name: "table_mode", type: "string", cel: "this in ['current', 'history']", default: "'current'"},
 			{ordinal: 14, name: "range_from", type: "string", default: "''", cel: "this.size() <= 12"},
 			{ordinal: 15, name: "range_to", type: "string", default: "''", cel: "this.size() <= 12"},
+			{ordinal: 16, name: "position_numbers", type: "json", cel: (pronto.#ShapeCel & {shape: {type: "array", maxItems: 10000, items: {type: "integer", min: 1, max: 10000}}}).out},
 		]
 	}
 }
@@ -76,10 +77,9 @@ code: surface: handlers: {
 code: state: migrations: "042_team_odds_progress": {operations: [{sql: {up: _teamOddsProgressUpgrade, onComplete: true}}]}
 code: state: migrations: "043_queued_odds_refresh": {operations: [{sql: {up: _queuedOddsRefreshSql, onComplete: true}}]}
 
-loop: surface: checks: "odds-progress-renderer": {
-	verb: "test"
-	cmds: ["\(pronto.#Harness.rule); mise exec -- deno test \(pronto.#Harness.flags) --allow-read --allow-env tests/odds-progress-renderer.ts tests/odds-progress-controls.ts tests/position-odds-renderer.ts tests/position-odds-controls.ts tests/position-odds-hover.ts"]
-	note: "shared-date stacks, zone paint by role or source hex, compact locale-aware odds, range totals and isolated chart controls"
+_authored: "odds-progress-renderer": {
+	files: "tests/odds-progress-renderer.ts tests/odds-progress-controls.ts tests/position-odds-renderer.ts tests/position-odds-controls.ts tests/position-odds-hover.ts"
+	note:  "shared-date stacks, zone paint by role or source hex, compact locale-aware odds, range totals and isolated chart controls"
 }
 
 code: meta: tests: "test-odds-history": {

@@ -1,10 +1,13 @@
+import { suite } from "./battery.ts";
 import { assertEquals, assertThrows } from "jsr:@std/assert@1.0.11";
 import { evaluateRole } from "./platform.ts";
 import { adaptBlobRequest } from "../services/media/blob-route.ts";
 import { built } from "./terminal-nodes.ts";
 
 const app = new URL("../", import.meta.url);
-Deno.test("uploaded image renderers preserve size and legacy badge URLs without accepting arbitrary paths", async () => {
+const test = suite({ id: "media-controls", host: "omnishell" });
+
+test("uploaded image renderers preserve size and legacy badge URLs without accepting arbitrary paths", async () => {
   const imageNodes = await evaluateRole(await Deno.readTextFile(new URL("shell/renderers/media-image.js", app)), "renderer");
   const badgeNodes = await evaluateRole(await Deno.readTextFile(new URL("shell/renderers/team-badge.js", app)), "renderer");
   const render = (value: string) => built(imageNodes(value));
@@ -19,7 +22,7 @@ Deno.test("uploaded image renderers preserve size and legacy badge URLs without 
   assertEquals(badge(`07000000-0000-4000-8000-000000000001|name|${key}`)[0].attrs.src, `/blobs/mecha-objects/${key}/thumb.png`);
   assertThrows(() => badge("team|name|https://other.invalid/logo.png"));
 });
-Deno.test("the existing stripped blob upstream forwards the authenticated file and public variant path", async () => {
+test("the existing stripped blob upstream forwards the authenticated file and public variant path", async () => {
   const key = "00000000-0000-4000-8000-000000000001.png";
   const request = new Request(`http://rclone-s3:3900/mecha-objects/${key}`, { method: "PUT", headers: { authorization: "Bearer fixture", "content-type": "image/png" }, body: new Uint8Array([1,2,3]) });
   const adapted = adaptBlobRequest(request);

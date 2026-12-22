@@ -35,6 +35,11 @@
       "shell/handlers/team-chart-fold.js",
       "shell/handlers/team-chart-seed.js"
     ],
+    "shared": [
+      "shell/shared/chrome.css",
+      "shell/shared/games.css",
+      "shell/shared/team.css"
+    ],
     "renderers": [
       "shell/renderers/match-final-score.js",
       "shell/renderers/match-shootout.js",
@@ -45,11 +50,6 @@
       "shell/renderers/team-location.js",
       "shell/renderers/odds-progress.js",
       "shell/renderers/position-odds.js"
-    ],
-    "shared": [
-      "shell/shared/chrome.css",
-      "shell/shared/games.css",
-      "shell/shared/team.css"
     ],
     "html": "shell/screens/equipe-campeonato.html",
     "css": "shell/screens/equipe-campeonato.css"

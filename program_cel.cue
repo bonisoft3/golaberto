@@ -11,6 +11,7 @@
 // CHECK body and nothing for CUE.
 package golaberto
 
+import "list"
 import "strings"
 
 code: state: entities: {
@@ -1279,6 +1280,7 @@ code: state: entities: {
 			table_mode?: ("current" | "history")
 			range_from?: strings.MaxRunes(12)
 			range_to?: strings.MaxRunes(12)
+			position_numbers?: [...int & >=1 & <=10000] & list.MaxItems(10000)
 		}]
 		cel: {
 			enums: {
@@ -1293,6 +1295,7 @@ code: state: entities: {
 				position_last: {intMin: 0, intMax: 10000}
 				range_from: {sizeMax: 12}
 				range_to: {sizeMax: 12}
+				position_numbers: {kind: "array", maxItems: 10000, items: {"kind":"integer","intMin":1,"intMax":10000}}
 			}
 		}
 	}

@@ -1,5 +1,8 @@
+import { suite } from "./battery.ts";
 import { assertEquals, assertRejects } from "jsr:@std/assert@1";
-import { query } from "./db.ts";
+import { query } from "./db-pglite.ts";
+
+const test = suite({ id: "editing-parity", host: "pglite", origin: "authored" });
 
 const identity = (user: string, guest = false) =>
   `RESET ROLE;
@@ -70,7 +73,7 @@ const refusal = async (sql: string, code: string) => {
   assertEquals((error as Error & { code: string }).code, code);
 };
 
-Deno.test("editing source CRUD requires a signed-in editor and stamps immutable attribution", async () => {
+test("editing source CRUD requires a signed-in editor and stamps immutable attribution", async () => {
   const f = fixture();
   const [player, team, stadium, referee, game, goal, appearance, registration] =
     Array.from({ length: 8 }, () => crypto.randomUUID());
@@ -162,9 +165,23 @@ Deno.test("editing source CRUD requires a signed-in editor and stamps immutable 
     }INSERT INTO editor(app_user_id) VALUES ('${f.reader}');`,
     "42501",
   );
+  await refusal(
+    `${f.setup}${
+      identity(f.actor)
+    }INSERT INTO goal(game_id,player_id,side,minute) VALUES ('${f.game}',NULL,'away',77);`,
+    "23502",
+  );
+  assertEquals(
+    await query(`BEGIN;${f.setup}
+      ${identity(f.actor)} SELECT count(*) FROM editor;
+      ${identity(f.reader)} SELECT count(*) FROM editor;
+      ${identity(f.reader, true)} SELECT count(*) FROM editor;
+      ROLLBACK;`),
+    "1\n0\n0",
+  );
 });
 
-Deno.test("ordinary deletion refuses source dependencies instead of cascading history", async () => {
+test("ordinary deletion refuses source dependencies instead of cascading history", async () => {
   const f = fixture();
   for (
     const [table, id] of [
@@ -194,7 +211,7 @@ Deno.test("ordinary deletion refuses source dependencies instead of cascading hi
   );
 });
 
-Deno.test("registration removal cleans only the selected team and championship including own goals", async () => {
+test("registration removal cleans only the selected team and championship including own goals", async () => {
   const f = fixture();
   const [champ, phase, outside] = Array.from(
     { length: 3 },
@@ -223,7 +240,7 @@ Deno.test("registration removal cleans only the selected team and championship i
     ROLLBACK;`);
 });
 
-Deno.test("private merge preserves the target biography and moves source records atomically", async () => {
+test("private merge preserves the target biography and moves source records atomically", async () => {
   const f = fixture();
   const command = crypto.randomUUID();
   await query(`BEGIN;${f.setup}

@@ -1,9 +1,9 @@
-{"path":"program.cue","sha256":"db7d086d14ffb959689267faace72b65111f75e7663f296091b1e021b091c8d3","derived":false}
+{"path":"program.cue","sha256":"485ef4116570619cae2f71f3afc6c602c03db4e1dd6f2fe224d8ba1049d49886","derived":false}
 {"path":"DESIGN.md","sha256":"9c2c23b96aa1e37836c26698710e6c7a86216c4dce484fb783557f327f50cd30","derived":false}
 {"path":"ir.html","sha256":"3553944bf5d978100baaebcef23298f4dff4d27dfb095945acdc081923a17af2","derived":false}
 {"path":"acceptance.md","sha256":"550feda4ed07263a8414c4fa47e5b5b58c9f7849b939be8798d01a34a5d2da69","derived":false}
-{"path":".pronto/cel.json","sha256":"79ad43c7513fa27f1f07bf5385feb63beaaeeba6d1d9e4995f79d0ee60ce27d5","derived":true}
-{"path":"program_cel.cue","sha256":"f247211b60aa0df3a995f265e93028c439613899c76453da417e36ef386e64cf","derived":true}
+{"path":".pronto/cel.json","sha256":"c9ba6aa41e02bebaf6619711bb060a66ad94106be17496cf2708c71044af6c65","derived":true}
+{"path":"program_cel.cue","sha256":"1c7462e36e021944686ffef9e615f66d841c6d04e6a80c646ab38b15606dfefc","derived":true}
 {"path":"program_derived.cue","sha256":"4552ee2f6465870813afa8341faa8e47bb383c454a8311721cbea45bdf19e242","derived":true}
 {"path":"computations/standings.js","sha256":"9baf7dd3e3222ff2cf9eb11921fc1f3b85217ffa211f8d7894d6865689065643","derived":false}
 {"path":"computations/team_ratings.js","sha256":"49778e48cf8b73a5456ac7f1dc86215ed5e72f221dfdb8085b5c892d1c17cf4e","derived":false}

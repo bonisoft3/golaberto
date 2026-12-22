@@ -1,9 +1,12 @@
 /// <reference lib="dom" />
+import { suite } from "./battery.ts";
 import { assertEquals, assertThrows } from "jsr:@std/assert@1.0.8";
 import { evaluateRole, buildNodes } from "./platform.ts";
 import { parseHTML } from "npm:linkedom@0.18.4";
 
-Deno.test("match scores add extra time while shootouts remain a separate result", async () => {
+const test = suite({ id: "match-score", host: "omnishell" });
+
+test("match scores add extra time while shootouts remain a separate result", async () => {
   const score = await evaluateRole(await Deno.readTextFile(new URL('../shell/renderers/match-final-score.js', import.meta.url)), 'renderer');
   const penalties = await evaluateRole(await Deno.readTextFile(new URL('../shell/renderers/match-shootout.js', import.meta.url)), 'renderer');
   assertEquals(score('||Extra time'), ['']);

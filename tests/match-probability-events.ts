@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+import { suite } from "./battery.ts";
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@1.0.11";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { batched, evaluateRole, interpretScreen, parseFilter } from "./platform.ts";
@@ -21,7 +22,9 @@ const edit = await handler("match-probability-event-edit");
 const fold = await handler("match-probability-event-fold");
 const seed = await handler("match-probability-seed");
 
-Deno.test("event control derives stable identities and enforces the twenty-event bound", () => {
+const test = suite({ id: "match-probability-events", host: "omnishell" });
+
+test("event control derives stable identities and enforces the twenty-event bound", () => {
   const row = {
     id: "78869558-771e-4f5d-98bc-9065c7f8ff92",
     event_sequence: 7,
@@ -59,7 +62,7 @@ Deno.test("event control derives stable identities and enforces the twenty-event
   );
 });
 
-Deno.test("exhaustion is visible and the mounted chart never creates a duplicate event", async () => {
+test("exhaustion is visible and the mounted chart never creates a duplicate event", async () => {
   const app = new URL("../", import.meta.url);
   const markup = await Deno.readTextFile(new URL("shell/screens/jogo.html", app));
   const emitted = parseHTML(markup.slice(markup.indexOf('<section class="match-probability-shell"'))).document;
@@ -124,7 +127,7 @@ Deno.test("exhaustion is visible and the mounted chart never creates a duplicate
   }
 });
 
-Deno.test("event edits change only the native control's own field", () => {
+test("event edits change only the native control's own field", () => {
   const row = { id: "game:hyp:1", side: "home", minute: 12 };
   const state = { items: [row] };
   const side = {
@@ -167,7 +170,7 @@ Deno.test("event edits change only the native control's own field", () => {
   );
 });
 
-Deno.test("event fold validates, orders and projects independently editable rows", () => {
+test("event fold validates, orders and projects independently editable rows", () => {
   const view = {
     id: "78869558-771e-4f5d-98bc-9065c7f8ff92",
     events_json: "[]",
@@ -239,7 +242,7 @@ Deno.test("event fold validates, orders and projects independently editable rows
 
 // The chart reads the scenario row only: a nested row cannot bind its parent's
 // fields, and a machine row exists only once stored, so the seed carries both.
-Deno.test("scenario seed stores the fallback with the game's probabilities, then tracks them", () => {
+test("scenario seed stores the fallback with the game's probabilities, then tracks them", () => {
   const fallback = { id: "g", state: "ready", minute: "0", payload_json: "", home_name: "", away_name: "" };
   const source = { id: "g", payload_json: '{"home_power":1}', home_name: "A", away_name: "B" };
   const carried = { payload_json: '{"home_power":1}', home_name: "A", away_name: "B" };
